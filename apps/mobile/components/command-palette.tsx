@@ -60,11 +60,11 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
   const [index, setIndex] = useState(0);
   const scroller = useRef<ScrollView>(null);
 
-  const { data: ideas = [] } = useIdeas();
-  const { data: notes = [] } = useNotes();
+  const { data: ideas = [] } = useIdeas({ shared: true });
+  const { data: notes = [] } = useNotes({ shared: true });
   const { data: folders = [] } = useFolders();
-  const { data: tasks = [] } = useTasks();
-  const { data: resources = [] } = useResources();
+  const { data: tasks = [] } = useTasks({ shared: true });
+  const { data: resources = [] } = useResources({ shared: true });
 
   // Ask Nox: a question answered from the user's own things.
   const aiOn = useAiEnabled();
