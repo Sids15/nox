@@ -37,3 +37,34 @@ export function safeReturn(to: unknown, allowed: string[], fallback: string): st
   if (typeof to !== "string" || to.length > 500) return fallback;
   return allowed.some((p) => p && (to === p || to.startsWith(p.endsWith("/") ? p : `${p}/`) || to.startsWith(`${p}?`))) ? to : fallback;
 }
+
+/**
+ * GCAL_RETURN_URLS as a clean list: `nox://`, or http(s) addresses reduced to their origin and path
+ * without a trailing slash. A malformed entry ("https://https//…", spaces, other schemes) is dropped
+ * rather than used — a typo must never send someone to a broken page.
+ */
+export function parseAllowed(raw: string): string[] {
+  const out: string[] = [];
+  for (const part of raw.split(",")) {
+    const s = part.trim();
+    if (!s) continue;
+    if (/^nox:\/\/$/i.test(s)) {
+      out.push("nox://");
+      continue;
+    }
+    try {
+      const u = new URL(s);
+      if ((u.protocol !== "https:" && u.protocol !== "http:") || !/^[a-z0-9.-]+(:\d+)?$/i.test(u.host) || !u.hostname.includes(".") && u.hostname !== "localhost") continue;
+      out.push(`${u.origin}${u.pathname.replace(/\/+$/, "")}`);
+    } catch {
+      /* not a URL: skip */
+    }
+  }
+  return out;
+}
+
+/** Where to go when the requested place isn't allowed: Settings on the first web address, else the app. */
+export function fallbackReturn(allowed: string[]): string {
+  const web = allowed.find((a) => a.startsWith("http"));
+  return web ? `${new URL(web).origin}/settings` : "nox://settings";
+}

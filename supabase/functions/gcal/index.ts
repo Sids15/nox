@@ -16,7 +16,7 @@
 // Deploy:   supabase functions deploy gcal --no-verify-jwt
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { importKey, open, pkce, safeReturn, seal } from "./crypto.ts";
+import { fallbackReturn, importKey, open, parseAllowed, pkce, safeReturn, seal } from "./crypto.ts";
 import { CLAIM_TTL_MS, PENDING, duplicateEvents, eventForApp, syncPlan, taskToEvent, type GEvent, type Link, type TaskRow } from "./map.ts";
 
 const API = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
@@ -71,7 +71,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!env("GOOGLE_CLIENT_ID") || !env("GOOGLE_CLIENT_SECRET") || !env("GCAL_TOKEN_KEY")) return json(501, { error: "Google Calendar isn't set up on this server." });
   const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
   const key = await importKey(env("GCAL_TOKEN_KEY"));
-  const allowed = env("GCAL_RETURN_URLS").split(",").map((s) => s.trim()).filter(Boolean);
+  const allowed = parseAllowed(env("GCAL_RETURN_URLS"));
+  const fallback = fallbackReturn(allowed);
 
   // ── Google's redirect back ──────────────────────────────────────────────────────────────────────
   if (req.method === "GET" && url.pathname.endsWith("/callback")) {
@@ -81,7 +82,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (!/^[0-9a-f]{64}$/.test(state)) return json(400, { error: "Bad request" });
     const { data: row } = await admin.from("gcal_states").delete().eq("state", state).select("user_id, verifier, return_to, created_at").maybeSingle();
     if (!row) return json(400, { error: "This sign-in link has expired. Start again from Nox." });
-    const to = safeReturn(row.return_to, allowed, allowed[0] ?? "nox://settings");
+    const to = safeReturn(row.return_to, allowed, fallback);
     if (Date.now() - new Date(row.created_at).getTime() > STATE_TTL_MS || !code) return back(to, "error");
 
     const tokens = await tokenRequest({ code, code_verifier: row.verifier, grant_type: "authorization_code", redirect_uri: redirectUri() });
@@ -115,7 +116,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const { verifier, challenge } = await pkce();
     const state = hex(32);
     await admin.from("gcal_states").delete().lt("created_at", new Date(Date.now() - STATE_TTL_MS).toISOString());
-    const { error } = await admin.from("gcal_states").insert({ state, user_id: user.id, verifier, return_to: safeReturn(body.returnTo, allowed, allowed[0] ?? "nox://settings") });
+    const { error } = await admin.from("gcal_states").insert({ state, user_id: user.id, verifier, return_to: safeReturn(body.returnTo, allowed, fallback) });
     if (error) return json(500, { error: "Couldn't start" });
     const q = new URLSearchParams({
       client_id: env("GOOGLE_CLIENT_ID"),

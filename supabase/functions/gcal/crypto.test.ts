@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { importKey, open, pkce, safeReturn, seal } from "./crypto";
+import { fallbackReturn, importKey, open, parseAllowed, pkce, safeReturn, seal } from "./crypto";
 
 const KEY = btoa(String.fromCharCode(...new Uint8Array(32).map((_, i) => i)));
 
@@ -61,5 +61,20 @@ describe("safeReturn", () => {
     expect(safeReturn("https://nox.app.evil.com/x", allowed, "x")).toBe("x");
     expect(safeReturn("https://evil.com/?https://nox.app", allowed, "x")).toBe("x");
     expect(safeReturn(42, allowed, "x")).toBe("x");
+  });
+});
+
+describe("parseAllowed / fallbackReturn", () => {
+  test("keeps good entries, normalised; drops typos", () => {
+    expect(parseAllowed(" https://nox-app.in/ , https://https//nox-official.vercel.app,nox://, javascript:alert(1), https://www.nox-app.in")).toEqual([
+      "https://nox-app.in",
+      "nox://",
+      "https://www.nox-app.in",
+    ]);
+  });
+  test("falls back to Settings on the first web address, else the app", () => {
+    expect(fallbackReturn(["nox://", "https://nox-app.in"])).toBe("https://nox-app.in/settings");
+    expect(fallbackReturn(["nox://"])).toBe("nox://settings");
+    expect(fallbackReturn([])).toBe("nox://settings");
   });
 });
