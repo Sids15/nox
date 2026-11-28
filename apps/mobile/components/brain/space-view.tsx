@@ -69,6 +69,14 @@ const cleanLine = (l: string) => l.replace(/^\s*(?:[-*•]|\d+[.)]|\[[ xX]?\])\s
 /** The lines of a pasted list (at most 50), or one line for ordinary typing. */
 const linesOf = (text: string) => text.split(/\r?\n/).map(cleanLine).filter(Boolean).slice(0, 50);
 
+/** The sections of the "All" view, in order. */
+const SECTIONS: { kind: "task" | "idea" | "note" | "resource"; label: string }[] = [
+  { kind: "task", label: "Tasks" },
+  { kind: "idea", label: "Ideas" },
+  { kind: "note", label: "Notes" },
+  { kind: "resource", label: "Links" },
+];
+
 const WHEN = ["Overdue", "Today", "This week", "Later", "No date"] as const;
 /** Which "when" group an open task is in. */
 function whenOf(due: string | null, today: string): (typeof WHEN)[number] {
@@ -664,6 +672,25 @@ export function SpaceView({ space }: { space: Space }) {
                       >
                         {w} <Text style={TABULAR} className="text-ink-3 font-medium">{group.length}</Text>
                       </Text>
+                      {group.map(row)}
+                    </View>
+                  );
+                })
+              ) : filter === "all" ? (
+                // Everything, in its own section: tasks first (soonest due), then ideas, notes, links.
+                SECTIONS.map(({ kind, label }) => ({ kind, label, group: open.filter((i) => i.kind === kind) }))
+                  .filter((sec) => sec.group.length > 0)
+                  .map(({ kind, label, group }, index) => {
+                  if (kind === "task") group.sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999"));
+                  return (
+                    <View key={kind} className={index === 0 ? "mt-2" : "mt-6"}>
+                      <View className="mb-1 flex-row items-center gap-2 px-1">
+                        <Text className="text-ink-3 text-[12px] font-semibold uppercase tracking-[0.06em]">{label}</Text>
+                        <Text style={TABULAR} className="text-ink-3 text-[12px]">
+                          {group.length}
+                        </Text>
+                        <View className="bg-line h-px flex-1" />
+                      </View>
                       {group.map(row)}
                     </View>
                   );
