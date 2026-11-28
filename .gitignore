@@ -43,6 +43,9 @@ apps/desktop/src-tauri/gen/
 .cache/
 coverage/
 
+# Gradle's local cache (Android builds of native modules)
+.gradle/
+
 # OS / editor
 .DS_Store
 Thumbs.db
