@@ -38,6 +38,7 @@ import { Fab, useHideOnScroll } from "../../components/fab";
 import { MenuDivider, MenuLabel, MenuRow, pressScale, TABULAR } from "../../components/menu";
 import { Popover } from "../../components/popover";
 import { ProfileAvatar } from "../../components/profile-avatar";
+import { PlanMenu } from "../../components/plan-menu";
 import { NewResourceSheet } from "../../components/resources/new-resource-sheet";
 import { ResourceCard, type ResourceActions } from "../../components/resources/resource-card";
 import { TAG_COLORS, TagDialog } from "../../components/resources/tag-dialog";
@@ -562,6 +563,7 @@ export default function ResourcesScreen() {
                 <ListFilter size={17} color={showUsed || sort !== "newest" || view === "list" ? c.accent : c.ink2} strokeWidth={2} />
               </Pressable>
             </View>
+            <PlanMenu />
             <ProfileAvatar />
           </View>
         </View>

@@ -8,6 +8,7 @@ import { usePages } from "./brain/pages";
 import { MenuRow, pressScale, TABULAR } from "./menu";
 import { Popover } from "./popover";
 import { PlanWeekSheet } from "./tasks/plan-week-sheet";
+import { useIsDesktop } from "../lib/use-responsive";
 
 /**
  * Phones: the pages around your tasks (Inbox, Plan my week, Focus, Review, Insights) in one header button. It shows
@@ -21,6 +22,7 @@ export function PlanMenu() {
   const reviewDue = !lastReviewed || lastReviewed <= addDays(todayKey(), -7);
   const [open, setOpen] = useState(false);
   const [planning, setPlanning] = useState(false);
+  const isDesktop = useIsDesktop();
   const ref = useRef<View>(null);
 
   const go = (path: string) => {
@@ -28,6 +30,8 @@ export function PlanMenu() {
     router.push(path as never);
   };
 
+  // Desktop has these in the sidebar.
+  if (isDesktop) return null;
   return (
     <>
       <View ref={ref} collapsable={false}>

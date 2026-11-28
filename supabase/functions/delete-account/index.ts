@@ -121,6 +121,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json(500, { error: "could not remove stored files; account not deleted" });
   }
 
+  // Google Calendar: tell Google to drop Nox's access too, so it doesn't stay listed in the person's
+  // Google account. Best-effort — the account is deleted either way, and the token with it.
+  await revokeGoogle(admin, user.id);
+
   const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
   if (deleteError) {
     console.error("delete-account: user delete failed", deleteError);
@@ -129,3 +133,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   return json(200, { deleted: true });
 });
+
+/** Revoke a connected Google Calendar's refresh token at Google (migration 0021). Never throws. */
+async function revokeGoogle(admin: ReturnType<typeof createClient>, userId: string): Promise<void> {
+  try {
+    const keyB64 = Deno.env.get("GCAL_TOKEN_KEY");
+    if (!keyB64) return;
+    const { data } = await admin.from("gcal_accounts").select("refresh_token_enc").eq("user_id", userId).maybeSingle();
+    const sealed = (data as { refresh_token_enc?: string } | null)?.refresh_token_enc;
+    if (!sealed) return;
+    const [v, iv, ct] = sealed.split(".");
+    if (v !== "v1" || !iv || !ct) return;
+    const bytes = (b: string) => Uint8Array.from(atob(b), (ch) => ch.charCodeAt(0));
+    const key = await crypto.subtle.importKey("raw", bytes(keyB64), "AES-GCM", false, ["decrypt"]);
+    const token = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(iv) }, key, bytes(ct)));
+    await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(token)}`, { method: "POST" });
+  } catch {
+    /* already gone, or Calendar was never set up */
+  }
+}

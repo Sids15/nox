@@ -12,6 +12,7 @@ import { deadlineLabel, SpaceProgress } from "../../components/brain/space-goal"
 import { SpaceMark } from "../../components/brain/space-mark";
 import { pressScale, TABULAR } from "../../components/menu";
 import { ProfileAvatar } from "../../components/profile-avatar";
+import { PlanMenu } from "../../components/plan-menu";
 import { ListSkeleton } from "../../components/skeleton";
 import { plural } from "../../lib/confirm";
 import { useIsDesktop } from "../../lib/use-responsive";
@@ -174,6 +175,7 @@ export default function SpacesScreen() {
             <Pressable onPress={() => setCreating(true)} accessibilityRole="button" accessibilityLabel="New space" style={pressScale} className="bg-accent h-[34px] w-[34px] items-center justify-center rounded-[10px]">
               <Plus size={17} color={c.onAccent} strokeWidth={2.4} />
             </Pressable>
+            <PlanMenu />
             <ProfileAvatar />
           </>
         )}

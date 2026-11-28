@@ -30,6 +30,7 @@ import { TagChip } from "../../components/tag-chip";
 import { tagCounts } from "../../components/tag-editor";
 import { tagColor } from "../../lib/tag-palette";
 import { ProfileAvatar } from "../../components/profile-avatar";
+import { PlanMenu } from "../../components/plan-menu";
 import { SectionHeading } from "../../components/section-heading";
 import { pressScale } from "../../components/menu";
 
@@ -463,7 +464,8 @@ export default function NotesScreen() {
               {plural(active.length, "note")} · {plural(folders.length, "folder")}
             </Text>
           </View>
-          <View className="pt-1">
+          <View className="flex-row items-center gap-1.5 pt-1">
+            <PlanMenu />
             <ProfileAvatar />
           </View>
         </View>

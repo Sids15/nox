@@ -14,6 +14,7 @@ import { IdeaEditor } from "../../components/ideas/idea-editor";
 import { MenuDivider, MenuLabel, MenuRow, pressScale, TABULAR } from "../../components/menu";
 import { Popover } from "../../components/popover";
 import { ProfileAvatar } from "../../components/profile-avatar";
+import { PlanMenu } from "../../components/plan-menu";
 import { ListSkeleton } from "../../components/skeleton";
 import { plural } from "../../lib/confirm";
 import { useIsDesktop } from "../../lib/use-responsive";
@@ -187,7 +188,10 @@ export default function IdeasScreen() {
               <Text className="text-on-accent text-[14px] font-semibold">New idea</Text>
             </Pressable>
           ) : (
-            <ProfileAvatar />
+            <>
+              <PlanMenu />
+              <ProfileAvatar />
+            </>
           )}
         </View>
       </View>
