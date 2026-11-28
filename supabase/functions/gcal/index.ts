@@ -49,6 +49,18 @@ async function tokenRequest(params: Record<string, string>): Promise<{ access_to
   return await res.json();
 }
 
+/** Log why Google refused a write (its status and reason only — never titles or ids). */
+async function logRefusal(what: string, res: Response): Promise<void> {
+  let reason = "";
+  try {
+    const body = (await res.clone().json()) as { error?: { message?: string; errors?: { reason?: string }[] } };
+    reason = `${body.error?.errors?.[0]?.reason ?? ""} ${body.error?.message ?? ""}`.trim().slice(0, 200);
+  } catch {
+    /* not JSON */
+  }
+  console.error(`gcal ${what} refused`, res.status, reason);
+}
+
 async function google(token: string, path: string, init: RequestInit = {}): Promise<Response> {
   return await fetch(`${API}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers ?? {}) } });
 }
@@ -161,6 +173,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     const synced = await syncTasks(admin, user.id, access, account.time_zone, account.push_tasks, today);
     const list = await google(access, `?${new URLSearchParams({ timeMin: `${addDays(from, -1)}T00:00:00Z`, timeMax: `${addDays(to, 1)}T23:59:59Z`, singleEvents: "true", orderBy: "startTime", maxResults: "250" })}`);
+    if (!list.ok) await logRefusal("list", list);
     const items = list.ok ? (((await list.json()) as { items?: GEvent[] }).items ?? []) : [];
     await admin.from("gcal_accounts").update({ last_synced_at: new Date().toISOString() }).eq("user_id", user.id);
     return json(200, { connected: true, email: account.google_email, events: items.map(eventForApp).filter(Boolean), changed: synced });
@@ -198,12 +211,18 @@ async function syncTasks(db: SupabaseClient, userId: string, access: string, tz:
     try {
       if (s.op === "create-event") {
         const res = await google(access, "", { method: "POST", body: JSON.stringify(taskToEvent(s.task, tz)) });
-        if (!res.ok) continue;
+        if (!res.ok) {
+          await logRefusal("create", res);
+          continue;
+        }
         const e = (await res.json()) as GEvent;
         await db.from("gcal_links").upsert({ task_id: s.task.id, user_id: userId, event_id: e.id, synced_at: stamp(e.updated) });
       } else if (s.op === "update-event") {
         const res = await google(access, `/${encodeURIComponent(s.eventId)}`, { method: "PATCH", body: JSON.stringify(taskToEvent(s.task, tz)) });
-        if (!res.ok) continue;
+        if (!res.ok) {
+          await logRefusal("update", res);
+          continue;
+        }
         const e = (await res.json()) as GEvent;
         await db.from("gcal_links").update({ synced_at: stamp(e.updated) }).eq("task_id", s.task.id);
       } else if (s.op === "delete-event") {
@@ -221,9 +240,12 @@ async function syncTasks(db: SupabaseClient, userId: string, access: string, tz:
         await db.from("gcal_links").delete().eq("task_id", s.taskId);
       }
       changed++;
-    } catch {
-      /* one failed step doesn't stop the rest; it's retried next sync */
+    } catch (e) {
+      // One failed step doesn't stop the rest; it's retried next sync.
+      console.error("gcal step failed", s.op, e instanceof Error ? e.message.slice(0, 200) : "");
     }
   }
+  // What this sync saw and did (counts only).
+  console.log("gcal sync", { tasksInWindow: tasks.size, links: links.length, steps: steps.length, changed, pushTasks });
   return changed;
 }
