@@ -8,11 +8,17 @@ import {
   ArrowRight,
   Bell,
   Bookmark,
+  CalendarCheck,
+  CalendarClock,
+  ChartColumn,
   Check,
   FileText,
+  Inbox,
   Lightbulb,
+  Mic,
   Sparkles,
   SquareCheckBig,
+  Timer,
   type LucideIcon,
 } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -39,7 +45,17 @@ import { SegmentedControl } from "../components/tasks/segmented-control";
 import { useIdentity } from "../lib/use-identity";
 import { ensurePermission } from "../lib/notifications";
 
-const STEPS = 7;
+const STEPS = 8;
+
+/** The planning pages, in the walkthrough. */
+const PLAN: { icon: LucideIcon; name: string; line: string }[] = [
+  { icon: Inbox, name: "Inbox", line: "What you send to Nox — from the share sheet, the browser or email — waits here to be sorted." },
+  { icon: Mic, name: "Brain dump", line: "Say or type everything on your mind; Nox turns it into tasks." },
+  { icon: CalendarClock, name: "Plan my week", line: "Fits your tasks into the free time around your calendar." },
+  { icon: Timer, name: "Focus", line: "A timer on one task. The time adds up by project." },
+  { icon: CalendarCheck, name: "Weekly review", line: "Five minutes: what got done, what slipped, what's next." },
+  { icon: ChartColumn, name: "Insights", line: "Tasks done, focus time and your streak, week by week." },
+];
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 const ACCENT_ORDER: AccentName[] = ["vermilion", "indigo", "moss", "plum"];
 const EXAMPLES = ["Call mum tomorrow at 6pm", "Gym every mon and thu 7am", "Pay rent friday !high"];
@@ -98,7 +114,7 @@ function StepIn({ step, dir, children }: { step: number; dir: 1 | -1; children: 
  * First-run onboarding, shown once after sign-up (the tabs layout routes here until it's finished;
  * finishing is stored on the device and on the account, so another device doesn't repeat it).
  *
- * Five short steps, each skippable: what Nox is; the four spaces; your name and look (applied live);
+ * Eight short steps, each skippable: what Nox is; the four spaces; your name and look (applied live);
  * reminders, asking for notification permission only when the user chooses to turn them on; and a
  * first task typed in plain words, which teaches quick add by doing it.
  */
@@ -265,7 +281,7 @@ function Onboarding() {
     /* 3 — reminders */
     <View key="remind">
       <Title>Don't miss what matters</Title>
-      <Lead>Nox can nudge you before a task is due, and again each morning and evening to plan the day.</Lead>
+      <Lead>Nox can nudge you before a task is due, give you a morning count of the day, and flag what's overdue — even when Nox is closed.</Lead>
 
       {/* What a reminder looks like. Illustrative. */}
       <View
@@ -312,16 +328,36 @@ function Onboarding() {
     <View key="spaces">
       <Title>One place per project</Title>
       <Lead>
-        Make a space for a YouTube channel, a launch or a class. Add its tasks, notes and links right on its page, and
-        everything for it stays together.
+        Make a space for a YouTube channel, a launch or a class. Add its tasks, notes and links right on its page, give it a
+        goal and a deadline, and invite people to work on it with you.
       </Lead>
       <View className="mt-7">
         <StepInside />
       </View>
-      <Text className="text-ink-3 mt-3 text-[13px] leading-[19px]">Find it in the Spaces tab.</Text>
+      <Text className="text-ink-3 mt-3 text-[13px] leading-[19px]">Find it in the Spaces tab. Tap Share in a space to invite someone as an editor or a viewer.</Text>
     </View>,
 
-    /* 5 — widget */
+    /* 5 — plan, focus, look back */
+    <View key="plan">
+      <Title>Plan, focus, look back</Title>
+      <Lead>The pages around your tasks. On a computer they're in the sidebar; on a phone, under the grid button on Tasks.</Lead>
+      <View className="mt-6">
+        {PLAN.map(({ icon: Icon, name: n, line }, i) => (
+          <View key={n} className={`flex-row items-start gap-4 py-3 ${i > 0 ? "border-line border-t" : ""}`}>
+            <View className="bg-accent/[0.12] h-9 w-9 items-center justify-center rounded-[10px]">
+              <Icon size={17} color={c.accent} strokeWidth={2} />
+            </View>
+            <View className="flex-1">
+              <Text className="text-ink text-[15px] font-semibold">{n}</Text>
+              <Text className="text-ink-2 mt-0.5 text-[14px] leading-[20px]">{line}</Text>
+            </View>
+          </View>
+        ))}
+      </View>
+      <Text className="text-ink-3 mt-3 text-[13px] leading-[19px]">Connect Google Calendar in Settings to see your events beside your tasks.</Text>
+    </View>,
+
+    /* 6 — widget */
     <View key="widget">
       <Title>Your day, at a glance</Title>
       <Lead>
@@ -342,7 +378,7 @@ function Onboarding() {
       <Text className="text-ink-3 mt-3 text-[13px] leading-[19px]">Choose what it shows in Settings → Widget.</Text>
     </View>,
 
-    /* 6 — first task */
+    /* 7 — first task */
     <View key="task">
       <Title>Add your first task</Title>
       <Lead>Type it the way you'd say it. Nox picks out the day, time, repeat and priority.</Lead>

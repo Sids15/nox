@@ -8,6 +8,7 @@ import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Text, View
 import { SafeAreaView } from "react-native-safe-area-context";
 import { pressScale, TABULAR } from "../../components/menu";
 import { webBase } from "../../lib/web-base";
+import { SpaceMark } from "../../components/brain/space-mark";
 
 /** How often an open page re-checks that the link still works (so "Stop sharing" takes effect). */
 const RECHECK_MS = 30_000;
@@ -211,11 +212,7 @@ function SpaceView({ view }: { view: Extract<SharedView, { kind: "space" }> }) {
   return (
     <View>
       <View className="flex-row items-center gap-4">
-        {view.icon ? (
-          <View className="bg-chip h-14 w-14 items-center justify-center rounded-[14px]">
-            <Text className="text-[30px]">{view.icon}</Text>
-          </View>
-        ) : null}
+        <SpaceMark space={{ icon: view.icon }} size={56} />
         <View className="min-w-0 flex-1">
           <Text className="text-ink-3 text-[13px] font-medium">Space</Text>
           <Text selectable className="text-ink font-serif text-[32px] font-bold leading-[40px] tracking-[-0.015em]">

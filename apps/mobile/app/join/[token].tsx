@@ -3,11 +3,11 @@ import { useAuth, usePrefs, useThemeColors } from "@nox/features";
 import type { InvitePreview } from "@nox/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { Users } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { pressScale } from "../../components/menu";
+import { SpaceMark } from "../../components/brain/space-mark";
 
 const ROLE_LINE = { editor: "You'll be able to add and change its tasks, notes, ideas and links.", viewer: "You'll be able to see everything in it, but not change it." } as const;
 
@@ -66,9 +66,8 @@ export default function JoinScreen() {
           </>
         ) : (
           <>
-            <View className="bg-chip h-14 w-14 items-center justify-center rounded-[14px]">
-              {preview.space_icon ? <Text className="text-[30px]">{preview.space_icon}</Text> : <Users size={24} color={c.ink2} strokeWidth={2} />}
-            </View>
+            {/* The space's own icon (stored as an icon name, e.g. "code"), drawn like everywhere else. */}
+            <SpaceMark space={{ icon: preview.space_icon }} size={56} />
             <Text className="text-ink-3 mt-4 text-center text-[13px]">{preview.invited_by ? `${preview.invited_by} invited you to` : "You're invited to"}</Text>
             <Text className="text-ink mt-1 text-center font-serif text-[24px] font-bold">{preview.space_name}</Text>
             <Text className="text-ink-3 mt-3 text-center text-[14px] leading-[20px]">{ROLE_LINE[preview.role]}</Text>
