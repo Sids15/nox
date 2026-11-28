@@ -28,6 +28,7 @@ import { plural } from "../lib/confirm";
 import { goBack } from "../lib/go-back";
 import { useAiCall, useAiEnabled } from "../lib/use-ai";
 import { useIsDesktop } from "../lib/use-responsive";
+import { Alert } from "../lib/alert";
 
 /** The week's summary, once per day per device: reopening the Review doesn't spend another request. */
 const summaries = new Map<string, string>();
@@ -86,8 +87,9 @@ export default function ReviewScreen() {
       key={label}
       onPress={onPress}
       accessibilityRole="button"
+      hitSlop={{ top: 6, bottom: 6 }}
       style={pressScale}
-      className={`h-[28px] items-center justify-center rounded-[8px] px-2.5 ${danger ? "hover:bg-chip" : "bg-chip hover:opacity-80"}`}
+      className={`h-[32px] items-center justify-center rounded-[9px] px-3 ${danger ? "hover:bg-chip" : "bg-chip hover:opacity-80"}`}
     >
       <Text className={`text-[13px] font-medium ${danger ? "text-high" : "text-ink-2"}`}>{label}</Text>
     </Pressable>
@@ -179,7 +181,15 @@ export default function ReviewScreen() {
                     {action("Next week", () => move(t, addDays(today, 7)))}
                     {action("No date", () => move(t, null))}
                     {action("Done", () => toggle.mutate({ id: t.id, status: "complete" }))}
-                    {action("Drop", () => del.mutate(t.id), true)}
+                    {action(
+                      "Drop",
+                      () =>
+                        Alert.alert(`Delete “${t.title}”?`, undefined, [
+                          { text: "Cancel", style: "cancel" },
+                          { text: "Delete", style: "destructive", onPress: () => del.mutate(t.id) },
+                        ]),
+                      true,
+                    )}
                   </View>
                 </View>
               ))

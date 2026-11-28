@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { TAG_PALETTE } from "../../lib/tag-palette";
 import { pressScale } from "../menu";
+import { KeyboardAware } from "../keyboard-aware";
 
 /** The tag swatches: the original six plus four more, so a dozen tags don't all repeat colours. */
 export const TAG_COLORS = [...TAG_PALETTE, "#8A4F7D", "#5B7A4A", "#B5653A", "#6B6F82"];
@@ -59,6 +60,7 @@ export function TagDialog({
 
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+<KeyboardAware>
       <View style={vars(themeVars)} className="flex-1 items-center justify-center px-6">
         <Pressable className="absolute inset-0 bg-black/40" onPress={onClose} accessibilityLabel="Close" />
         <View
@@ -159,6 +161,7 @@ export function TagDialog({
           )}
         </View>
       </View>
-    </Modal>
+    </KeyboardAware>
+</Modal>
   );
 }

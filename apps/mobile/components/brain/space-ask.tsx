@@ -20,6 +20,7 @@ import { noteTitle } from "../notes/note-utils";
 import { KindIcon } from "./kind-icon";
 import { ReportAi } from "../ai/ai-ui";
 import { openRef, usePages } from "./pages";
+import { KeyboardAware } from "../keyboard-aware";
 
 /** Questions people actually ask about a project, one tap each. */
 const STARTERS = [
@@ -154,6 +155,7 @@ export function SpaceAsk({
       animationType="fade"
       onRequestClose={onClose}
     >
+<KeyboardAware>
       <Pressable
         onPress={onClose}
         style={vars(themeVars)}
@@ -266,6 +268,7 @@ export function SpaceAsk({
           </ScrollView>
         </Pressable>
       </Pressable>
-    </Modal>
+    </KeyboardAware>
+</Modal>
   );
 }

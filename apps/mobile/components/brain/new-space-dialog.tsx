@@ -4,6 +4,7 @@ import { vars } from "nativewind";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { SpaceIconPicker } from "./space-mark";
+import { KeyboardAware } from "../keyboard-aware";
 
 /** A new space: a name and an icon. Everything else (a board, stages) is optional, later. */
 export function NewSpaceDialog({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -29,6 +30,7 @@ export function NewSpaceDialog({ visible, onClose }: { visible: boolean; onClose
 
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+<KeyboardAware>
       <Pressable onPress={onClose} style={vars(themeVars)} className="flex-1 items-center justify-center bg-black/60 px-6">
         <Pressable onPress={() => {}} className="border-line bg-elev rounded-card w-full max-w-[400px] border p-4">
           <Text className="text-ink text-[16px] font-semibold">New space</Text>
@@ -59,6 +61,7 @@ export function NewSpaceDialog({ visible, onClose }: { visible: boolean; onClose
           </View>
         </Pressable>
       </Pressable>
-    </Modal>
+    </KeyboardAware>
+</Modal>
   );
 }

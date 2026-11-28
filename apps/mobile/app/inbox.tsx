@@ -25,6 +25,7 @@ import { MenuRow, pressScale, TABULAR } from "../components/menu";
 import { Popover } from "../components/popover";
 import { goBack } from "../lib/go-back";
 import { useIsDesktop } from "../lib/use-responsive";
+import { Alert } from "../lib/alert";
 
 /**
  * The Inbox: what you captured from outside (share sheet, widgets, "Add to Nox") without a home.
@@ -60,7 +61,7 @@ export default function InboxScreen() {
             ) : null}
           </View>
           <Text className="text-ink-3 mb-4 mt-1 text-[14px] leading-[20px]">
-            What you saved from the share sheet and widgets. Give each a day or a space, or keep it as it is.
+            What you sent to Nox — from the share sheet, the browser, email or widgets. Give each a day or a space, or keep it as it is.
           </Text>
 
           {items.length === 0 ? (
@@ -119,7 +120,8 @@ function InboxRow({ item }: { item: InboxItem }) {
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${item.title}`}
       style={pressScale}
-      className="bg-chip hover:opacity-80 h-[28px] flex-row items-center gap-1.5 rounded-[8px] px-2.5"
+      hitSlop={{ top: 6, bottom: 6 }}
+      className="bg-chip hover:opacity-80 h-[32px] flex-row items-center gap-1.5 rounded-[9px] px-3"
     >
       {icon}
       <Text className="text-ink-2 text-[13px] font-medium">{label}</Text>
@@ -155,7 +157,18 @@ function InboxRow({ item }: { item: InboxItem }) {
         ) : null}
         {chip("Keep", () => patch({ inbox: false }), <Check size={13} color={c.ink2} strokeWidth={2.2} />)}
         <View className="flex-1" />
-        <Pressable onPress={remove} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Delete ${item.title}`} className="hover:bg-chip h-[28px] w-[28px] items-center justify-center rounded-[8px]">
+        <Pressable
+          onPress={() =>
+            Alert.alert(`Delete “${item.title}”?`, undefined, [
+              { text: "Cancel", style: "cancel" },
+              { text: "Delete", style: "destructive", onPress: remove },
+            ])
+          }
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={`Delete ${item.title}`}
+          className="hover:bg-chip h-[32px] w-[32px] items-center justify-center rounded-[9px]"
+        >
           <Trash2 size={14} color={c.ink3} strokeWidth={2} />
         </Pressable>
       </View>

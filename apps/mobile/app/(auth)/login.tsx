@@ -348,7 +348,7 @@ export default function LoginScreen() {
           hitSlop={4}
         >
           <View
-            className={`mt-[2px] h-[18px] w-[18px] items-center justify-center rounded-[5px] border ${agreed ? "border-accent bg-accent" : "border-line bg-surface"}`}
+            className={`mt-[2px] h-[18px] w-[18px] items-center justify-center rounded-[5px] border ${agreed ? "border-accent bg-accent" : "border-ink-3 bg-surface"}`}
           >
             {agreed ? <Check size={12} color={c.onAccent} strokeWidth={3} /> : null}
           </View>

@@ -317,13 +317,21 @@ export function SpaceView({ space }: { space: Space }) {
           <KindIcon kind={i.kind} color={c.ink3} size={16} />
         </View>
       )}
-      <Text
-        numberOfLines={1}
-        className={`flex-1 text-[15px] ${i.done ? "text-ink-3 line-through" : "text-ink"}`}
-      >
-        {i.title}
-      </Text>
-      {i.meta ? (
+      {/* Phones: the date / assignee sits under the title, so the title keeps the width. */}
+      <View className="min-w-0 flex-1">
+        <Text
+          numberOfLines={1}
+          className={`text-[15px] ${i.done ? "text-ink-3 line-through" : "text-ink"}`}
+        >
+          {i.title}
+        </Text>
+        {!isDesktop && i.meta ? (
+          <Text numberOfLines={1} className="text-ink-3 mt-0.5 text-[12px]">
+            {i.meta}
+          </Text>
+        ) : null}
+      </View>
+      {isDesktop && i.meta ? (
         <Text
           numberOfLines={1}
           className="text-ink-3 max-w-[140px] text-[12px]"
@@ -331,9 +339,11 @@ export function SpaceView({ space }: { space: Space }) {
           {i.meta}
         </Text>
       ) : null}
-      <Text className="text-ink-3 w-[60px] text-right text-[12px]">
-        {relativeFromNow(i.updated_at)}
-      </Text>
+      {isDesktop ? (
+        <Text className="text-ink-3 w-[60px] text-right text-[12px]">
+          {relativeFromNow(i.updated_at)}
+        </Text>
+      ) : null}
     </Pressable>
   );
 
@@ -352,38 +362,9 @@ export function SpaceView({ space }: { space: Space }) {
     { key: "links", label: "Links", n: counts.links },
   ];
 
-  return (
-    <View className="flex-1">
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{
-          paddingBottom: 140,
-          ...(isDesktop ? { paddingTop: 16 } : null),
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[0]}
-      >
-        {/* Pinned: back · icon + name · list/calendar · menu */}
-        <View className="bg-bg pb-2">
-          <View
-            className="px-screen flex-row items-center gap-3 pt-2"
-            style={{
-              maxWidth: calendarOn ? 1100 : 820,
-              width: "100%",
-              alignSelf: "center",
-            }}
-          >
-            <Pressable
-              onPress={() => goBack("/spaces")}
-              hitSlop={6}
-              accessibilityRole="button"
-              accessibilityLabel="Back to spaces"
-              style={pressScale}
-              className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]"
-            >
-              <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
-            </Pressable>
+  // The space's icon and name: beside the buttons on desktop, on a line of their own on phones.
+  const nameBlock = (
+    <>
             <View ref={iconRef} collapsable={false}>
               <Pressable
                 onPress={() => access.isOwner && setIconOpen(true)}
@@ -407,6 +388,49 @@ export function SpaceView({ space }: { space: Space }) {
               className="text-ink min-w-0 flex-1 font-serif text-[24px] font-bold tracking-[-0.01em]"
               style={{ paddingVertical: 0 }}
             />
+    </>
+  );
+
+  return (
+    <View className="flex-1">
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{
+          paddingBottom: 140,
+          ...(isDesktop ? { paddingTop: 16 } : null),
+        }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        stickyHeaderIndices={[0]}
+      >
+        {/* Pinned: back · icon + name · list/calendar · menu (phones: the name on a line of its own) */}
+        <View className="bg-bg pb-2">
+          <View
+            className="px-screen flex-row items-center gap-3 pt-2"
+            style={{
+              maxWidth: calendarOn ? 1100 : 820,
+              width: "100%",
+              alignSelf: "center",
+            }}
+          >
+            <Pressable
+              onPress={() => goBack("/spaces")}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Back to spaces"
+              style={pressScale}
+              className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]"
+            >
+              <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
+            </Pressable>
+            {isDesktop ? (
+              <>
+            {nameBlock}
+              </>
+            ) : (
+              <View className="flex-1" />
+            )}
+            <View className={`flex-row items-center ${isDesktop ? "gap-3" : "gap-1"}`}>
             <View
               className="bg-chip flex-row rounded-[10px] p-0.5"
               accessibilityRole="tablist"
@@ -488,7 +512,14 @@ export function SpaceView({ space }: { space: Space }) {
                 <MoreHorizontal size={19} color={c.ink2} strokeWidth={2} />
               </Pressable>
             </View>
+            </View>
           </View>
+          {/* Phones: the name gets its own line under the bar, so it's never squeezed by the buttons. */}
+          {!isDesktop ? (
+            <View className="px-screen mt-2 flex-row items-center gap-3">
+            {nameBlock}
+            </View>
+          ) : null}
         </View>
 
         {/* What it's for, by when, and how far along. */}

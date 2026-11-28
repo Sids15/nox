@@ -7,6 +7,7 @@ import { Alert } from "../../lib/alert";
 import { useIsDesktop } from "../../lib/use-responsive";
 import { useVoiceRecorder, type Recording } from "../../lib/audio";
 import { useDictation } from "../../lib/dictation";
+import { KeyboardAware } from "../keyboard-aware";
 
 const fmt = (ms: number) => {
   const s = Math.round(ms / 1000);
@@ -153,6 +154,7 @@ export function BlockToolbar({
       </View>
 
       <Modal transparent visible={linkOpen} animationType="fade" onRequestClose={() => setLinkOpen(false)}>
+<KeyboardAware>
         <Pressable onPress={() => setLinkOpen(false)} style={vars(themeVars)} className="flex-1 items-center justify-center bg-black/60 px-8">
           <Pressable onPress={() => {}} className="border-line bg-elev rounded-card w-full max-w-[380px] border p-4">
             <Text className="text-ink mb-3 text-[15px] font-semibold">Add link</Text>
@@ -180,7 +182,8 @@ export function BlockToolbar({
             </View>
           </Pressable>
         </Pressable>
-      </Modal>
+      </KeyboardAware>
+</Modal>
     </>
   );
 }

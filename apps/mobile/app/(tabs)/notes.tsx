@@ -33,6 +33,7 @@ import { ProfileAvatar } from "../../components/profile-avatar";
 import { PlanMenu } from "../../components/plan-menu";
 import { SectionHeading } from "../../components/section-heading";
 import { pressScale } from "../../components/menu";
+import { KeyboardAware } from "../../components/keyboard-aware";
 
 function SectionLabel({ children }: { children: string }) {
   return <SectionHeading className="mt-4">{children}</SectionHeading>;
@@ -627,6 +628,7 @@ function FolderNameModal({
   const themeVars = useThemeVars();
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onCancel}>
+<KeyboardAware>
       <Pressable onPress={onCancel} style={vars(themeVars)} className="flex-1 items-center justify-center bg-black/60 px-8">
         <Pressable onPress={() => {}} className="border-line bg-elev rounded-card w-full max-w-[380px] border p-4">
           <Text className="text-ink mb-3 text-[15px] font-semibold">{title}</Text>
@@ -651,6 +653,7 @@ function FolderNameModal({
           </View>
         </Pressable>
       </Pressable>
-    </Modal>
+    </KeyboardAware>
+</Modal>
   );
 }

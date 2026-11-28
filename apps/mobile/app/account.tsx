@@ -14,6 +14,7 @@ import { useIdentity } from "../lib/use-identity";
 import { useIsDesktop } from "../lib/use-responsive";
 import { goBack } from "../lib/go-back";
 import { SectionHeading, sentenceCase } from "../components/section-heading";
+import { KeyboardAware } from "../components/keyboard-aware";
 
 function memberSince(iso?: string): string | null {
   if (!iso) return null;
@@ -324,7 +325,7 @@ function ModalCard({
       <View className="absolute inset-0" style={{ backgroundColor: "rgba(6,6,12,0.55)" }} pointerEvents="none" />
       <Pressable
         onPress={() => {}}
-        className={desktop ? "bg-bg border-line rounded-[16px] border p-5" : "bg-elev w-full rounded-[20px] border p-5"}
+        className={desktop ? "bg-bg border-line rounded-[16px] border p-5" : "bg-elev border-line w-full rounded-[20px] border p-5"}
         style={
           desktop
             ? { width: 400, maxWidth: "100%", shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 60, shadowOffset: { width: 0, height: 24 }, elevation: 20 }
@@ -500,6 +501,7 @@ function ChangePasswordModal({
 
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={close}>
+<KeyboardAware>
       <ModalCard desktop={desktop} themeVars={themeVars} onClose={close} title="Change password">
         <FieldLabel desktop={desktop}>NEW PASSWORD</FieldLabel>
         <ModalField
@@ -538,7 +540,8 @@ function ChangePasswordModal({
 
         <ModalButtons onCancel={close} onConfirm={save} confirmLabel="Save" busy={busy} valid={valid} desktop={desktop} accentColor={c.accent} />
       </ModalCard>
-    </Modal>
+    </KeyboardAware>
+</Modal>
   );
 }
 
@@ -596,6 +599,7 @@ function DeleteAccountModal({
 
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={close}>
+<KeyboardAware>
       <ModalCard desktop={desktop} themeVars={themeVars} onClose={close} title="Delete account">
         <View
           className="mb-4 flex-row items-start gap-2.5 rounded-[12px] p-3"
@@ -637,7 +641,8 @@ function DeleteAccountModal({
           confirmColor={c.high}
         />
       </ModalCard>
-    </Modal>
+    </KeyboardAware>
+</Modal>
   );
 }
 
@@ -692,6 +697,7 @@ function ChangeEmailModal({
 
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={close}>
+<KeyboardAware>
       <ModalCard desktop={desktop} themeVars={themeVars} onClose={close} title="Change email">
         <View className="bg-chip mb-3.5 h-[42px] flex-row items-center gap-2.5 rounded-[11px] px-3.5">
           <Text className="text-ink-3 text-[12px] font-semibold">Current</Text>
@@ -725,6 +731,7 @@ function ChangeEmailModal({
 
         <ModalButtons onCancel={close} onConfirm={save} confirmLabel="Send link" busy={busy} valid={valid} desktop={desktop} accentColor={c.accent} />
       </ModalCard>
-    </Modal>
+    </KeyboardAware>
+</Modal>
   );
 }
