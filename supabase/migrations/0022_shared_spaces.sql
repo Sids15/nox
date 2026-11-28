@@ -271,7 +271,8 @@ $$;
 revoke all on function public.peek_space_invite(text) from public;
 revoke all on function public.accept_space_invite(text) from public;
 revoke all on function public.space_people(uuid) from public;
-grant execute on function public.peek_space_invite(text) to authenticated;
+-- Anyone holding the link may see what it's for (signed out too): the token is the secret.
+grant execute on function public.peek_space_invite(text) to anon, authenticated;
 grant execute on function public.accept_space_invite(text) to authenticated;
 grant execute on function public.space_people(uuid) to authenticated;
 

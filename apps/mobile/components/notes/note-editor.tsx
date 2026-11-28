@@ -43,7 +43,7 @@ export function NoteEditor({ id, onClose }: { id: string; onClose: () => void })
   const [sharing, setSharing] = useState(false);
   const isDesktop = useIsDesktop();
 
-  const { data: notes = [] } = useNotes();
+  const { data: notes = [] } = useNotes({ shared: true });
   const { data: folders = [] } = useFolders();
   const note = useMemo(() => notes.find((n) => n.id === id), [notes, id]);
 

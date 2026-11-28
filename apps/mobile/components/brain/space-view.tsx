@@ -7,11 +7,14 @@ import {
   useCreateTask,
   useDeleteSpace,
   usePrefs,
+  useSessionStore,
+  useSpaceAccess,
+  useSpacePeople,
   useThemeColors,
   useToggleTask,
   useUpdateSpace,
 } from "@nox/features";
-import type { Space } from "@nox/types";
+import { personName, type Space } from "@nox/types";
 import {
   addDays,
   capitalize,
@@ -38,6 +41,7 @@ import {
   CalendarDays,
   Sparkles,
   Search,
+  Users,
   X,
 } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -60,6 +64,7 @@ import { looksLikeUrl, useQuickAdd, type QuickKind } from "./use-quick-add";
 import { NewTaskDialog } from "../tasks/new-task-dialog";
 import { SpaceGoal } from "./space-goal";
 import { ShareSheet } from "../share-sheet";
+import { SpaceMembersSheet } from "./space-members-sheet";
 
 type Kind = QuickKind;
 type Filter = "all" | "tasks" | "ideas" | "notes" | "links";
@@ -119,6 +124,12 @@ export function SpaceView({ space }: { space: Space }) {
   const createResource = useCreateResource();
   const [copying, setCopying] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [peopleOpen, setPeopleOpen] = useState(false);
+  // Shared spaces: the owner changes the space itself; editors add and change its things; viewers read.
+  const access = useSpaceAccess(space);
+  const me = useSessionStore((st) => st.session?.user.id ?? null);
+  const { data: people = [] } = useSpacePeople(space.id, access.shared);
+  const assigneeNames = useMemo(() => new Map(people.map((p) => [p.user_id, personName(p)] as const)), [people]);
 
   /** Copy this space as a fresh start: saved first, then its tasks (cleared), notes, ideas and links. */
   const duplicate = async () => {
@@ -183,9 +194,12 @@ export function SpaceView({ space }: { space: Space }) {
         kind: "task",
         id: t.id,
         title: t.title,
-        meta: t.due_date
-          ? capitalize(relativeDayLabel(t.due_date, today))
-          : null,
+        meta: [
+          t.due_date ? capitalize(relativeDayLabel(t.due_date, today)) : null,
+          t.assignee_id ? `→ ${t.assignee_id === me ? "You" : (assigneeNames.get(t.assignee_id) ?? "Someone")}` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ") || null,
         updated_at: t.updated_at,
         done: t.status === "complete",
         due: t.due_date,
@@ -233,7 +247,7 @@ export function SpaceView({ space }: { space: Space }) {
       });
     }
     return out.sort((a, b) => b.updated_at.localeCompare(a.updated_at));
-  }, [pages, space.id, today]);
+  }, [pages, space.id, today, me, assigneeNames]);
 
   // Each filter is one kind; a filter with nothing in it isn't shown.
   const KIND_OF: Record<Exclude<Filter, "all">, Item["kind"]> = { tasks: "task", ideas: "idea", notes: "note", links: "resource" };
@@ -285,7 +299,7 @@ export function SpaceView({ space }: { space: Space }) {
       {i.kind === "task" ? (
         <Pressable
           onPress={() =>
-            toggle.mutate({ id: i.id, status: i.done ? "pending" : "complete" })
+            access.canEdit && toggle.mutate({ id: i.id, status: i.done ? "pending" : "complete" })
           }
           hitSlop={8}
           accessibilityRole="checkbox"
@@ -372,7 +386,8 @@ export function SpaceView({ space }: { space: Space }) {
             </Pressable>
             <View ref={iconRef} collapsable={false}>
               <Pressable
-                onPress={() => setIconOpen(true)}
+                onPress={() => access.isOwner && setIconOpen(true)}
+                disabled={!access.isOwner}
                 accessibilityRole="button"
                 accessibilityLabel="Change icon"
                 style={pressScale}
@@ -383,6 +398,7 @@ export function SpaceView({ space }: { space: Space }) {
             <TextInput
               ref={nameRef}
               value={name}
+              editable={access.isOwner}
               onChangeText={setName}
               onBlur={commitName}
               onSubmitEditing={commitName}
@@ -428,6 +444,20 @@ export function SpaceView({ space }: { space: Space }) {
                 </Pressable>
               ))}
             </View>
+            <Pressable
+              onPress={() => setPeopleOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={access.shared ? "People in this space" : "Share this space with people"}
+              style={pressScale}
+              className={`h-[34px] flex-row items-center gap-1.5 rounded-[10px] px-2 ${access.shared ? "bg-accent/[0.1]" : "hover:bg-chip"}`}
+            >
+              <Users size={16} color={access.shared ? c.accent : c.ink2} strokeWidth={2} />
+              {isDesktop ? (
+                <Text className={`text-[13px] font-semibold ${access.shared ? "text-accent" : "text-ink-2"}`}>
+                  {access.shared ? "Shared" : "Share"}
+                </Text>
+              ) : null}
+            </Pressable>
             {aiOn ? (
               <Pressable
                 onPress={() => setAsking(true)}
@@ -465,6 +495,7 @@ export function SpaceView({ space }: { space: Space }) {
         >
           <SpaceGoal
             space={space}
+            editable={access.isOwner}
             done={items.filter((i) => i.kind === "task" && i.done).length}
             total={items.filter((i) => i.kind === "task").length}
           />
@@ -483,6 +514,11 @@ export function SpaceView({ space }: { space: Space }) {
             style={{ maxWidth: 820, width: "100%", alignSelf: "center" }}
           >
             {/* The one Add box: a task by default, a note if picked, a link when one is pasted. */}
+            {!access.canEdit ? (
+              <View className="bg-chip mt-3 rounded-[12px] px-3 py-2.5">
+                <Text className="text-ink-2 text-[13px]">You can view this space. Ask its owner to make you an editor to add or change things.</Text>
+              </View>
+            ) : (
             <View className="bg-surface border-line mt-3 rounded-[14px] border px-3 pb-2 pt-2.5">
               <AutoGrowInput
                 value={draft}
@@ -574,6 +610,7 @@ export function SpaceView({ space }: { space: Space }) {
                 </Pressable>
               </View>
             </View>
+            )}
 
             {items.length > 0 && searching ? (
               <View className="bg-chip mt-4 h-[34px] flex-row items-center gap-2 rounded-pill px-3">
@@ -732,6 +769,16 @@ export function SpaceView({ space }: { space: Space }) {
       >
         <View className="p-1.5">
           <MenuRow
+            label={access.isOwner ? "People & sharing…" : "People…"}
+            icon={<Users size={15} color={c.ink2} strokeWidth={2} />}
+            onPress={() => {
+              setMenu(false);
+              setPeopleOpen(true);
+            }}
+          />
+          {access.isOwner ? (
+          <>
+          <MenuRow
             label="Rename"
             icon={<Pencil size={15} color={c.ink2} strokeWidth={2} />}
             onPress={() => {
@@ -747,6 +794,8 @@ export function SpaceView({ space }: { space: Space }) {
               setSharing(true);
             }}
           />
+          </>
+          ) : null}
           <MenuRow
             label="Duplicate as a fresh start"
             hint="Dates cleared"
@@ -756,6 +805,8 @@ export function SpaceView({ space }: { space: Space }) {
               void duplicate();
             }}
           />
+          {access.isOwner ? (
+          <>
           <MenuRow
             label={space.archived ? "Unarchive" : "Archive — it's finished"}
             icon={<Archive size={15} color={c.ink2} strokeWidth={2} />}
@@ -784,6 +835,8 @@ export function SpaceView({ space }: { space: Space }) {
               });
             }}
           />
+          </>
+          ) : null}
         </View>
       </Popover>
       <Popover
@@ -811,6 +864,7 @@ export function SpaceView({ space }: { space: Space }) {
         spaceId={space.id}
         onClose={() => setComposing(null)}
       />
+      <SpaceMembersSheet space={space} visible={peopleOpen} onClose={() => setPeopleOpen(false)} />
       <ShareSheet kind="space" targetId={space.id} title={space.name} visible={sharing} onClose={() => setSharing(false)} />
       <SpaceAsk
         space={space}

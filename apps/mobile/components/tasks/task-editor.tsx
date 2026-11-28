@@ -1,5 +1,5 @@
 import { AiRepository } from "@nox/api";
-import { findFreeSlot, tasksOnDay, useCreateTask, usePrefs, useSkippedOccurrences, useTasks, useThemeColors, useToggleTask, useUpdateTask } from "@nox/features";
+import { findFreeSlot, isMine, tasksOnDay, useCreateTask, usePrefs, useSessionStore, useSkippedOccurrences, useTasks, useThemeColors, useToggleTask, useUpdateTask } from "@nox/features";
 import type { TaskInput } from "@nox/types";
 import { formatTime12, relativeDayLabel, relativeFromNow, shortDate, todayKey } from "@nox/utils";
 import { Check, ChevronLeft, CircleCheck, CircleDashed, MoreHorizontal, Repeat, RotateCcw, Sparkles, Timer, Trash2 } from "lucide-react-native";
@@ -7,6 +7,7 @@ import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SpaceField } from "../brain/space-field";
+import { AssigneeField } from "../brain/assignee-field";
 import { Backlinks } from "../brain/backlinks";
 import { useIsDesktop } from "../../lib/use-responsive";
 import { isRepeating, useTaskDelete } from "../../lib/use-task-delete";
@@ -33,7 +34,9 @@ export function TaskEditor({ id, onClose }: { id: string; onClose: () => void })
   const c = useThemeColors();
   const isDesktop = useIsDesktop();
   const today = todayKey();
-  const { data: tasks = [] } = useTasks();
+  // Shared: a teammate's task in a shared space opens here too.
+  const { data: tasks = [] } = useTasks({ shared: true });
+  const me = useSessionStore((st) => st.session?.user.id ?? null);
   const { data: skipped } = useSkippedOccurrences();
   const hours = usePrefs((s) => s.calendar);
   const task = useMemo(() => tasks.find((t) => t.id === id), [tasks, id]);
@@ -244,8 +247,10 @@ export function TaskEditor({ id, onClose }: { id: string; onClose: () => void })
               className="text-ink-2 mt-1 text-[15px] leading-[23px]"
               style={{ textAlignVertical: "top" }}
             />
-            <View className="mt-1.5">
-              <SpaceField spaceId={task.space_id} onChange={(space_id) => patch({ space_id })} />
+            <View className="mt-1.5 flex-row flex-wrap items-center gap-x-3">
+              {/* Only its maker can move a task between spaces (a teammate's stays in the shared space). */}
+              {isMine(task, me) ? <SpaceField spaceId={task.space_id} onChange={(space_id) => patch({ space_id })} /> : null}
+              <AssigneeField spaceId={task.space_id} assigneeId={task.assignee_id ?? null} onChange={(assignee_id) => patch({ assignee_id })} />
             </View>
             <Backlinks target={{ kind: "task", id: task.id }} />
 

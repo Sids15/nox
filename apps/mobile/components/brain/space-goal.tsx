@@ -47,7 +47,7 @@ export function SpaceProgress({ done, total, compact = false, name }: { done: nu
  * Under a space's name: what it's for and when it should be done, plus its progress. Tap to set or
  * change them; with neither set, a quiet "Add a goal" link.
  */
-export function SpaceGoal({ space, done, total }: { space: Space; done: number; total: number }) {
+export function SpaceGoal({ space, done, total, editable = true }: { space: Space; done: number; total: number; editable?: boolean }) {
   const c = useThemeColors();
   const update = useUpdateSpace();
   const today = todayKey();
@@ -63,13 +63,15 @@ export function SpaceGoal({ space, done, total }: { space: Space; done: number; 
   const setDue = (due_date: string | null) => update.mutate({ id: space.id, patch: { due_date } });
 
   const has = !!space.description || !!space.due_date;
+  if (!editable && !has) return <SpaceProgress done={done} total={total} name={space.name} />;
   const due = space.due_date ? deadlineLabel(space.due_date, today) : null;
 
   return (
     <View className="gap-2">
       <View ref={anchor} collapsable={false} className="self-start" style={{ maxWidth: "100%" }}>
         <Pressable
-          onPress={() => setOpen(true)}
+          onPress={() => editable && setOpen(true)}
+          disabled={!editable}
           accessibilityRole="button"
           accessibilityLabel={has ? "Change the goal and deadline" : "Add a goal and deadline"}
           className="hover:bg-chip -mx-1.5 flex-row items-center gap-1.5 rounded-[8px] px-1.5 py-1"

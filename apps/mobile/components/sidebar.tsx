@@ -1,8 +1,8 @@
-import { inboxItems, useIdeas, useNotes, usePrefs, useResources, useSpaces, useTasks, useThemeColors } from "@nox/features";
+import { inboxItems, useMemberships, useIdeas, useNotes, usePrefs, useResources, useSpaces, useTasks, useThemeColors } from "@nox/features";
 import { LinearGradient } from "expo-linear-gradient";
 import { useIsFocused } from "@react-navigation/native";
 import { usePathname, useRouter } from "expo-router";
-import { Bookmark, CalendarCheck, ChartColumn, FileText, Inbox, Layers, Mic, Timer, Lightbulb, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, SquareCheckBig, type LucideIcon } from "lucide-react-native";
+import { Users, Bookmark, CalendarCheck, ChartColumn, FileText, Inbox, Layers, Mic, Timer, Lightbulb, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, SquareCheckBig, type LucideIcon } from "lucide-react-native";
 import { addDays, formatTime12, toDateKey } from "@nox/utils";
 import { TABULAR } from "./menu";
 import { useEffect, useRef, useState } from "react";
@@ -74,6 +74,8 @@ export function Sidebar() {
   const collapsedPref = usePrefs((s) => s.sidebarCollapsed);
   const setCollapsed = usePrefs((s) => s.setSidebarCollapsed);
   const lastReviewed = usePrefs((s) => s.lastReviewed);
+  const { data: memberships = [] } = useMemberships();
+  const sharedIds = new Set(memberships.map((m) => m.space_id));
   const collapsed = collapsedPref ?? winWidth < 1100;
 
   const collapsedRef = useRef(collapsed);
@@ -335,6 +337,7 @@ export function Sidebar() {
                 <Text numberOfLines={1} className={`flex-1 text-[13px] ${active ? "text-ink font-semibold" : "text-ink-2 font-medium"}`}>
                   {s.name}
                 </Text>
+                {sharedIds.has(s.id) ? <Users size={12} color={c.ink3} strokeWidth={2} accessibilityLabel="Shared" /> : null}
               </Pressable>
             );
           })

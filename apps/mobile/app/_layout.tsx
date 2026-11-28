@@ -120,9 +120,16 @@ function RootNavigator() {
     if (status === "unauthenticated") clearAndroidWidget();
     if (status !== "unauthenticated" || WIDGET_WINDOW) return;
     // Shared links (/s/…) are public: no sign-in needed to read one.
-    if (area === undefined || area === "(auth)" || area === "auth-callback" || area === "s" || area === "connected" || area === "privacy" || area === "terms") return;
+    if (area === undefined || area === "(auth)" || area === "auth-callback" || area === "s" || area === "connected" || area === "privacy" || area === "terms" || area === "join") return;
     router.replace("/(auth)/login");
   }, [status, area, router]);
+
+  // An invite link opened while signed out: once signed in (and past onboarding), finish joining.
+  const pendingInvite = usePrefs((s) => s.pendingInvite);
+  useEffect(() => {
+    if (status !== "authenticated" || !pendingInvite || WIDGET_WINDOW || area !== "(tabs)") return;
+    router.replace(`/join/${pendingInvite}`);
+  }, [status, pendingInvite, area, router]);
 
   // Wait for persisted prefs before painting content, so the app never flashes the default
   // dark/violet theme before the user's saved theme/accent load.
@@ -172,6 +179,7 @@ function RootNavigator() {
           <Stack.Screen name="connected" />
           <Stack.Screen name="privacy" />
           <Stack.Screen name="terms" />
+          <Stack.Screen name="join/[token]" />
         </Stack>
       </SyncChrome>
       {/* Renders Alert.alert() as a themed dialog on web; renders nothing on native. */}

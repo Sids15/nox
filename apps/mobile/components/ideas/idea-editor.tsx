@@ -44,7 +44,7 @@ export function IdeaEditor({ id, onClose }: { id: string; onClose: () => void })
   const [sharing, setSharing] = useState(false);
   const isDesktop = useIsDesktop();
 
-  const { data: ideas = [] } = useIdeas();
+  const { data: ideas = [] } = useIdeas({ shared: true });
   const idea = useMemo(() => ideas.find((i) => i.id === id), [ideas, id]);
 
   const updateIdea = useUpdateIdea();

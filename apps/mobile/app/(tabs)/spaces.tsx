@@ -1,8 +1,8 @@
-import { useSpaces, useThemeColors } from "@nox/features";
+import { useMemberships, useSpaces, useThemeColors } from "@nox/features";
 import type { Space } from "@nox/types";
 import { addDays, capitalize, relativeDayLabel, todayKey } from "@nox/utils";
 import { useRouter } from "expo-router";
-import { ChevronDown, ChevronRight, Circle, Plus } from "lucide-react-native";
+import { ChevronDown, ChevronRight, Circle, Plus, Users } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -44,6 +44,8 @@ export default function SpacesScreen() {
   const weekAgo = useMemo(() => new Date(`${addDays(today, -7)}T00:00:00`).toISOString(), [today]);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
+  const { data: memberships = [] } = useMemberships();
+  const sharedIds = new Set(memberships.map((m) => m.space_id));
   const active = spaces.filter((s) => !s.archived);
   const archived = spaces.filter((s) => s.archived);
 
@@ -95,9 +97,12 @@ export default function SpacesScreen() {
           <View className="flex-row items-center gap-3">
             <SpaceMark space={s} size={42} />
             <View className="min-w-0 flex-1">
-              <Text numberOfLines={1} className="text-ink text-[17px] font-semibold tracking-[-0.01em]">
-                {s.name}
-              </Text>
+              <View className="flex-row items-center gap-1.5">
+                <Text numberOfLines={1} className="text-ink flex-shrink text-[17px] font-semibold tracking-[-0.01em]">
+                  {s.name}
+                </Text>
+                {sharedIds.has(s.id) ? <Users size={14} color={c.ink3} strokeWidth={2} accessibilityLabel="Shared" /> : null}
+              </View>
               <Text style={TABULAR} className="text-ink-3 mt-0.5 text-[13px]">
                 {plural(st.pages, "page")} · {st.tasks} open {st.tasks === 1 ? "task" : "tasks"}
               </Text>

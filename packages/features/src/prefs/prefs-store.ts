@@ -69,6 +69,9 @@ interface PrefsState {
   /** Spaces shown as a month calendar (overrides list/board while on). */
   spaceCalendars: Record<string, boolean>;
   setSpaceCalendar: (id: string, on: boolean) => void;
+  /** An invite link opened while signed out: finished after sign-in. */
+  pendingInvite: string | null;
+  setPendingInvite: (token: string | null) => void;
   /** Server reminders (push) are on for this device. */
   serverPush: boolean;
   setServerPush: (on: boolean) => void;
@@ -121,6 +124,8 @@ export const usePrefs = create<PrefsState>()(
       sidebarCollapsed: null,
       spaceCalendars: {},
       setSpaceCalendar: (id, on) => set((s) => ({ spaceCalendars: { ...s.spaceCalendars, [id]: on } })),
+      pendingInvite: null,
+      setPendingInvite: (token) => set({ pendingInvite: token }),
       serverPush: false,
       setServerPush: (on) => set({ serverPush: on }),
       lastReviewed: null,
@@ -177,6 +182,7 @@ export const usePrefs = create<PrefsState>()(
         spaceCalendars: s.spaceCalendars,
         lastReviewed: s.lastReviewed,
         serverPush: s.serverPush,
+        pendingInvite: s.pendingInvite,
       }),
       // Zustand calls this as (hydratedState, error). On a storage failure `state` is undefined, and
       // the old `state?.setHydrated()` left `hydrated` false forever — the root layout gates first
