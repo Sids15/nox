@@ -19,6 +19,7 @@ import { CalendarClock, Check, ChevronDown, ChevronLeft, CircleCheck } from "luc
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { WithSidebar } from "../components/with-sidebar";
 import { AiButton, AiPanel } from "../components/ai/ai-ui";
 import { dataFor } from "../components/ai/brief-card";
 import { SpaceMark } from "../components/brain/space-mark";
@@ -112,6 +113,7 @@ export default function ReviewScreen() {
 
   return (
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
+      <WithSidebar>
       <ScrollView contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
         <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
           <View className="flex-row items-center gap-2 pt-2">
@@ -275,6 +277,7 @@ export default function ReviewScreen() {
           <Text className="text-ink-3 mt-2 text-center text-[12px]">You'll get a nudge in the sidebar when a week has passed.</Text>
         </View>
       </ScrollView>
+    </WithSidebar>
     </SafeAreaView>
   );
 }

@@ -17,6 +17,7 @@ import { Check, ChevronLeft, Inbox as InboxIcon, Layers, Trash2 } from "lucide-r
 import { useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { WithSidebar } from "../components/with-sidebar";
 import { KindIcon } from "../components/brain/kind-icon";
 import { openRef, usePages } from "../components/brain/pages";
 import { SpaceMark } from "../components/brain/space-mark";
@@ -37,6 +38,7 @@ export default function InboxScreen() {
 
   return (
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
+      <WithSidebar>
       <ScrollView contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
         <View className="px-screen" style={{ maxWidth: 760, width: "100%", alignSelf: "center" }}>
           <View className="flex-row items-center gap-2 pt-2">
@@ -74,6 +76,7 @@ export default function InboxScreen() {
           )}
         </View>
       </ScrollView>
+    </WithSidebar>
     </SafeAreaView>
   );
 }

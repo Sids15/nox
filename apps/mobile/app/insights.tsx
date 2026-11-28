@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react-native";
 import { useMemo } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { WithSidebar } from "../components/with-sidebar";
 import { SpaceMark } from "../components/brain/space-mark";
 import { ColumnChart, RankedBars } from "../components/insights/column-chart";
 import { pressScale, TABULAR } from "../components/menu";
@@ -56,6 +57,7 @@ export default function InsightsScreen() {
 
   return (
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
+      <WithSidebar>
       <ScrollView contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
         <View className="px-screen" style={{ maxWidth: 860, width: "100%", alignSelf: "center" }}>
           <View className="flex-row items-center gap-2 pt-2">
@@ -140,6 +142,7 @@ export default function InsightsScreen() {
           )}
         </View>
       </ScrollView>
+    </WithSidebar>
     </SafeAreaView>
   );
 }

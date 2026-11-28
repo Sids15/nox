@@ -25,6 +25,7 @@ import { Check, ChevronLeft, Circle, CircleCheck, Pause, Play, Plus, X } from "l
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { WithSidebar } from "../components/with-sidebar";
 import { SpaceMark } from "../components/brain/space-mark";
 import { pressScale, TABULAR } from "../components/menu";
 import { goBack } from "../lib/go-back";
@@ -80,6 +81,7 @@ export default function FocusScreen() {
 
   const wrap = (body: React.ReactNode) => (
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
+      <WithSidebar>
       <ScrollView contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
         <View className="px-screen" style={{ maxWidth: 640, width: "100%", alignSelf: "center" }}>
           <View className="flex-row items-center gap-2 pt-2">
@@ -103,6 +105,7 @@ export default function FocusScreen() {
           {body}
         </View>
       </ScrollView>
+    </WithSidebar>
     </SafeAreaView>
   );
 
