@@ -40,6 +40,8 @@ export const task = syncedRow.extend({
   completed_at: z.string().datetime({ offset: true }).nullable().optional(),
   /** Captured but not sorted yet: shown in the Inbox until given a day, a space or kept (migration 0015). */
   inbox: z.boolean().default(false),
+  /** Who a shared-space task is for (migration 0022), or null. */
+  assignee_id: z.string().uuid().nullable().optional(),
 });
 export type Task = z.infer<typeof task>;
 
@@ -53,5 +55,5 @@ export const taskInput = task.pick({
   priority: true,
   repeat: true,
   repeat_config: true,
-}).extend({ space_id: z.string().uuid().nullable().optional(), inbox: z.boolean().optional() });
+}).extend({ space_id: z.string().uuid().nullable().optional(), inbox: z.boolean().optional(), assignee_id: z.string().uuid().nullable().optional() });
 export type TaskInput = z.infer<typeof taskInput>;

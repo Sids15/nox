@@ -15,6 +15,8 @@ import { groupTasks, type GroupedTasks } from "./group-tasks";
 import { shiftReminders, templatesNeedingOccurrence } from "./recurrence";
 import { taskKeys } from "./task-keys";
 import { withInboxExit } from "../inbox/inbox";
+import { useSessionStore } from "../auth/session-store";
+import { isMyTask } from "../sharing/mine";
 
 const TASK_HOME = ["due_date", "space_id"] as const;
 
@@ -31,9 +33,15 @@ function snapshot(qc: QueryClient): Task[] {
   return qc.getQueryData<Task[]>(taskKeys.all) ?? [];
 }
 
-/** All live tasks for the current user (persisted + offline-tolerant via the shared queryClient). */
-export function useTasks() {
-  return useQuery({ queryKey: taskKeys.all, queryFn: TaskRepository.list });
+/**
+ * Your live tasks (persisted + offline-tolerant via the shared queryClient): your own, plus shared-space
+ * tasks assigned to you. `{ shared: true }` gives every task you can see, teammates' included — for
+ * space pages.
+ */
+export function useTasks(opts: { shared?: boolean } = {}) {
+  const me = useSessionStore((s) => s.session?.user.id ?? null);
+  const select = useCallback((rows: Task[]) => (opts.shared ? rows : rows.filter((t) => isMyTask(t, me))), [opts.shared, me]);
+  return useQuery({ queryKey: taskKeys.all, queryFn: TaskRepository.list, select });
 }
 
 /**

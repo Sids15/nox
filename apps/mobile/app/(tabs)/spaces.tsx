@@ -36,7 +36,7 @@ export default function SpacesScreen() {
   const router = useRouter();
   const isDesktop = useIsDesktop();
   const { data: spaces = [], isLoading } = useSpaces();
-  const pages = usePages();
+  const pages = usePages({ shared: true });
   const [creating, setCreating] = useState(false);
   const today = todayKey();
   const inAWeek = addDays(today, 7);

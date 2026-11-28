@@ -4,14 +4,20 @@ import type { Note, NoteInput } from "@nox/types";
 import { useMutation, useQuery, useQueryClient, type MutationKey, type QueryClient } from "@tanstack/react-query";
 import { noteKeys } from "./note-keys";
 import { withInboxExit } from "../inbox/inbox";
+import { useSessionStore } from "../auth/session-store";
+import { isMine } from "../sharing/mine";
+import { useCallback } from "react";
 
 function snapshot(qc: QueryClient): Note[] {
   return qc.getQueryData<Note[]>(noteKeys.all) ?? [];
 }
 
 /** All live notes for the current user (most-recently-updated first). */
-export function useNotes() {
-  return useQuery({ queryKey: noteKeys.all, queryFn: NoteRepository.list });
+/** Yours; `{ shared: true }` adds teammates' in shared spaces (for space pages). */
+export function useNotes(opts: { shared?: boolean } = {}) {
+  const me = useSessionStore((s) => s.session?.user.id ?? null);
+  const select = useCallback((rows: Note[]) => (opts.shared ? rows : rows.filter((r) => isMine(r, me))), [opts.shared, me]);
+  return useQuery({ queryKey: noteKeys.all, queryFn: NoteRepository.list, select });
 }
 
 /** Create a note optimistically; `create(input)` returns the new id so the caller can open the editor. */

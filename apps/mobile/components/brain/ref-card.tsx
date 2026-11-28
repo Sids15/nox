@@ -10,7 +10,7 @@ import { openRef, usePages } from "./pages";
  */
 export function RefCard({ target, storedTitle, onRemove }: { target: Ref; storedTitle: string | null; onRemove?: () => void }) {
   const c = useThemeColors();
-  const pages = usePages();
+  const pages = usePages({ shared: true });
   const page = pages.find(target);
   const missing = !page;
   const title = page?.title ?? storedTitle ?? "Untitled";
@@ -53,7 +53,7 @@ export function RefCard({ target, storedTitle, onRemove }: { target: Ref; stored
 /** Small inline label for a page: icon + title, tappable. Used in lists ("Linked from", space pages). */
 export function PageChip({ target, title, done }: { target: Ref; title: string; done?: boolean }) {
   const c = useThemeColors();
-  const pages = usePages();
+  const pages = usePages({ shared: true });
   return (
     <Pressable
       onPress={() => openRef(target, pages.resource(target.id))}

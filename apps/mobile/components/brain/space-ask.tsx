@@ -46,7 +46,7 @@ export function SpaceAsk({
 }) {
   const c = useThemeColors();
   const themeVars = useThemeVars();
-  const pages = usePages();
+  const pages = usePages({ shared: true });
   const ask = useAiCall(AiRepository.ask);
   const [q, setQ] = useState("");
 

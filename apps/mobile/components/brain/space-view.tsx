@@ -107,7 +107,7 @@ interface Item {
 export function SpaceView({ space }: { space: Space }) {
   const c = useThemeColors();
   const isDesktop = useIsDesktop();
-  const pages = usePages();
+  const pages = usePages({ shared: true });
   const updateSpace = useUpdateSpace();
   const del = useDeleteSpace();
   const toggle = useToggleTask();

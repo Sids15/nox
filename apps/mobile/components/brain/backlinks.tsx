@@ -11,7 +11,7 @@ import { usePages } from "./pages";
  */
 export function Backlinks({ target, content = [] }: { target: Ref; content?: readonly ContentBlock[] }) {
   const c = useThemeColors();
-  const pages = usePages();
+  const pages = usePages({ shared: true });
   const incoming = useMemo(() => backlinks(target, pages.linking), [target.kind, target.id, pages.linking]); // eslint-disable-line react-hooks/exhaustive-deps
   const outgoing = useMemo(() => outgoingRefs(content).length, [content]);
   if (incoming.length === 0 && outgoing === 0) return null;

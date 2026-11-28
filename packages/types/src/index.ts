@@ -11,3 +11,4 @@ export * from "./focus";
 export * from "./share";
 export * from "./push";
 export * from "./gcal";
+export * from "./sharing";

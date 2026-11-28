@@ -120,3 +120,5 @@ export { DUMP_LIMIT, brainDumpTasks, splitBrainDump, type DumpTask } from "./tas
 export { duplicateSpace, type SpaceCopy } from "./spaces/duplicate";
 export { gcalKeys, useGcalStatus, useGoogleEvents } from "./gcal/use-gcal";
 export { busyByDay, eventsByDay, type DayEvent } from "./gcal/busy";
+export { isMine, isMyTask } from "./sharing/mine";
+export { sharingKeys, useMemberships, useSharingActions, useSpaceAccess, useSpaceInvites, useSpacePeople } from "./sharing/use-sharing";

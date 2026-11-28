@@ -4,14 +4,20 @@ import type { Idea, IdeaInput } from "@nox/types";
 import { useMutation, useQuery, useQueryClient, type MutationKey, type QueryClient } from "@tanstack/react-query";
 import { ideaKeys } from "./idea-keys";
 import { withInboxExit } from "../inbox/inbox";
+import { useSessionStore } from "../auth/session-store";
+import { isMine } from "../sharing/mine";
+import { useCallback } from "react";
 
 function snapshot(qc: QueryClient): Idea[] {
   return qc.getQueryData<Idea[]>(ideaKeys.all) ?? [];
 }
 
 /** All live ideas for the current user (most-recently-updated first). */
-export function useIdeas() {
-  return useQuery({ queryKey: ideaKeys.all, queryFn: IdeaRepository.list });
+/** Yours; `{ shared: true }` adds teammates' in shared spaces (for space pages). */
+export function useIdeas(opts: { shared?: boolean } = {}) {
+  const me = useSessionStore((s) => s.session?.user.id ?? null);
+  const select = useCallback((rows: Idea[]) => (opts.shared ? rows : rows.filter((r) => isMine(r, me))), [opts.shared, me]);
+  return useQuery({ queryKey: ideaKeys.all, queryFn: IdeaRepository.list, select });
 }
 
 /**

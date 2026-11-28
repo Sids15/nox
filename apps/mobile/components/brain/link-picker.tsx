@@ -23,7 +23,7 @@ export function LinkPicker({
   onPick: (target: LinkTarget) => void;
 }) {
   const c = useThemeColors();
-  const { pages } = usePages();
+  const { pages } = usePages({ shared: true });
   const createNote = useCreateNote();
   const matches = useMemo(
     () => matchTargets(query, pages.filter((p) => !(exclude && p.kind === exclude.kind && p.id === exclude.id)), 7),

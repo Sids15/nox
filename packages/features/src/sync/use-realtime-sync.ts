@@ -1,6 +1,7 @@
 import { supabase } from "@nox/db";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { useMemberships } from "../sharing/use-sharing";
 import { useSessionStore } from "../auth/session-store";
 
 /** Every synced table; its name is also the query-key head (e.g. `["tasks"]`). */
@@ -48,4 +49,53 @@ export function useRealtimeSync(): void {
       });
     };
   }, [userId, qc]);
+
+  // Shared spaces: teammates' changes to a shared space's things, the space itself, and who's in it.
+  // Realtime still applies Row Level Security, so only what this account may see arrives.
+  const { data: memberships = [] } = useMemberships();
+  const sharedIds = [...new Set(memberships.map((m) => m.space_id))].sort().slice(0, 100);
+  const key = sharedIds.join(",");
+  useEffect(() => {
+    if (!userId) return;
+    const timers: Record<string, ReturnType<typeof setTimeout> | undefined> = {};
+    const invalidate = (table: string) => {
+      if (timers[table]) return;
+      timers[table] = setTimeout(() => {
+        timers[table] = undefined;
+        qc.invalidateQueries({ queryKey: [table] });
+      }, 250);
+    };
+    const channels = [
+      supabase
+        .channel("rt:space_members")
+        .on("postgres_changes", { event: "*", schema: "public", table: "space_members" }, () => {
+          invalidate("space_members");
+          invalidate("spaces");
+        })
+        .subscribe(),
+    ];
+    if (key) {
+      const filter = `space_id=in.(${key})`;
+      for (const table of ["tasks", "notes", "ideas", "resources"] as const) {
+        channels.push(
+          supabase
+            .channel(`rt:shared:${table}`)
+            .on("postgres_changes", { event: "*", schema: "public", table, filter }, () => invalidate(table))
+            .subscribe(),
+        );
+      }
+      channels.push(
+        supabase
+          .channel("rt:shared:spaces")
+          .on("postgres_changes", { event: "*", schema: "public", table: "spaces", filter: `id=in.(${key})` }, () => invalidate("spaces"))
+          .subscribe(),
+      );
+    }
+    return () => {
+      Object.values(timers).forEach((t) => t && clearTimeout(t));
+      channels.forEach((ch) => {
+        void supabase.removeChannel(ch);
+      });
+    };
+  }, [userId, qc, key]);
 }

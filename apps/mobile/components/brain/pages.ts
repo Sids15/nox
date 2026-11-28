@@ -25,11 +25,12 @@ export type PageSource =
  * Every note, idea, task and resource as one index: for the `[[` picker, link cards (live titles),
  * "Linked from" and space pages. Built from the lists the app already holds, so it costs no requests.
  */
-export function usePages() {
-  const { data: notes = [] } = useNotes();
-  const { data: ideas = [] } = useIdeas();
-  const { data: tasks = [] } = useTasks();
-  const { data: resources = [] } = useResources();
+export function usePages(opts: { shared?: boolean } = {}) {
+  // `shared`: include teammates' things in shared spaces (space pages, links between pages).
+  const { data: notes = [] } = useNotes(opts);
+  const { data: ideas = [] } = useIdeas(opts);
+  const { data: tasks = [] } = useTasks(opts);
+  const { data: resources = [] } = useResources(opts);
   const { data: spaces = [] } = useSpaces();
 
   return useMemo(() => {

@@ -4,13 +4,19 @@ import type { Resource, ResourceInput } from "@nox/types";
 import { useMutation, useQuery, useQueryClient, type MutationKey, type QueryClient } from "@tanstack/react-query";
 import { resourceKeys } from "./resource-keys";
 import { withInboxExit } from "../inbox/inbox";
+import { useSessionStore } from "../auth/session-store";
+import { isMine } from "../sharing/mine";
+import { useCallback } from "react";
 
 function snapshot(qc: QueryClient): Resource[] {
   return qc.getQueryData<Resource[]>(resourceKeys.all) ?? [];
 }
 
-export function useResources() {
-  return useQuery({ queryKey: resourceKeys.all, queryFn: ResourceRepository.list });
+/** Yours; `{ shared: true }` adds teammates' in shared spaces (for space pages). */
+export function useResources(opts: { shared?: boolean } = {}) {
+  const me = useSessionStore((s) => s.session?.user.id ?? null);
+  const select = useCallback((rows: Resource[]) => (opts.shared ? rows : rows.filter((r) => isMine(r, me))), [opts.shared, me]);
+  return useQuery({ queryKey: resourceKeys.all, queryFn: ResourceRepository.list, select });
 }
 
 export function useCreateResource() {

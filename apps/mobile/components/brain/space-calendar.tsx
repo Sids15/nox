@@ -25,7 +25,7 @@ const byTime = (a: Task, b: Task) => (a.due_time ?? "").localeCompare(b.due_time
 export function SpaceCalendar({ space }: { space: Space }) {
   const c = useThemeColors();
   const isDesktop = useIsDesktop();
-  const pages = usePages();
+  const pages = usePages({ shared: true });
   const toggle = useToggleTask();
   const quickAdd = useQuickAdd();
   const today = todayKey();
