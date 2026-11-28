@@ -184,14 +184,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
 /** Bring tasks and their events into step (both ways). Returns how many changes were made. */
 async function syncTasks(db: SupabaseClient, userId: string, access: string, tz: string, pushTasks: boolean, today: string): Promise<number> {
-  const cols = "id, title, due_date, due_time, duration_minutes, status, deleted, repeat, origin_task_id, updated_at";
-  const { data: linkRows } = await db.from("gcal_links").select("task_id, event_id, synced_at").eq("user_id", userId);
+  const { data: linkRows, error: linkError } = await db.from("gcal_links").select("task_id, event_id, synced_at").eq("user_id", userId);
+  if (linkError) console.error("gcal links read failed", linkError.code, linkError.message);
   const links = (linkRows ?? []) as Link[];
-  const { data: windowTasks } = await db.from("tasks").select(cols).eq("user_id", userId).eq("deleted", false).gte("due_date", addDays(today, -7)).lte("due_date", addDays(today, 60)).not("due_time", "is", null).limit(1000);
+  // "*": a database without migration 0008 has no duration_minutes column (the length then lives in
+  // repeat_config.duration), and naming a missing column would fail the whole read.
+  const { data: windowTasks, error: taskError } = await db.from("tasks").select("*").eq("user_id", userId).eq("deleted", false).gte("due_date", addDays(today, -7)).lte("due_date", addDays(today, 60)).not("due_time", "is", null).limit(1000);
+  if (taskError) console.error("gcal tasks read failed", taskError.code, taskError.message);
   const linkedIds = links.map((l) => l.task_id);
-  const { data: linkedTasks } = linkedIds.length ? await db.from("tasks").select(cols).eq("user_id", userId).in("id", linkedIds.slice(0, 1000)) : { data: [] };
+  const { data: linkedTasks } = linkedIds.length ? await db.from("tasks").select("*").eq("user_id", userId).in("id", linkedIds.slice(0, 1000)) : { data: [] };
   const tasks = new Map<string, TaskRow>();
-  for (const t of [...((windowTasks ?? []) as TaskRow[]), ...((linkedTasks ?? []) as TaskRow[])]) tasks.set(t.id, t);
+  for (const row of [...(windowTasks ?? []), ...(linkedTasks ?? [])] as (TaskRow & { repeat_config?: { duration?: number } | null })[]) {
+    tasks.set(row.id, { ...row, duration_minutes: row.duration_minutes ?? row.repeat_config?.duration ?? null });
+  }
 
   // The linked events as Google has them now (null: deleted there).
   const events = new Map<string, GEvent | null>();
@@ -210,6 +215,14 @@ async function syncTasks(db: SupabaseClient, userId: string, access: string, tz:
   for (const s of steps) {
     try {
       if (s.op === "create-event") {
+        // Already made by a sync running at the same time? Then link that one instead of a duplicate.
+        const found = await google(access, `?${new URLSearchParams({ privateExtendedProperty: `noxTaskId=${s.task.id}`, maxResults: "1", showDeleted: "false" })}`);
+        const existing = found.ok ? (((await found.json()) as { items?: GEvent[] }).items ?? [])[0] : undefined;
+        if (existing) {
+          await db.from("gcal_links").upsert({ task_id: s.task.id, user_id: userId, event_id: existing.id, synced_at: stamp(existing.updated) });
+          changed++;
+          continue;
+        }
         const res = await google(access, "", { method: "POST", body: JSON.stringify(taskToEvent(s.task, tz)) });
         if (!res.ok) {
           await logRefusal("create", res);
