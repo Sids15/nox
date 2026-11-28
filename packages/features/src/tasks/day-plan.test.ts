@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Task } from "@nox/types";
-import { autoSchedule, checkPlan, findFreeSlot, minutesToTime, planWeek, tasksOnDay, timeToMinutes } from "./day-plan";
+import { autoSchedule, checkPlan, findFreeSlot, layoutBlocks, minutesToTime, planWeek, tasksOnDay, timeToMinutes } from "./day-plan";
 
 const MON = "2026-07-06"; // a Monday
 const TUE = "2026-07-07";
@@ -209,5 +209,40 @@ describe("planWeek", () => {
       mk({ id: "far", due_date: "2026-08-01" }),
     ];
     expect(planWeek(tasks, MON, hours)).toEqual({ placed: [], unplaced: [] });
+  });
+});
+
+describe("layoutBlocks", () => {
+  const lanes = (r: { item: string; lane: number; lanes: number }[]) => r.map((b) => `${b.item}:${b.lane}/${b.lanes}`);
+
+  test("blocks that don't overlap each get the full width", () => {
+    expect(lanes(layoutBlocks([{ item: "a", start: 540, end: 600 }, { item: "b", start: 600, end: 660 }]))).toEqual(["a:0/1", "b:0/1"]);
+  });
+
+  test("a task over a calendar event: side by side", () => {
+    expect(lanes(layoutBlocks([{ item: "task", start: 600, end: 630 }, { item: "meeting", start: 570, end: 660 }]))).toEqual(["meeting:0/2", "task:1/2"]);
+  });
+
+  test("a lane frees up once its block ends, within the same run", () => {
+    expect(
+      lanes(
+        layoutBlocks([
+          { item: "long", start: 540, end: 720 },
+          { item: "x", start: 540, end: 600 },
+          { item: "y", start: 600, end: 660 },
+        ]),
+      ),
+    ).toEqual(["long:0/2", "x:1/2", "y:1/2"]);
+  });
+});
+
+describe("extra busy time (calendar events)", () => {
+  const opts = { dayStart: 540, dayEnd: 720, notBefore: 0 };
+  test("quick plan works around events", () => {
+    expect(autoSchedule([], [mk({ id: "a", duration_minutes: 30 })], { ...opts, extraBusy: [[540, 600]] })).toEqual([{ id: "a", time: "10:00" }]);
+  });
+  test("free slots and checked AI plans skip events too", () => {
+    expect(findFreeSlot([], 30, { ...opts, extraBusy: [[540, 570]] })).toBe("09:30");
+    expect(checkPlan([], [mk({ id: "a" })], [{ id: "a", start: "09:00", minutes: 30 }], { ...opts, extraBusy: [[540, 600]] })).toEqual([]);
   });
 });

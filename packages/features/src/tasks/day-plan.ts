@@ -74,6 +74,8 @@ export interface SlotOptions {
   notBefore?: number;
   /** Granularity of start times, in minutes. */
   step?: number;
+  /** Other busy time that day (Google Calendar events), as [start, end] minutes. */
+  extraBusy?: [number, number][];
 }
 
 /**
@@ -81,7 +83,7 @@ export interface SlotOptions {
  * working hours and not before `notBefore`; null when the day is full.
  */
 export function findFreeSlot(planned: PlannedTask[], minutes: number, opts: SlotOptions): string | null {
-  return firstFree(busyOf(planned), minutes, opts);
+  return firstFree([...busyOf(planned), ...(opts.extraBusy ?? [])], minutes, opts);
 }
 
 function firstFree(busy: [number, number][], minutes: number, { dayStart, dayEnd, notBefore = 0, step = 15 }: SlotOptions): string | null {
@@ -101,7 +103,7 @@ const PRIORITY_ORDER: Record<Task["priority"], number> = { high: 0, medium: 1, l
  * goes; tasks that don't fit are left out (they stay "anytime").
  */
 export function autoSchedule(planned: PlannedTask[], toPlace: Task[], opts: SlotOptions): { id: string; time: string }[] {
-  const busy = busyOf(planned);
+  const busy = [...busyOf(planned), ...(opts.extraBusy ?? [])];
   const ordered = [...toPlace].sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || a.sort_order - b.sort_order);
   const out: { id: string; time: string }[] = [];
   for (const t of ordered) {
@@ -131,9 +133,9 @@ export function checkPlan(
   planned: PlannedTask[],
   offered: Task[],
   slots: { id: string; start: string; minutes: number }[],
-  { dayStart, dayEnd, notBefore = 0, step = 5 }: SlotOptions,
+  { dayStart, dayEnd, notBefore = 0, step = 5, extraBusy = [] }: SlotOptions,
 ): PlacedTask[] {
-  const busy = busyOf(planned);
+  const busy = [...busyOf(planned), ...extraBusy];
   const ok = new Set(offered.map((t) => t.id));
   const seen = new Set<string>();
   const out: PlacedTask[] = [];
@@ -228,4 +230,37 @@ export function planWeek(tasks: Task[], today: string, opts: WeekPlanOptions): {
     if (!done) unplaced.push(c.task.id);
   }
   return { placed, unplaced };
+}
+
+/**
+ * Side-by-side lanes for blocks on one day that overlap (tasks and calendar events together), so
+ * none hides another. Blocks are placed in start order into the first free lane; every block in a
+ * run of overlapping blocks gets that run's lane count.
+ */
+export function layoutBlocks<T>(blocks: { item: T; start: number; end: number }[]): { item: T; start: number; end: number; lane: number; lanes: number }[] {
+  const sorted = [...blocks].sort((a, b) => a.start - b.start || b.end - a.end);
+  const out: { item: T; start: number; end: number; lane: number; lanes: number }[] = [];
+  let cluster: typeof out = [];
+  let clusterEnd = -Infinity;
+  let laneEnds: number[] = [];
+  const flush = () => {
+    for (const c of cluster) c.lanes = laneEnds.length;
+    out.push(...cluster);
+    cluster = [];
+    laneEnds = [];
+  };
+  for (const b of sorted) {
+    const end = Math.max(b.end, b.start + 1);
+    if (b.start >= clusterEnd && cluster.length) flush();
+    let lane = laneEnds.findIndex((e) => e <= b.start);
+    if (lane === -1) {
+      lane = laneEnds.length;
+      laneEnds.push(0);
+    }
+    laneEnds[lane] = end;
+    clusterEnd = Math.max(clusterEnd === -Infinity ? end : clusterEnd, end);
+    cluster.push({ item: b.item, start: b.start, end, lane, lanes: 0 });
+  }
+  if (cluster.length) flush();
+  return out;
 }

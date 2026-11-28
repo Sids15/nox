@@ -2,7 +2,9 @@ import { AiRepository } from "@nox/api";
 import {
   autoSchedule,
   checkPlan,
+  layoutBlocks,
   eventsByDay,
+  type DayEvent,
   useGoogleEvents,
   minutesToTime,
   tasksOnDay,
@@ -165,6 +167,8 @@ export function TaskCalendar({
   // Your other Google Calendar events (if connected), as busy time under the tasks.
   const googleEvents = useGoogleEvents(days[0]!, days[days.length - 1]!);
   const eventsOnDay = useMemo(() => eventsByDay(googleEvents, days), [googleEvents, days]);
+  /** A day's Google events as busy [start, end] minutes, for planning around them. */
+  const busyFrom = (day: string): [number, number][] => (eventsOnDay.get(day) ?? []).map((e) => [e.start, e.end]);
 
   const byDay = useMemo(() => {
     const m = new Map<string, PlannedTask[]>();
@@ -383,7 +387,7 @@ export function TaskCalendar({
       const tasksHere = placeable(d);
       if (tasksHere.length === 0) continue;
       const nowMin = d === today ? nowMinutes() + 10 : 0;
-      const plan = autoSchedule(byDay.get(d) ?? [], tasksHere, { dayStart: prefs.startHour * 60, dayEnd: prefs.endHour * 60, notBefore: nowMin });
+      const plan = autoSchedule(byDay.get(d) ?? [], tasksHere, { dayStart: prefs.startHour * 60, dayEnd: prefs.endHour * 60, notBefore: nowMin, extraBusy: busyFrom(d) });
       for (const { id, time } of plan) {
         const t = tasksHere.find((x) => x.id === id)!;
         updateTask.mutate({
@@ -463,12 +467,16 @@ export function TaskCalendar({
       notBefore: minutesToTime(Math.max(dayStart, notBefore)),
       dayStart: minutesToTime(dayStart),
       dayEnd: minutesToTime(dayEnd),
-      busy: planned
-        .filter((p) => p.task.status !== "complete" && p.task.due_time)
-        .map((p) => {
-          const s = timeToMinutes(p.task.due_time!);
-          return { title: p.task.title.slice(0, 80), start: minutesToTime(s), end: minutesToTime(s + lengthOf(p.task)) };
-        }),
+      busy: [
+        ...planned
+          .filter((p) => p.task.status !== "complete" && p.task.due_time)
+          .map((p) => {
+            const s = timeToMinutes(p.task.due_time!);
+            return { title: p.task.title.slice(0, 80), start: minutesToTime(s), end: minutesToTime(s + lengthOf(p.task)) };
+          }),
+        // Google Calendar events: only that the time is taken — their titles aren't sent.
+        ...busyFrom(day).map(([s, e]) => ({ title: "Busy", start: minutesToTime(s), end: minutesToTime(Math.min(e, 24 * 60 - 1)) })),
+      ],
       tasks: offered.map((t) => ({
         id: t.id,
         title: t.title.slice(0, 120),
@@ -482,7 +490,7 @@ export function TaskCalendar({
     const byId = new Map(offered.map((t) => [t.id, t]));
     // A length the user set wins over the model's estimate.
     const slots = res.slots.map((sl) => ({ ...sl, minutes: byId.get(sl.id)?.duration_minutes ?? sl.minutes }));
-    const placed = checkPlan(planned, offered, slots, { dayStart, dayEnd, notBefore });
+    const placed = checkPlan(planned, offered, slots, { dayStart, dayEnd, notBefore, extraBusy: busyFrom(day) });
     const placedIds = new Set(placed.map((p) => p.id));
     setProposal({
       day,
@@ -746,7 +754,18 @@ export function TaskCalendar({
           </View>
           <View ref={gridRef} collapsable={false} className="flex-1 flex-row" style={{ height: hours.length * ROW }}>
             {days.map((d) => {
-              const placed = layoutDay(byDay.get(d) ?? []);
+              // Tasks and Google events share lanes when they overlap, so neither hides the other.
+              const blocks = layoutBlocks<{ task: PlannedTask } | { event: DayEvent }>([
+                ...(byDay.get(d) ?? [])
+                  .filter((p) => p.task.due_time)
+                  .map((p) => {
+                    const start = timeToMinutes(p.task.due_time!);
+                    return { item: { task: p }, start, end: start + lengthOf(p.task) };
+                  }),
+                ...(eventsOnDay.get(d) ?? []).map((e) => ({ item: { event: e }, start: e.start, end: e.end })),
+              ]);
+              const placed = blocks.flatMap((b) => ("task" in b.item ? [{ p: b.item.task, start: b.start, lane: b.lane, lanes: b.lanes }] : []));
+              const placedEvents = blocks.flatMap((b) => ("event" in b.item ? [{ e: b.item.event, lane: b.lane, lanes: b.lanes }] : []));
               return (
                 <View key={d} className="border-line relative flex-1 border-l">
                   {/* Slots: click to add a task at that half hour */}
@@ -772,7 +791,7 @@ export function TaskCalendar({
                   )}
 
                   {/* Google Calendar events: quiet, read-only, under the tasks. Tap to open in Google. */}
-                  {(eventsOnDay.get(d) ?? []).map((e) => {
+                  {placedEvents.map(({ e, lane, lanes }) => {
                     const top = Math.max(0, yOf(e.start));
                     const bottom = Math.min(hours.length * ROW, yOf(e.end));
                     if (bottom - top < 4) return null;
@@ -783,7 +802,7 @@ export function TaskCalendar({
                         accessibilityRole={e.link ? "link" : "text"}
                         accessibilityLabel={`${e.title}, Google Calendar, ${formatTime12(minutesToTime(e.start))}`}
                         className="bg-chip border-line absolute overflow-hidden rounded-[7px] border px-1.5"
-                        style={{ top: top + 1, height: Math.max(18, bottom - top - 3), left: 0, right: 0, opacity: 0.85, borderStyle: "dashed" }}
+                        style={{ top: top + 1, height: Math.max(18, bottom - top - 3), left: `${(lane / lanes) * 100}%`, width: `${100 / lanes}%`, opacity: 0.85, borderStyle: "dashed" }}
                       >
                         <Text numberOfLines={1} className="text-ink-3 text-[11px] font-medium">
                           {e.title}
