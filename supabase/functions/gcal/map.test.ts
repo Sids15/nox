@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { eventForApp, eventToTaskPatch, pushable, syncPlan, taskToEvent, wallClock, type GEvent, type TaskRow } from "./map";
+import { duplicateEvents, eventForApp, eventToTaskPatch, pushable, syncPlan, taskToEvent, wallClock, type GEvent, type TaskRow } from "./map";
 
 const task = (p: Partial<TaskRow> = {}): TaskRow => ({
   id: "t1",
@@ -124,5 +124,26 @@ describe("eventForApp", () => {
     expect(eventForApp({ id: "b", extendedProperties: { private: { noxTaskId: "t" } }, start: { dateTime: "x" }, end: { dateTime: "y" } })).toBeNull();
     expect(eventForApp({ id: "c", status: "cancelled", start: { dateTime: "x" }, end: { dateTime: "y" } })).toBeNull();
     expect(eventForApp({ id: "d", htmlLink: "javascript:x", start: { date: "2026-11-30" }, end: { date: "2026-12-01" } })).toMatchObject({ allDay: true, link: null, title: "Busy" });
+  });
+});
+
+describe("duplicateEvents", () => {
+  const ev = (id: string, task: string | null, updated = "2026-11-28T10:00:00Z", status?: string): GEvent => ({
+    id,
+    updated,
+    ...(status ? { status } : {}),
+    ...(task ? { extendedProperties: { private: { noxTaskId: task } } } : {}),
+  });
+
+  test("keeps the linked copy and removes the rest", () => {
+    expect(duplicateEvents([ev("a", "t1"), ev("b", "t1"), ev("c", "t1")], new Map([["t1", "b"]]))).toEqual(["a", "c"]);
+  });
+
+  test("no link: keeps the oldest", () => {
+    expect(duplicateEvents([ev("new", "t1", "2026-11-28T12:00:00Z"), ev("old", "t1", "2026-11-28T09:00:00Z")], new Map())).toEqual(["new"]);
+  });
+
+  test("leaves single events, other people's events and cancelled ones alone", () => {
+    expect(duplicateEvents([ev("a", "t1"), ev("b", null), ev("c", null), ev("d", "t2"), ev("e", "t2", "x", "cancelled")], new Map())).toEqual([]);
   });
 });

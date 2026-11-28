@@ -149,3 +149,28 @@ export function eventForApp(e: GEvent) {
   if (!start || !end) return null;
   return { id: e.id, title: (e.summary ?? "Busy").slice(0, 200), start, end, allDay, link: e.htmlLink?.startsWith("https://") ? e.htmlLink : null };
 }
+
+/** Marks a task whose event is being made right now (one sync claims it; others leave it alone). */
+export const PENDING = "pending";
+/** A claim older than this is from a sync that died part-way: it's dropped and the task retried. */
+export const CLAIM_TTL_MS = 2 * 60_000;
+
+/**
+ * Extra copies of Nox's events (the same task more than once): keep the one the task is linked to,
+ * or else the oldest, and return the ids of the rest to delete.
+ */
+export function duplicateEvents(items: GEvent[], linked: Map<string, string>): string[] {
+  const byTask = new Map<string, GEvent[]>();
+  for (const e of items) {
+    const id = e.extendedProperties?.private?.noxTaskId;
+    if (!id || e.status === "cancelled") continue;
+    byTask.set(id, [...(byTask.get(id) ?? []), e]);
+  }
+  const out: string[] = [];
+  for (const [taskId, list] of byTask) {
+    if (list.length < 2) continue;
+    const keep = list.find((e) => e.id === linked.get(taskId))?.id ?? [...list].sort((a, b) => (a.updated ?? "").localeCompare(b.updated ?? "") || a.id.localeCompare(b.id))[0]!.id;
+    for (const e of list) if (e.id !== keep) out.push(e.id);
+  }
+  return out;
+}

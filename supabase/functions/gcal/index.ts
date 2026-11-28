@@ -17,7 +17,7 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { importKey, open, pkce, safeReturn, seal } from "./crypto.ts";
-import { eventForApp, syncPlan, taskToEvent, type GEvent, type Link, type TaskRow } from "./map.ts";
+import { CLAIM_TTL_MS, PENDING, duplicateEvents, eventForApp, syncPlan, taskToEvent, type GEvent, type Link, type TaskRow } from "./map.ts";
 
 const API = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
 const SCOPE = "https://www.googleapis.com/auth/calendar.events";
@@ -175,6 +175,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const list = await google(access, `?${new URLSearchParams({ timeMin: `${addDays(from, -1)}T00:00:00Z`, timeMax: `${addDays(to, 1)}T23:59:59Z`, singleEvents: "true", orderBy: "startTime", maxResults: "250" })}`);
     if (!list.ok) await logRefusal("list", list);
     const items = list.ok ? (((await list.json()) as { items?: GEvent[] }).items ?? []) : [];
+    // Extra copies of Nox's events (from syncs that raced): keep the linked one, remove the rest.
+    const { data: linkRows } = await admin.from("gcal_links").select("task_id, event_id").eq("user_id", user.id);
+    const extra = duplicateEvents(items, new Map(((linkRows ?? []) as Link[]).map((l) => [l.task_id, l.event_id])));
+    for (const id of extra.slice(0, 50)) await google(access, `/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (extra.length) console.log("gcal removed duplicates", extra.length);
     await admin.from("gcal_accounts").update({ last_synced_at: new Date().toISOString() }).eq("user_id", user.id);
     return json(200, { connected: true, email: account.google_email, events: items.map(eventForApp).filter(Boolean), changed: synced });
   }
@@ -186,7 +191,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
 async function syncTasks(db: SupabaseClient, userId: string, access: string, tz: string, pushTasks: boolean, today: string): Promise<number> {
   const { data: linkRows, error: linkError } = await db.from("gcal_links").select("task_id, event_id, synced_at").eq("user_id", userId);
   if (linkError) console.error("gcal links read failed", linkError.code, linkError.message);
-  const links = (linkRows ?? []) as Link[];
+  const allLinks = (linkRows ?? []) as Link[];
+  // A claim from a sync that died part-way is dropped, so its task is tried again.
+  const stale = allLinks.filter((l) => l.event_id === PENDING && Date.now() - new Date(l.synced_at).getTime() > CLAIM_TTL_MS);
+  if (stale.length) await db.from("gcal_links").delete().eq("user_id", userId).eq("event_id", PENDING).in("task_id", stale.map((l) => l.task_id));
+  const claimed = new Set(allLinks.filter((l) => l.event_id === PENDING).map((l) => l.task_id));
+  // Tasks another sync is creating right now are left to it.
+  const links = allLinks.filter((l) => l.event_id !== PENDING);
   // "*": a database without migration 0008 has no duration_minutes column (the length then lives in
   // repeat_config.duration), and naming a missing column would fail the whole read.
   const { data: windowTasks, error: taskError } = await db.from("tasks").select("*").eq("user_id", userId).eq("deleted", false).gte("due_date", addDays(today, -7)).lte("due_date", addDays(today, 60)).not("due_time", "is", null).limit(1000);
@@ -206,7 +217,7 @@ async function syncTasks(db: SupabaseClient, userId: string, access: string, tz:
     else if (res.ok) events.set(l.event_id, (await res.json()) as GEvent);
   }
 
-  const steps = syncPlan([...tasks.values()], links, events, tz, pushTasks).slice(0, MAX_STEPS);
+  const steps = syncPlan([...tasks.values()].filter((t) => !claimed.has(t.id) || stale.some((l) => l.task_id === t.id)), links, events, tz, pushTasks).slice(0, MAX_STEPS);
   const stamp = (updated?: string) => {
     const now = new Date().toISOString();
     return updated && updated > now ? updated : now;
@@ -215,21 +226,29 @@ async function syncTasks(db: SupabaseClient, userId: string, access: string, tz:
   for (const s of steps) {
     try {
       if (s.op === "create-event") {
-        // Already made by a sync running at the same time? Then link that one instead of a duplicate.
+        // Claim the task first. Only one sync can (task_id is the key); the others skip it.
+        const { data: won } = await db
+          .from("gcal_links")
+          .upsert({ task_id: s.task.id, user_id: userId, event_id: PENDING, synced_at: new Date().toISOString() }, { onConflict: "task_id", ignoreDuplicates: true })
+          .select("task_id");
+        if (!won?.length) continue;
+        const release = () => db.from("gcal_links").delete().eq("task_id", s.task.id).eq("event_id", PENDING);
+        // Already in Google (an earlier sync made it but didn't record it)? Link that one.
         const found = await google(access, `?${new URLSearchParams({ privateExtendedProperty: `noxTaskId=${s.task.id}`, maxResults: "1", showDeleted: "false" })}`);
         const existing = found.ok ? (((await found.json()) as { items?: GEvent[] }).items ?? [])[0] : undefined;
         if (existing) {
-          await db.from("gcal_links").upsert({ task_id: s.task.id, user_id: userId, event_id: existing.id, synced_at: stamp(existing.updated) });
+          await db.from("gcal_links").update({ event_id: existing.id, synced_at: stamp(existing.updated) }).eq("task_id", s.task.id);
           changed++;
           continue;
         }
         const res = await google(access, "", { method: "POST", body: JSON.stringify(taskToEvent(s.task, tz)) });
         if (!res.ok) {
           await logRefusal("create", res);
+          await release();
           continue;
         }
         const e = (await res.json()) as GEvent;
-        await db.from("gcal_links").upsert({ task_id: s.task.id, user_id: userId, event_id: e.id, synced_at: stamp(e.updated) });
+        await db.from("gcal_links").update({ event_id: e.id, synced_at: stamp(e.updated) }).eq("task_id", s.task.id);
       } else if (s.op === "update-event") {
         const res = await google(access, `/${encodeURIComponent(s.eventId)}`, { method: "PATCH", body: JSON.stringify(taskToEvent(s.task, tz)) });
         if (!res.ok) {
