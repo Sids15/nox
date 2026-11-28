@@ -80,7 +80,7 @@ export function IdeaEditor({ id, onClose }: { id: string; onClose: () => void })
     return (
       <View className="flex-1">
         <View className="px-screen pt-2">
-          <Pressable onPress={onClose} hitSlop={8} className="bg-chip rounded-pill h-[34px] w-[34px] items-center justify-center">
+          <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back" className="bg-chip rounded-pill h-[34px] w-[34px] items-center justify-center">
             <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
           </Pressable>
           <Text className="text-ink-2 mt-8 text-[15px]">Idea not found.</Text>

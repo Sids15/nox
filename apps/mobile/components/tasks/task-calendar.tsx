@@ -340,7 +340,7 @@ export function TaskCalendar({
           justifyContent: "center",
         }}
       >
-        {done && <Check size={size - 6} color="#fff" strokeWidth={3} />}
+        {done && <Check size={size - 6} color={c.onAccent} strokeWidth={3} />}
       </Pressable>
     );
   };

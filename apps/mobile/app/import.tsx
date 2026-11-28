@@ -132,7 +132,7 @@ export default function ImportScreen() {
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
       <WithSidebar>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
-        <View className="px-screen" style={{ maxWidth: 680, width: "100%", alignSelf: "center" }}>
+        <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
           <View className="flex-row items-center gap-2 pt-2">
             <Pressable onPress={() => goBack("/settings")} hitSlop={6} accessibilityRole="button" accessibilityLabel="Back" style={pressScale} className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]">
               <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />

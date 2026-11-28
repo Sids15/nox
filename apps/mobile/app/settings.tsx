@@ -396,6 +396,9 @@ function ServerPushSettings() {
       if (err) {
         setOn(false);
         setError(err);
+      } else if (usePrefs.getState().morningSummary) {
+        // The server sends the morning count now; the on-device morning nudge would be a second one.
+        usePrefs.getState().setNotif("morningSummary", false);
       }
     } else {
       await disablePush();

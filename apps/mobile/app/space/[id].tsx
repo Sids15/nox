@@ -25,7 +25,7 @@ export default function SpaceScreen() {
             <SpaceView key={space.id} space={space} />
           ) : (
             <View className="px-screen pt-2">
-              <Pressable onPress={() => goBack("/spaces")} hitSlop={8} className="bg-chip rounded-pill h-[34px] w-[34px] items-center justify-center">
+              <Pressable onPress={() => goBack("/spaces")} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back to spaces" className="bg-chip rounded-pill h-[34px] w-[34px] items-center justify-center">
                 <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
               </Pressable>
               <Text className="text-ink-2 mt-8 text-[15px]">{isLoading ? "Loading…" : "Space not found."}</Text>

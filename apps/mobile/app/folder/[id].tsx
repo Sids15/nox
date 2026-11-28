@@ -63,12 +63,14 @@ export default function FolderScreen() {
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
       {/* Header */}
       <View className="px-screen flex-row items-center justify-between pt-2">
-        <Pressable onPress={back} hitSlop={8} className="bg-chip rounded-pill h-[34px] w-[34px] items-center justify-center">
+        <Pressable onPress={back} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back" className="bg-chip rounded-pill h-[34px] w-[34px] items-center justify-center">
           <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
         </Pressable>
         <Pressable
           onPress={() => setMenuOpen(true)}
           hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Folder options"
           className="bg-chip rounded-pill h-[34px] w-[34px] items-center justify-center"
         >
           <MoreHorizontal size={20} color={c.ink2} strokeWidth={2} />

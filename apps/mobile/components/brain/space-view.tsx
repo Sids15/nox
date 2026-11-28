@@ -444,6 +444,8 @@ export function SpaceView({ space }: { space: Space }) {
                 </Pressable>
               ))}
             </View>
+            {/* Phones: room for the name — Share stays in ⋯ until the space is shared. */}
+            {isDesktop || access.shared ? (
             <Pressable
               onPress={() => setPeopleOpen(true)}
               accessibilityRole="button"
@@ -458,6 +460,7 @@ export function SpaceView({ space }: { space: Space }) {
                 </Text>
               ) : null}
             </Pressable>
+            ) : null}
             {aiOn ? (
               <Pressable
                 onPress={() => setAsking(true)}

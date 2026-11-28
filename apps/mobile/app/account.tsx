@@ -491,7 +491,7 @@ function ChangePasswordModal({
   };
 
   const eye = (
-    <Pressable onPress={() => setShow((s) => !s)} hitSlop={8}>
+    <Pressable onPress={() => setShow((s) => !s)} hitSlop={8} accessibilityRole="button" accessibilityLabel={show ? "Hide password" : "Show password"}>
       {show ? <EyeOff size={17} color={c.ink3} strokeWidth={2} /> : <Eye size={17} color={c.ink3} strokeWidth={2} />}
     </Pressable>
   );
@@ -531,9 +531,9 @@ function ChangePasswordModal({
           autoCapitalize="none"
         />
         {error ? (
-          <Text style={{ color: "#D2604A" }} className="mt-2 text-[12px] font-semibold">{error}</Text>
+          <Text className="text-high mt-2 text-[12px] font-semibold">{error}</Text>
         ) : mismatch ? (
-          <Text style={{ color: "#D2604A" }} className="mt-2 text-[12px] font-semibold">Passwords don't match</Text>
+          <Text className="text-high mt-2 text-[12px] font-semibold">Passwords don't match</Text>
         ) : null}
 
         <ModalButtons onCancel={close} onConfirm={save} confirmLabel="Save" busy={busy} valid={valid} desktop={desktop} accentColor={c.accent} />
@@ -714,7 +714,7 @@ function ChangeEmailModal({
           autoCorrect={false}
           keyboardType="email-address"
         />
-        {error ? <Text style={{ color: "#D2604A" }} className="mt-2 text-[12px] font-semibold">{error}</Text> : null}
+        {error ? <Text className="text-high mt-2 text-[12px] font-semibold">{error}</Text> : null}
 
         <View className="mt-3.5 flex-row items-start gap-2.5 rounded-[12px] p-3" style={{ backgroundColor: noteBg, borderWidth: 1, borderColor: noteBorder }}>
           <AlertCircle size={15} color={c.accent} strokeWidth={2} style={{ marginTop: 1 }} />

@@ -40,7 +40,7 @@ export default function InboxScreen() {
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
       <WithSidebar>
       <ScrollView contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
-        <View className="px-screen" style={{ maxWidth: 760, width: "100%", alignSelf: "center" }}>
+        <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
           <View className="flex-row items-center gap-2 pt-2">
             <Pressable
               onPress={() => goBack("/tasks")}

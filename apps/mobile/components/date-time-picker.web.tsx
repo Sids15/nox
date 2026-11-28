@@ -36,7 +36,7 @@ export function NoxDateTimePicker({ value, mode, onChange, theme, textColor }: N
           onChange(next);
         }}
         style={{
-          fontSize: 18,
+          fontSize: 17,
           padding: 12,
           background: "transparent",
           color: textColor ?? "#fff",
