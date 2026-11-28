@@ -936,8 +936,16 @@ export default function SettingsScreen() {
             </Group>
           )}
           <Text className="text-ink-3 mt-4 text-[13px] leading-[19px]">
-            Your notes, ideas, tasks and resources are stored in your account and visible only to you. Dictation in Chrome and Edge is transcribed by the browser's speech service; Nox doesn't record or keep the audio.
+            Your notes, ideas, tasks and resources are stored in your account and visible only to you, unless you share them. Dictation in Chrome and Edge is transcribed by the browser's speech service; Nox doesn't record or keep the audio.
           </Text>
+          <View className="mt-3 flex-row gap-4">
+            <Pressable onPress={() => router.push("/privacy")} accessibilityRole="link">
+              <Text className="text-accent text-[13px] font-semibold">Privacy Policy</Text>
+            </Pressable>
+            <Pressable onPress={() => router.push("/terms")} accessibilityRole="link">
+              <Text className="text-accent text-[13px] font-semibold">Terms of Service</Text>
+            </Pressable>
+          </View>
         </>,
       )}
     </>

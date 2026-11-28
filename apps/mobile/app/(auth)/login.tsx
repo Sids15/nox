@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth, useThemeColors } from "@nox/features";
 import { credentials, signInInput, signUpInput, type OAuthProvider, type SignUpInput } from "@nox/types";
 import { passwordStrength } from "@nox/utils";
+import { router } from "expo-router";
 import { Apple, ArrowLeft, Check, Eye, EyeOff, MailCheck } from "lucide-react-native";
 import { useRef, useState, type ReactNode } from "react";
 import { Controller, useForm, type Control } from "react-hook-form";
@@ -322,7 +323,15 @@ export default function LoginScreen() {
 
       {!signin && (
         <Text className="text-ink-3 mt-3 text-[13px] leading-[18px]">
-          By creating an account you agree to the Terms and the Privacy Policy.
+          By creating an account you agree to the{" "}
+          <Text onPress={() => router.push("/terms")} accessibilityRole="link" className="text-ink-2 underline">
+            Terms
+          </Text>{" "}
+          and the{" "}
+          <Text onPress={() => router.push("/privacy")} accessibilityRole="link" className="text-ink-2 underline">
+            Privacy Policy
+          </Text>
+          .
         </Text>
       )}
 
