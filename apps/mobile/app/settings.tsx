@@ -7,6 +7,7 @@ import { disablePush, enablePush, pushAvailable, pushUnavailableReason } from ".
 import { setNoxAi } from "../lib/use-ai";
 import { accents, type AccentName, type ThemeName } from "@nox/ui";
 import Constants from "expo-constants";
+import { isTauri } from "@nox/db";
 import { useRouter } from "expo-router";
 import { BookmarkletLink, bookmarkletAvailable } from "../components/bookmarklet-link";
 import type { LucideIcon } from "lucide-react-native";
@@ -384,16 +385,20 @@ function ServerPushSettings() {
     if (on) PushRepository.prefs().then(setPrefs).catch(() => setPrefs(null));
   }, [on]);
 
+  // The switch moves at once; the browser and the server catch up behind it. It only flips back
+  // (with the reason) if turning on fails.
   const toggle = async (v: boolean) => {
     setBusy(true);
     setError(null);
+    setOn(v);
     if (v) {
       const err = await enablePush();
-      if (err) setError(err);
-      else setOn(true);
+      if (err) {
+        setOn(false);
+        setError(err);
+      }
     } else {
       await disablePush();
-      setOn(false);
     }
     setBusy(false);
   };
@@ -650,9 +655,22 @@ export default function SettingsScreen() {
   // Turning a notification on needs permission; if it's refused, keep it off and point to system settings.
   const notif = async (key: NotifKey, value: boolean) => {
     if (value && !(await ensurePermission())) {
-      Alert.alert("Notifications are off", "Enable notifications for Nox in your system settings to use reminders.", [
+      if (Platform.OS === "web" && !isTauri()) {
+        // A browser tab can't schedule reminders on the device; there's nothing to open.
+        Alert.alert(
+          "Not available in the browser",
+          "These reminders are scheduled on your device, so they need the Nox app on your phone or computer. In the browser, turn on “Reminders when Nox is closed” instead.",
+        );
+        return;
+      }
+      if (Platform.OS === "web") {
+        // The desktop app: macOS has no link that opens its Notifications page reliably.
+        Alert.alert("Notifications are off for Nox", "Open System Settings → Notifications → Nox, and switch on Allow notifications. Then try again.");
+        return;
+      }
+      Alert.alert("Notifications are off", "Allow notifications for Nox in your phone's settings to use reminders.", [
         { text: "Not now", style: "cancel" },
-        { text: "Open settings", onPress: () => Linking.openSettings() },
+        { text: "Open settings", onPress: () => void Linking.openSettings() },
       ]);
       return;
     }
