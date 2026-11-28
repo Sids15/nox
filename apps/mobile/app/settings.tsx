@@ -279,11 +279,13 @@ function EmailToNox() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // The database has no inbound_addresses table yet (migration 0020 not run).
+  const [missing, setMissing] = useState(false);
 
   useEffect(() => {
     if (!domain) return;
     InboundEmailRepository.get()
-      .then(setAddress)
+      .then((a) => (a === undefined ? setMissing(true) : setAddress(a)))
       .catch(() => setError("Couldn't load your address. Check your connection."));
   }, [domain]);
 
@@ -309,9 +311,8 @@ function EmailToNox() {
     } else await Share.share({ message: email });
   };
 
-  if (address === undefined) {
-    return error ? <Row title="Email to Nox" detail={error} /> : null;
-  }
+  if (missing) return <Row title="Email to Nox" detail="Almost ready: the database needs its Email to Nox table (migration 0020)." />;
+  if (address === undefined) return <Row title="Email to Nox" detail={error ?? "Loading your address…"} />;
   return (
     <>
       <Row
