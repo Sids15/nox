@@ -11,6 +11,9 @@ async function userId(): Promise<string> {
   return session.user.id;
 }
 
+/** Syncs waiting their turn. */
+let queue: Promise<unknown> = Promise.resolve();
+
 async function call(body: Record<string, unknown>): Promise<unknown> {
   const { data, error } = await supabase.functions.invoke("gcal", { body });
   if (error) throw error;
@@ -36,9 +39,14 @@ export const GcalRepository = {
     return data.url;
   },
 
-  /** Bring tasks and events into step, and get the other events between two days. */
-  async sync(from: string, to: string): Promise<GcalSync> {
-    return gcalSync.parse(await call({ action: "sync", from, to }));
+  /**
+   * Bring tasks and their events into step, and get the other events between two days. Calls run
+   * one after another (several screens may ask at once), so two syncs never make the same event.
+   */
+  sync(from: string, to: string): Promise<GcalSync> {
+    const run = queue.then(async () => gcalSync.parse(await call({ action: "sync", from, to })));
+    queue = run.catch(() => undefined);
+    return run;
   },
 
   async disconnect(): Promise<void> {
