@@ -946,6 +946,9 @@ export default function SettingsScreen() {
               <Text className="text-accent text-[13px] font-semibold">Terms of Service</Text>
             </Pressable>
           </View>
+          <Text className="text-ink-3 mt-2 text-[12px] leading-[17px]">
+            Questions: hello@nox-app.in · Grievance Officer (privacy complaints and your data rights): grievance@nox-app.in
+          </Text>
         </>,
       )}
     </>

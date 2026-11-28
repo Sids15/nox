@@ -33,6 +33,9 @@ async function functionErrorMessage(error: unknown): Promise<string> {
  * The only module that touches Supabase Auth. Inputs are validated with Zod before hitting the
  * network; errors are surfaced (never swallowed) for the UI to handle.
  */
+/** The Terms and Privacy Policy version people agree to at sign-up (the pages' "Last updated" date). */
+export const TERMS_VERSION = "2026-11-29";
+
 export const AuthRepository = {
   /** Sign in with an existing password, whatever its length (the 8+ rule is for new passwords). */
   async signInWithPassword(input: SignInInput): Promise<Session | null> {
@@ -50,7 +53,9 @@ export const AuthRepository = {
       options: {
         // `display_name` is the key the handle_new_user trigger copies into public.users (0001), and the
         // one useIdentity reads first. This used to send `name`, which the trigger ignored.
-        ...(name ? { data: { display_name: name } } : {}),
+        // The record of consent (DPDP): when they agreed (the box is required to get here), to which
+        // version of the Terms and Privacy Policy, and that they confirmed being 18 or older.
+        data: { ...(name ? { display_name: name } : {}), terms_accepted_at: new Date().toISOString(), terms_version: TERMS_VERSION, age_confirmed: "18+" },
         // Where the "Confirm email" link returns to — the app exchanges the PKCE code there.
         ...(redirectTo ? { emailRedirectTo: redirectTo } : {}),
       },

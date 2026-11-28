@@ -120,7 +120,7 @@ function RootNavigator() {
     if (status === "unauthenticated") clearAndroidWidget();
     if (status !== "unauthenticated" || WIDGET_WINDOW) return;
     // Shared links (/s/…) are public: no sign-in needed to read one.
-    if (area === undefined || area === "(auth)" || area === "auth-callback" || area === "s" || area === "connected" || area === "privacy" || area === "terms" || area === "join") return;
+    if (area === undefined || area === "(auth)" || area === "auth-callback" || area === "s" || area === "connected" || area === "privacy" || area === "terms" || area === "join" || area === "delete-account") return;
     router.replace("/(auth)/login");
   }, [status, area, router]);
 
@@ -180,6 +180,7 @@ function RootNavigator() {
           <Stack.Screen name="privacy" />
           <Stack.Screen name="terms" />
           <Stack.Screen name="join/[token]" />
+          <Stack.Screen name="delete-account" />
         </Stack>
       </SyncChrome>
       {/* Renders Alert.alert() as a themed dialog on web; renders nothing on native. */}

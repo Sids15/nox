@@ -1,4 +1,4 @@
-import { CONTACT, LegalPage } from "../components/legal/legal-page";
+import { CONTACT, GRIEVANCE, LegalPage } from "../components/legal/legal-page";
 
 /** Nox's Terms of Service, in plain language. */
 export default function TermsScreen() {
@@ -11,7 +11,7 @@ export default function TermsScreen() {
         {
           heading: "Your account",
           body: [
-            "You need an account to use Nox. Keep your sign-in details safe; you're responsible for what happens in your account. You must be at least 13 to use Nox.",
+            "You need an account to use Nox. You must be 18 or older. Keep your sign-in details safe; you're responsible for what happens in your account.",
           ],
         },
         {
@@ -63,6 +63,16 @@ export default function TermsScreen() {
           body: [
             "To the extent the law allows, Nox isn't liable for indirect or consequential losses, or for lost data, profits or opportunities, arising from using or being unable to use Nox. Nothing in these terms limits rights you have under the law that can't be limited.",
           ],
+        },
+        {
+          heading: "Reporting a problem",
+          body: [
+            `To report content in a shared page or space, an AI answer, or anyone misusing Nox, use the Report link where it appears or write to ${CONTACT}. Complaints about how your personal data is handled go to our Grievance Officer at ${GRIEVANCE}; see the Privacy Policy.`,
+          ],
+        },
+        {
+          heading: "Law",
+          body: ["These terms are governed by the laws of India. Nothing in them takes away rights you have under the laws of the place you live."],
         },
         {
           heading: "Changes to these terms",

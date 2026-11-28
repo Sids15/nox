@@ -1,40 +1,54 @@
-import { CONTACT, LegalPage } from "../components/legal/legal-page";
+import { CONTACT, GRIEVANCE, LegalPage } from "../components/legal/legal-page";
 
-/** Nox's Privacy Policy: what's collected, why, who processes it, and your choices. */
+/**
+ * Nox's Privacy Policy — written as the notice India's Digital Personal Data Protection Act, 2023 and
+ * Rules, 2025 ask for (itemised data and purposes, consent and withdrawal, rights including
+ * nomination, grievance redressal, the Data Protection Board), and to cover what the App Store and
+ * Google Play require of a privacy policy.
+ */
 export default function PrivacyScreen() {
   return (
     <LegalPage
       title="Privacy Policy"
       updated="29 November 2026"
-      intro="Nox is a personal planner for your tasks, ideas, notes and links. This page explains what Nox keeps, why, and who helps run it. In short: your things are yours, they're used only to run Nox for you, and nothing is sold or used for advertising."
+      intro="Nox is a personal planner for your tasks, ideas, notes and links. This notice explains what personal data Nox processes, why, who helps, how long it's kept, and your rights — under India's Digital Personal Data Protection Act, 2023 and its Rules, and wherever else you use Nox. In short: your things are yours, they're used only to run Nox for you, and nothing is sold or used for advertising."
       sections={[
         {
-          heading: "What Nox keeps",
+          heading: "Who's responsible",
           body: [
-            "• Your account: your email address, an optional display name, and your sign-in method (password, or Google sign-in).",
-            "• What you put in Nox: tasks, notes, ideas, links, spaces, files you attach (pictures, voice notes, sketches), focus sessions and your settings.",
-            "• If you turn them on: your Google Calendar connection, push reminder devices, and your private Email to Nox address.",
-            "Nox doesn't use advertising, analytics or tracking tools, and doesn't sell or rent your data to anyone.",
+            `Nox (nox-app.in) is the Data Fiduciary for your personal data: it decides why and how it's processed. Write to ${CONTACT} with any question about this notice.`,
           ],
         },
         {
-          heading: "How it's used",
+          heading: "What Nox processes, and why",
           body: [
-            "Only to run Nox for you: to store and sync your things across your devices, send the reminders you ask for, and run the features you choose. Nox staff don't read your content, except when you ask for help with a specific problem, or when the law requires it.",
+            "• Account data — your email address, optional display name, sign-in method (password, Apple or Google), and the date you agreed to these terms. Why: to create your account, sign you in, keep it secure, and keep a record of your consent.",
+            "• Your content — tasks, notes, ideas, links, spaces, files you attach (pictures, voice notes, sketches), focus sessions, templates and settings. Why: to store it and sync it across your devices, and to run the features you use.",
+            "• Optional features, only if you turn them on — your Google Calendar connection, devices for reminders, your Email to Nox address, share links and shared spaces. Why: to run that feature for you.",
+            "• Technical data — crash reports (without your personal details) and basic security logs. Why: to fix bugs and keep Nox secure.",
+            "Nox doesn't use advertising, analytics or tracking tools, doesn't build profiles of you, and doesn't sell or rent your data to anyone.",
+          ],
+        },
+        {
+          heading: "Your consent",
+          body: [
+            "Nox processes your personal data on the basis of your consent, given when you create your account (by ticking the box) and, for optional features, when you turn each one on. You can withdraw consent as easily as you gave it:",
+            "• Switch off Nox AI, reminders, Google Calendar, Email to Nox or a share link in Settings, which stops that processing.",
+            "• Delete your account in Settings → Account, which withdraws all consent and erases your data.",
+            "Withdrawing doesn't affect processing done before it. Some features can't work without the data they need.",
           ],
         },
         {
           heading: "Nox AI",
           body: [
-            "AI features are optional and can be switched off for your whole account in Settings. When you use one — planning your day, the brain dump, note help, Ask Nox — only what that feature needs is sent to the AI model (Google's Gemini), and only at the moment you tap it. When you plan with Google Calendar connected, only the times of your events are sent, never their titles. The model provider processes it to answer and doesn't use it to identify you.",
+            "AI features are optional. Before the first one sends anything, Nox asks your permission; you can switch Nox AI off any time in Settings, which withdraws it. When you use a feature — planning your day, the brain dump, note help, Ask Nox — only what that feature needs is sent to the AI model (Google's Gemini), and only at the moment you tap it. When you plan with Google Calendar connected, only the times of your events are sent, never their titles. Your account details are never sent.",
           ],
         },
         {
           heading: "Google Calendar",
           body: [
-            "If you connect Google Calendar, Nox asks for one permission: to view and edit events on your calendars. Nox uses it only to put your timed tasks on your calendar, keep them in step when either side changes, and show your other events as busy time on the Tasks calendar.",
-            "Your other events are fetched when you look at the calendar and aren't stored by Nox. The sign-in token is stored encrypted and only Nox's server can use it. You can disconnect any time in Settings, which revokes Nox's access.",
-            "Nox's use of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements.",
+            "If you connect Google Calendar, Nox asks for one permission: to view and edit events on your calendars. Nox uses it only to put your timed tasks on your calendar, keep them in step when either side changes, and show your other events as busy time. Your other events are fetched when you look at the calendar and aren't stored. The sign-in token is stored encrypted and only Nox's server can use it. Disconnecting in Settings revokes Nox's access.",
+            "Nox's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.",
           ],
         },
         {
@@ -42,43 +56,68 @@ export default function PrivacyScreen() {
           body: [
             "Nothing you make is visible to anyone else unless you share it:",
             "• A view-only link shows the text of one note, idea or space to anyone who has the link, until you stop sharing it.",
-            "• A shared space shows its tasks, notes, ideas and links — and the names and emails of the people in it — to the people you invite.",
+            "• A shared space shows its tasks, notes, ideas and links — and the names and email addresses of the people in it — to the people you invite.",
           ],
         },
         {
-          heading: "Who helps run Nox",
+          heading: "Who helps run Nox (Data Processors)",
           body: [
             "• Supabase — stores your data and runs sign-in and Nox's server functions.",
             "• Vercel — hosts the Nox website.",
-            "• Google — Gemini (AI features, when used), Google Calendar (when connected) and Google sign-in (when used).",
+            "• Google — Gemini (AI, when you use it), Google Calendar (when connected), Google sign-in (when used).",
+            "• Apple — Sign in with Apple (when used).",
             "• Cloudflare — receives email sent to your Email to Nox address.",
-            "• Expo, and your browser's push service — deliver reminders. They carry counts like “3 tasks today”, never your task names.",
-            "• Sentry — receives crash reports so bugs can be fixed, without your personal details.",
-            "Each processes data only to provide its service to Nox.",
+            "• Expo, and your browser's push service — deliver reminders, which carry counts like “3 tasks today”, never your task names.",
+            "• Sentry — receives crash reports, without your personal details.",
+            "Each processes data only on Nox's instructions, to provide its service, under a contract that requires it to protect the data.",
+          ],
+        },
+        {
+          heading: "Where your data is stored",
+          body: [
+            "Nox's service providers may store and process data on servers outside India. Transfers happen only to countries the Government of India hasn't restricted, and are protected as described here.",
+          ],
+        },
+        {
+          heading: "How long it's kept",
+          body: [
+            "Your data is kept while your account exists, so Nox can work for you. Things you delete are removed (some are first kept as deleted, so the deletion reaches your other devices). When you delete your account, everything is erased; copies in encrypted backups are overwritten within 30 days. Security logs are kept for one year, as the DPDP Rules require, and used only for security.",
           ],
         },
         {
           heading: "Keeping it safe",
           body: [
-            "Data is sent over encrypted connections and protected so that each account can only reach its own things (and the spaces it's been invited to). Google sign-in tokens are encrypted at rest. No system is perfectly secure, but security is treated as a core part of Nox.",
+            "Data travels over encrypted connections and is protected so each account can reach only its own things (and the spaces it's been invited to). Sign-in tokens for Google Calendar are encrypted at rest. Access is restricted and logged. If a personal data breach affects you, Nox will tell you and the Data Protection Board of India without delay, as the law requires, with what happened and what you can do.",
           ],
         },
         {
-          heading: "Your choices",
+          heading: "Your rights",
           body: [
-            "• Change or delete anything in Nox at any time.",
-            "• Switch off Nox AI, reminders, Google Calendar or Email to Nox in Settings.",
-            "• Delete your account in Settings → Account. This removes your account and your data from Nox; backups age out within 30 days.",
-            `• Ask for a copy of your data, or anything else about your privacy, at ${CONTACT}.`,
+            "• Access — a summary of your personal data and what's done with it, and who it's shared with. Settings → Account → Export everything gives you a full copy any time.",
+            "• Correction and erasure — change or delete anything in Nox; correct your name or email in Settings → Account; delete your account there too.",
+            `• Nomination — you can name someone to exercise these rights for you if you die or can't act. Email ${GRIEVANCE} with their name and contact details.`,
+            `• Grievances — if you have a complaint, write to our Grievance Officer at ${GRIEVANCE}. We'll acknowledge it promptly and resolve it within 90 days at the latest.`,
+            "• Complaint to the Board — if you're not satisfied with our response, you can complain to the Data Protection Board of India.",
+            `To use any right, write from the email you sign in with to ${GRIEVANCE}. We'll respond without asking you to justify why.`,
           ],
         },
         {
           heading: "Children",
-          body: ["Nox isn't meant for children under 13, and doesn't knowingly collect their data."],
+          body: [
+            "Nox is for people aged 18 and over. Nox doesn't knowingly process the personal data of anyone under 18; if you believe a child has made an account, tell us and we'll delete it.",
+          ],
+        },
+        {
+          heading: "Language",
+          body: [
+            `This notice is in English. To read it in another language listed in the Eighth Schedule to the Constitution of India, write to ${CONTACT}.`,
+          ],
         },
         {
           heading: "Changes",
-          body: ["If this policy changes in a way that matters, Nox will say so in the app before the change applies. The date at the top shows the latest version."],
+          body: [
+            "If this notice changes in a way that matters, Nox will tell you in the app before the change applies, and ask for your consent again where the law requires. The date at the top shows the current version.",
+          ],
         },
       ]}
     />

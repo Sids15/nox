@@ -64,3 +64,5 @@ export function LegalPage({ title, updated, intro, sections }: { title: string; 
 
 /** Where people write to about privacy and these terms. */
 export const CONTACT = "hello@nox-app.in";
+/** The Grievance Officer (DPDP): complaints and requests to exercise your rights. */
+export const GRIEVANCE = "grievance@nox-app.in";

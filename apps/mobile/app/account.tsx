@@ -1,11 +1,11 @@
-import { useAuth, useFolders, useIdeas, useNotes, useResources, useTags, useTasks, useThemeColors, useThemeVars } from "@nox/features";
+import { useAuth, useFocusSessions, useFolders, useIdeas, useNotes, useResources, useSpaces, useTags, useTasks, useThemeColors, useThemeVars } from "@nox/features";
 import { credentials } from "@nox/types";
 import { monthShort, toDateKey } from "@nox/utils";
 import { useRouter } from "expo-router";
 import { AlertCircle, CalendarHeart, Check, ChevronLeft, ChevronRight, Download, Eye, EyeOff, Lock, LogOut, Mail, Pencil, Trash2, X } from "lucide-react-native";
 import { vars } from "nativewind";
 import { useState, type ReactNode } from "react";
-import { Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from "react-native";
 import { Alert } from "../lib/alert";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Sidebar } from "../components/sidebar";
@@ -79,11 +79,42 @@ export default function AccountScreen() {
   const { data: resources = [] } = useResources();
   const { data: folders = [] } = useFolders();
   const { data: tags = [] } = useTags();
-  const canExport = Platform.OS === "web" && typeof document !== "undefined";
+  const { data: spaces = [] } = useSpaces();
+  const { data: focus = [] } = useFocusSessions();
+  // Your right to a copy of your data (DPDP): everything you made, plus your account and consent records.
+  const canExport = true;
   const exportAll = () => {
-    if (!canExport) return;
-    const data = { exported_at: new Date().toISOString(), app: "nox", notes, folders, ideas, tasks, resources, tags };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const me = session?.user;
+    const own = <T extends { user_id: string }>(rows: T[]) => rows.filter((r) => !r.user_id || r.user_id === me?.id);
+    const data = {
+      exported_at: new Date().toISOString(),
+      app: "nox",
+      account: {
+        email: me?.email ?? null,
+        display_name: (me?.user_metadata?.display_name as string | undefined) ?? null,
+        created_at: me?.created_at ?? null,
+        consents: {
+          terms_accepted_at: me?.user_metadata?.terms_accepted_at ?? null,
+          terms_version: me?.user_metadata?.terms_version ?? null,
+          ai_consent_at: me?.user_metadata?.ai_consent_at ?? null,
+        },
+      },
+      spaces: own(spaces),
+      notes,
+      folders,
+      ideas,
+      tasks: own(tasks),
+      resources,
+      tags,
+      focus_sessions: focus,
+    };
+    const text = JSON.stringify(data, null, 2);
+    if (Platform.OS !== "web" || typeof document === "undefined") {
+      // Phones: hand it to the share sheet (save to Files, email it to yourself…).
+      void Share.share({ message: text, title: `nox-export-${toDateKey(new Date())}.json` });
+      return;
+    }
+    const blob = new Blob([text], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -215,9 +246,10 @@ export default function AccountScreen() {
               row({
                 icon: <Download size={17} color={c.ink2} strokeWidth={2} />,
                 title: "Export everything",
-                detail: canExport
-                  ? "Download your notes, ideas, tasks, resources, folders and tags as one JSON file."
-                  : "Open Nox in a browser or on your computer to download a copy of your data.",
+                detail:
+                  Platform.OS === "web"
+                    ? "Download a copy of everything — tasks, notes, ideas, links, spaces, focus time, your account and consent records — as one JSON file."
+                    : "Get a copy of everything — tasks, notes, ideas, links, spaces, focus time and your account details — through the share sheet.",
                 onPress: canExport ? exportAll : undefined,
                 last: true,
               }),

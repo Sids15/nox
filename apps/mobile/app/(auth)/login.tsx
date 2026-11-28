@@ -111,6 +111,8 @@ export default function LoginScreen() {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [showPw, setShowPw] = useState(false);
   const [socialBusy, setSocialBusy] = useState<OAuthProvider | null>(null);
+  // DPDP: a clear, affirmative yes (never pre-ticked) before an account is made.
+  const [agreed, setAgreed] = useState(false);
   const modeRef = useRef(mode);
   modeRef.current = mode;
 
@@ -134,6 +136,10 @@ export default function LoginScreen() {
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
+    if (mode !== "signin" && !agreed) {
+      setServerError("Tick the box to confirm you're 18 or older and agree to the Terms and Privacy Policy.");
+      return;
+    }
     try {
       if (mode === "signin") {
         await signInWithPassword({ email: values.email, password: values.password });
@@ -243,6 +249,18 @@ export default function LoginScreen() {
         />
       </View>
 
+      <Text className="text-ink-3 mt-2.5 text-[12px] leading-[17px]">
+        By continuing with Apple or Google you confirm you're 18 or older and agree to the{" "}
+        <Text onPress={() => router.push("/terms")} accessibilityRole="link" className="text-ink-2 underline">
+          Terms
+        </Text>{" "}
+        and{" "}
+        <Text onPress={() => router.push("/privacy")} accessibilityRole="link" className="text-ink-2 underline">
+          Privacy Policy
+        </Text>
+        .
+      </Text>
+
       <View className="my-6 flex-row items-center gap-3">
         <View className="bg-line h-px flex-1" />
         <Text className="text-ink-3 text-[13px] font-medium">or with email</Text>
@@ -322,8 +340,20 @@ export default function LoginScreen() {
       </Pressable>
 
       {!signin && (
-        <Text className="text-ink-3 mt-3 text-[13px] leading-[18px]">
-          By creating an account you agree to the{" "}
+        <Pressable
+          onPress={() => setAgreed((v) => !v)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: agreed }}
+          className="mt-3 flex-row items-start gap-2.5"
+          hitSlop={4}
+        >
+          <View
+            className={`mt-[2px] h-[18px] w-[18px] items-center justify-center rounded-[5px] border ${agreed ? "border-accent bg-accent" : "border-line bg-surface"}`}
+          >
+            {agreed ? <Check size={12} color={c.onAccent} strokeWidth={3} /> : null}
+          </View>
+          <Text className="text-ink-3 flex-1 text-[13px] leading-[18px]">
+          I'm 18 or older and I agree to the{" "}
           <Text onPress={() => router.push("/terms")} accessibilityRole="link" className="text-ink-2 underline">
             Terms
           </Text>{" "}
@@ -332,7 +362,8 @@ export default function LoginScreen() {
             Privacy Policy
           </Text>
           .
-        </Text>
+          </Text>
+        </Pressable>
       )}
 
       <View className="mt-8 flex-row flex-wrap items-center gap-1.5">

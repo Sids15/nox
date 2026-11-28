@@ -11,6 +11,8 @@ import { webBase } from "../../lib/web-base";
 
 /** How often an open page re-checks that the link still works (so "Stop sharing" takes effect). */
 const RECHECK_MS = 30_000;
+/** Where abuse reports go. */
+const REPORT_TO = "hello@nox-app.in";
 
 const longDay = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const shortDay = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
@@ -289,6 +291,13 @@ function Footer({ home }: { home: string }) {
   return (
     <View className="border-line mt-16 items-center border-t pt-8">
       <Text className="text-ink-3 text-center text-[13px]">Shared from Nox — tasks, ideas and notes in one calm place.</Text>
+      <Pressable
+        onPress={() => void Linking.openURL(`mailto:${REPORT_TO}?subject=${encodeURIComponent("Report a shared page")}&body=${encodeURIComponent(`Page: ${typeof window !== "undefined" ? window.location.href : ""}\nWhat's wrong:`)}`)}
+        accessibilityRole="link"
+        className="mt-2"
+      >
+        <Text className="text-ink-3 text-[12px] underline">Report this page</Text>
+      </Pressable>
       <Pressable
         onPress={() => void Linking.openURL(home)}
         accessibilityRole="link"

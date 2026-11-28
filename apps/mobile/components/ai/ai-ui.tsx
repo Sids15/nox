@@ -1,7 +1,7 @@
 import { useThemeColors } from "@nox/features";
 import { Sparkles, X } from "lucide-react-native";
 import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, Text, View } from "react-native";
 import { pressScale } from "../menu";
 
 /**
@@ -66,7 +66,26 @@ export function AiPanel({ title, onClose, children, footer }: { title: string; o
       </View>
       <View className="mt-2">{children}</View>
       {footer ? <View className="mt-3 flex-row flex-wrap items-center justify-end gap-2">{footer}</View> : null}
+      <ReportAi />
     </View>
+  );
+}
+
+/**
+ * "Report" under every AI answer (Google Play's AI-generated content policy): opens an email to Nox.
+ * Nothing from the note or the answer is attached unless the person chooses to paste it in.
+ */
+export function ReportAi() {
+  return (
+    <Pressable
+      onPress={() => void Linking.openURL(`mailto:hello@nox-app.in?subject=${encodeURIComponent("Report an AI answer")}&body=${encodeURIComponent("What was wrong or offensive about the answer:\n")}`)}
+      accessibilityRole="link"
+      accessibilityLabel="Report this AI answer"
+      hitSlop={6}
+      className="mt-2 self-start"
+    >
+      <Text className="text-ink-3 text-[11px] underline">AI can be wrong · Report</Text>
+    </Pressable>
   );
 }
 

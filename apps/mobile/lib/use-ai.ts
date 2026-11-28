@@ -1,6 +1,7 @@
 import { AiError, AiRepository } from "@nox/api";
 import { usePrefs, useSessionStore } from "@nox/features";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ensureAiConsent, resetAiConsent } from "./ai-consent";
 
 export interface AiCall<A extends unknown[], T> {
   /** Starts the request; resolves to the result, or null when it failed (see `error`). */
@@ -32,6 +33,8 @@ export function useAiCall<A extends unknown[], T>(fn: (...args: A) => Promise<T>
   }, []);
 
   const run = useCallback(async (...args: A) => {
+    // First use on this account: ask before anything is sent to the AI provider.
+    if (!(await ensureAiConsent())) return null;
     const id = ++seq.current;
     setBusy(true);
     setError(null);
@@ -73,6 +76,8 @@ export async function setNoxAi(enabled: boolean): Promise<string | null> {
   const prefs = usePrefs.getState();
   const before = prefs.aiEnabled;
   prefs.setAiEnabled(enabled);
+  // Switching off withdraws the AI consent: using it again asks again.
+  if (!enabled) resetAiConsent();
   try {
     await AiRepository.setAccountEnabled(enabled);
     return null;

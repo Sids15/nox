@@ -18,6 +18,7 @@ import { rankContext, type AskItem } from "../../lib/ask-context";
 import { useAiCall } from "../../lib/use-ai";
 import { noteTitle } from "../notes/note-utils";
 import { KindIcon } from "./kind-icon";
+import { ReportAi } from "../ai/ai-ui";
 import { openRef, usePages } from "./pages";
 
 /** Questions people actually ask about a project, one tap each. */
@@ -226,6 +227,7 @@ export function SpaceAsk({
                 >
                   {ask.result.answer}
                 </Text>
+                <ReportAi />
                 {ask.result.sources.length > 0 ? (
                   <View className="mt-2.5 flex-row flex-wrap gap-1.5">
                     {ask.result.sources
