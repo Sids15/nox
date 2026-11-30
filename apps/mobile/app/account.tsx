@@ -231,8 +231,6 @@ export default function AccountScreen() {
         ) : null}
       </View>
 
-      {section("Your progress", "How your weeks are going. Worked out on this device from your tasks and focus time.", <ProgressSection />)}
-
       {section(
         "Your data",
         "Everything in your notebook, synced across your devices.",
@@ -261,6 +259,8 @@ export default function AccountScreen() {
           </View>
         </>,
       )}
+
+      {section("Your progress", "How your weeks are going. Worked out on this device from your tasks and focus time.", <ProgressSection />)}
 
       {section(
         "Sign-in & security",
