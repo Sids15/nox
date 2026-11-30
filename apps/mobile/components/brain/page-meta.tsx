@@ -107,7 +107,9 @@ export function DetailsToggle({ open, onPress }: { open: boolean; onPress: () =>
     >
       <ListFilter size={13} color={c.ink2} strokeWidth={2} />
       <Text className="text-ink-2 text-[13px] font-medium">Details</Text>
-      <ChevronDown size={12} color={c.ink3} strokeWidth={2.2} style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }} />
+      <View style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
+<ChevronDown size={12} color={c.ink3} strokeWidth={2.2} />
+</View>
     </Pressable>
   );
 }

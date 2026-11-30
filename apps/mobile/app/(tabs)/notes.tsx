@@ -471,12 +471,14 @@ export default function NotesScreen() {
           </View>
         </View>
 
-        <View className="px-screen mt-5">
-          <View className="bg-chip rounded-input h-11 flex-row items-center gap-[10px] px-[13px]">
-            <Search size={15} color={c.ink3} strokeWidth={2} />
+        <View className="px-screen mt-4">
+          <View className="bg-surface border-line h-[46px] flex-row items-center gap-2.5 rounded-[12px] border px-3">
+            <Search size={16} color={c.ink3} strokeWidth={2} />
             <TextInput
               value={search}
               onChangeText={setSearch}
+              accessibilityLabel="Search notes"
+              enterKeyHint="search"
               placeholder="Search notes…"
               placeholderTextColor={c.ink3}
               className="text-ink flex-1 text-[15px]"

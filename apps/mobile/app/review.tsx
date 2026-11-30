@@ -144,7 +144,9 @@ export default function ReviewScreen() {
             ) : (
               <>
                 <Pressable onPress={() => setShowDone((v) => !v)} accessibilityRole="button" className="flex-row items-center gap-1.5 py-1">
-                  <ChevronDown size={14} color={c.ink3} strokeWidth={2.2} style={{ transform: [{ rotate: showDone ? "0deg" : "-90deg" }] }} />
+                  <View style={{ transform: [{ rotate: showDone ? "0deg" : "-90deg" }] }}>
+<ChevronDown size={14} color={c.ink3} strokeWidth={2.2} />
+</View>
                   <Text className="text-ink-2 text-[14px] font-medium">
                     {plural(r.done.length, "task")} finished{r.focusMinutes > 0 ? ` · ${formatMinutes(r.focusMinutes)} focused` : ""}
                   </Text>
@@ -238,7 +240,7 @@ export default function ReviewScreen() {
                         {spaceLabel(spaces, row.spaceId)}
                       </Text>
                       <Text style={TABULAR} className="text-ink-3 text-[13px]">
-                        {plural(row.done, "done")}
+                        {row.done} done
                         {row.minutes > 0 ? ` · ${formatMinutes(row.minutes)}` : ""}
                       </Text>
                     </View>
@@ -284,7 +286,7 @@ export default function ReviewScreen() {
             {reviewedThisWeek ? <Check size={16} color={c.onAccent} strokeWidth={2.4} /> : <CalendarClock size={16} color={c.onAccent} strokeWidth={2.2} />}
             <Text className="text-on-accent text-[15px] font-semibold">{reviewedThisWeek ? "Reviewed — back to Tasks" : "Finish review"}</Text>
           </Pressable>
-          <Text className="text-ink-3 mt-2 text-center text-[12px]">You'll get a nudge in the sidebar when a week has passed.</Text>
+          <Text className="text-ink-3 mt-2 text-center text-[12px]">You'll get a nudge when a week has passed.</Text>
         </View>
       </ScrollView>
     </WithSidebar>

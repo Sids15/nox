@@ -254,7 +254,9 @@ function SpaceView({ view }: { view: Extract<SharedView, { kind: "space" }> }) {
           {done.length > 0 ? (
             <>
               <Pressable onPress={() => setShowDone((v) => !v)} accessibilityRole="button" className="mt-3 flex-row items-center gap-1.5 py-1">
-                <ChevronDown size={14} color={c.ink3} strokeWidth={2.2} style={{ transform: [{ rotate: showDone ? "0deg" : "-90deg" }] }} />
+                <View style={{ transform: [{ rotate: showDone ? "0deg" : "-90deg" }] }}>
+<ChevronDown size={14} color={c.ink3} strokeWidth={2.2} />
+</View>
                 <Text className="text-ink-3 text-[13px] font-medium">{done.length} done</Text>
               </Pressable>
               {showDone ? <View className="border-line bg-surface mt-2 rounded-[14px] border px-4">{done.map(task)}</View> : null}

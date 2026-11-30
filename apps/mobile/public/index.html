@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#F5F1E8" />
+    <title>%WEB_TITLE%</title>
+    <script src="/boot.js"></script>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        background: #f5f1e8;
+      }
+      html.nox-dark,
+      html.nox-dark body {
+        background: #12151f;
+      }
+      body {
+        overflow: hidden;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* Shown until the app draws over it (React replaces #root's contents). */
+      .nox-boot {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .nox-boot i {
+        width: 108px;
+        height: 63px;
+        background: #1b2131;
+        -webkit-mask: url(/nox-wordmark.png) center / contain no-repeat;
+        mask: url(/nox-wordmark.png) center / contain no-repeat;
+        animation: nox-breathe 1.6s ease-in-out infinite;
+      }
+      html.nox-dark .nox-boot i {
+        background: #ede7da;
+      }
+      @keyframes nox-breathe {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 0.9; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .nox-boot i { animation: none; opacity: 0.6; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>You need to enable JavaScript to run Nox.</noscript>
+    <div id="root"><div class="nox-boot" aria-label="Loading Nox"><i></i></div></div>
+  </body>
+</html>

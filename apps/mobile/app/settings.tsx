@@ -745,7 +745,7 @@ export default function SettingsScreen() {
                         accessibilityRole="radio"
                         accessibilityState={{ checked: on }}
                         accessibilityLabel={`${f.label} headings`}
-                        className={`min-w-[120px] flex-1 rounded-[12px] border px-3 py-2.5 ${on ? "border-accent bg-accent/[0.07]" : "border-line hover:bg-chip"}`}
+                        className={`min-w-[92px] flex-1 rounded-[12px] border px-3 py-2.5 ${on ? "border-accent bg-accent/[0.07]" : "border-line hover:bg-chip"}`}
                       >
                         <Text
                           className="text-ink text-[20px] font-bold"
@@ -773,7 +773,7 @@ export default function SettingsScreen() {
                         accessibilityRole="radio"
                         accessibilityState={{ checked: on }}
                         accessibilityLabel={`${a.label} accent`}
-                        className={`flex-row items-center gap-2 rounded-[10px] border px-2.5 py-1.5 ${on ? "" : "border-line hover:bg-chip"}`}
+                        className={`min-w-[130px] flex-1 flex-row items-center gap-2 rounded-[10px] border px-2.5 py-2 ${on ? "" : "border-line hover:bg-chip"}`}
                         style={on ? { borderColor: accents[a.key], backgroundColor: `${accents[a.key]}14` } : undefined}
                       >
                         <View className="h-4 w-4 items-center justify-center rounded-full" style={{ backgroundColor: accents[a.key] }}>

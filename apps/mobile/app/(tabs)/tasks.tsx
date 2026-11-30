@@ -357,11 +357,17 @@ export default function TasksScreen() {
           title, with one plain line under the title — no label above, no progress ring. */}
       <View className="flex-row items-start justify-between">
         <CalendarLeaf dateKey={focus} />
-        <View className="flex-1 pl-3.5 pr-3 pt-0.5">
+        <View className={`flex-1 pt-0.5 ${isDesktop ? "pl-3.5 pr-3" : "pl-3 pr-2"}`}>
           <Text numberOfLines={1} className="text-ink font-serif text-[30px] font-bold leading-[36px] tracking-[-0.01em]">
             {title}
           </Text>
           {/* Two runs that wrap as wholes — a narrow pane breaks between them, never inside "1 of 12". */}
+          {!isDesktop ? (
+            <Text numberOfLines={1} style={TABULAR} className="text-ink-3 mt-0.5 text-[14px] font-medium">
+              {LONG_WEEKDAY[dayOfWeek(focus)]!.slice(0, 3)}
+              {progressText ? ` · ${progressText}` : ""}
+            </Text>
+          ) : (
           <View className="mt-0.5 flex-row flex-wrap">
             <Text className="text-ink-3 mr-2 text-[14px] font-medium">
               {isDesktop ? LONG_WEEKDAY[dayOfWeek(focus)] : LONG_WEEKDAY[dayOfWeek(focus)]!.slice(0, 3)}
@@ -373,9 +379,21 @@ export default function TasksScreen() {
               </Text>
             )}
           </View>
+          )}
         </View>
-        <View className="flex-row items-center gap-1.5 pt-1">
-          {/* List or calendar */}
+        <View className={`flex-row items-center pt-1 ${isDesktop ? "gap-1.5" : "gap-0.5"}`}>
+          {/* List or calendar. Phones: one button that flips between them (room for the title). */}
+          {!isDesktop ? (
+            <Pressable
+              onPress={() => setCalendar({ view: inCalendar ? "list" : lastCalendar.current })}
+              accessibilityRole="button"
+              accessibilityLabel={inCalendar ? "Show as a list" : "Show the calendar"}
+              style={pressScale}
+              className="hover:bg-chip h-[34px] w-[34px] items-center justify-center rounded-[10px]"
+            >
+              {inCalendar ? <List size={17} color={c.ink2} strokeWidth={2} /> : <CalendarDays size={17} color={c.ink2} strokeWidth={2} />}
+            </Pressable>
+          ) : (
           <View className="bg-chip flex-row rounded-[10px] p-0.5" accessibilityRole="tablist">
             {([
               { key: "list", label: "List", Icon: List },
@@ -398,6 +416,7 @@ export default function TasksScreen() {
               );
             })}
           </View>
+          )}
           {!inCalendar && (
           <View ref={filterRef} collapsable={false}>
             <Pressable
