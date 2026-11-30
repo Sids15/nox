@@ -219,7 +219,7 @@ export default function IdeasScreen() {
           onChangeText={setSearch}
           onSubmitEditing={show === "active" ? quickCapture : undefined}
           submitBehavior="submit"
-          placeholder={show === "active" ? "Search your ideas, or type a new one and press Enter" : "Search ideas, notes inside them, tags…"}
+          placeholder={show === "active" ? (isDesktop ? "Search your ideas, or type a new one and press Enter" : "Search, or type a new idea") : isDesktop ? "Search ideas, notes inside them, tags…" : "Search ideas and tags"}
           placeholderTextColor={c.ink3}
           accessibilityLabel="Search ideas or add a new one"
           maxLength={200}
