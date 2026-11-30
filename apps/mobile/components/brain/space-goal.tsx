@@ -37,7 +37,7 @@ export function SpaceProgress({ done, total, compact = false, name }: { done: nu
         <View style={{ width: `${(done / total) * 100}%`, height: "100%", backgroundColor: c.accent, borderRadius: 99 }} />
       </View>
       <Text style={TABULAR} className="text-ink-3 text-[12px] font-medium">
-        {compact ? `${done}/${total}` : `${done} of ${total} ${name ? `${name} ` : ""}${total === 1 ? "task" : "tasks"} done`}
+        {compact ? `${done}/${total}` : `${done} of ${total} ${total === 1 ? "task" : "tasks"} done`}
       </Text>
     </View>
   );

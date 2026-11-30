@@ -2,7 +2,7 @@ import { useThemeColors, useToggleTask } from "@nox/features";
 import type { Space, Task } from "@nox/types";
 import { capitalize, formatTime12, relativeDayLabel, toDateKey, todayKey } from "@nox/utils";
 import { router } from "expo-router";
-import { CheckCircle2, ChevronLeft, ChevronRight, Circle, Clock } from "lucide-react-native";
+import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Circle, Clock } from "lucide-react-native";
 import { useMemo, useRef, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { useIsDesktop } from "../../lib/use-responsive";
@@ -155,8 +155,10 @@ export function SpaceCalendar({ space }: { space: Space }) {
           returnKeyType="done"
           maxLength={200}
           accessibilityLabel="Add a task on this day"
-          className="text-ink flex-1 text-[14px]"
-          style={{ paddingVertical: 6 }}
+          className="text-ink min-w-0 flex-1 text-[14px]"
+          // minWidth 0: Safari won't shrink a text field below its default width otherwise, and the
+          // Add button was pushed off the screen.
+          style={{ paddingVertical: 6, minWidth: 0 }}
         />
         <View ref={timeRef} collapsable={false}>
           <Pressable
@@ -180,7 +182,7 @@ export function SpaceCalendar({ space }: { space: Space }) {
           accessibilityLabel="Add a task with priority, repeat, length or reminders"
           className="hover:bg-chip h-[28px] justify-center rounded-[8px] px-2"
         >
-          <Text className="text-ink-2 text-[13px] font-medium">Details</Text>
+          {isDesktop ? <Text className="text-ink-2 text-[13px] font-medium">Details</Text> : <CalendarDays size={15} color={c.ink2} strokeWidth={2} />}
         </Pressable>
         <Pressable onPress={add} disabled={!draft.trim()} accessibilityRole="button" className="bg-accent h-[28px] justify-center rounded-[8px] px-3" style={{ opacity: draft.trim() ? 1 : 0.5 }}>
           <Text className="text-on-accent text-[13px] font-semibold">Add</Text>

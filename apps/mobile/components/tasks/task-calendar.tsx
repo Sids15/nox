@@ -40,7 +40,7 @@ const BLOCK = 30;
 const lengthOf = (t: Task) => t.duration_minutes || BLOCK;
 /** Drags snap to this many minutes. */
 const SNAP = 15;
-const GUTTER = 52;
+const GUTTER = 58;
 
 const cap = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 const hourLabel = (h: number) => (h === 0 || h === 24 ? "12 AM" : h === 12 ? "12 PM" : h < 12 ? `${h} AM` : `${h - 12} PM`);

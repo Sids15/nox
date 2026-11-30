@@ -623,8 +623,9 @@ export function SpaceView({ space }: { space: Space }) {
                     accessibilityLabel="Add a task with a day, time, priority, repeat or reminders"
                     className="hover:bg-chip h-[28px] flex-row items-center gap-1.5 rounded-[8px] px-2"
                   >
-                    <CalendarDays size={13} color={c.ink2} strokeWidth={2} />
-                    <Text className="text-ink-2 text-[13px] font-medium">Details</Text>
+                    <CalendarDays size={isDesktop ? 13 : 15} color={c.ink2} strokeWidth={2} />
+                    {/* Phones: the icon alone, so Add stays on the same line. */}
+                    {isDesktop ? <Text className="text-ink-2 text-[13px] font-medium">Details</Text> : null}
                   </Pressable>
                 ) : null}
                 <Pressable
@@ -775,14 +776,10 @@ export function SpaceView({ space }: { space: Space }) {
                   accessibilityRole="button"
                   className="mt-2 flex-row items-center gap-1.5 px-1 py-2"
                 >
-                  <ChevronDown
-                    size={14}
-                    color={c.ink3}
-                    strokeWidth={2.2}
-                    style={{
-                      transform: [{ rotate: showDone ? "0deg" : "-90deg" }],
-                    }}
-                  />
+                  {/* Rotated on a wrapper: Safari doesn't draw an icon whose own style is transformed. */}
+                  <View style={{ transform: [{ rotate: showDone ? "0deg" : "-90deg" }] }}>
+                    <ChevronDown size={14} color={c.ink3} strokeWidth={2.2} />
+                  </View>
                   <Text className="text-ink-3 text-[13px] font-medium">
                     {plural(done.length, "done task")}
                   </Text>

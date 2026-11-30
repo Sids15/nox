@@ -163,3 +163,12 @@ textarea:focus-visible,
     ui-monospace, "SF Mono", "SFMono-Regular", "Cascadia Code", "Cascadia Mono",
     "JetBrains Mono", "Segoe UI Mono", Menlo, Consolas, "Liberation Mono", monospace !important;
 }
+
+/*
+ * Safari gives a text field a default width it won't shrink below, so in a row with buttons after it
+ * the buttons were pushed off a phone screen. Every field can shrink to fit its row.
+ */
+input,
+textarea {
+  min-width: 0;
+}
