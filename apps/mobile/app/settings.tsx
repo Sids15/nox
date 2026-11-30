@@ -1,4 +1,4 @@
-import { WIDGET_SECTION_LABEL, gcalKeys, useAuth, useGcalStatus, usePrefs, useSpaces, useThemeColors, type CalendarPrefs, type NotifKey } from "@nox/features";
+import { WIDGET_SECTION_LABEL, gcalKeys, useAuth, useGcalStatus, usePrefs, useSpaces, useThemeColors, type CalendarPrefs, type NotifKey, usePlan } from "@nox/features";
 import { AiRepository, GcalRepository, InboundEmailRepository, PushRepository, type InboundAddress } from "@nox/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { connectGoogleCalendar } from "../lib/gcal-connect";
@@ -12,6 +12,7 @@ import { useRouter } from "expo-router";
 import { BookmarkletLink, bookmarkletAvailable } from "../components/bookmarklet-link";
 import type { LucideIcon } from "lucide-react-native";
 import {
+  Gem,
   ArrowDown,
   ArrowUp,
   LayoutDashboard,
@@ -608,6 +609,7 @@ function Shortcut({ keys, label }: { keys: string[]; label: string }) {
  * privacy). On desktop the sections are listed on the left and scroll into view; phones get one column.
  */
 export default function SettingsScreen() {
+  const plan = usePlan();
   const router = useRouter();
   const c = useThemeColors();
   const isDesktop = useIsDesktop();
@@ -710,6 +712,17 @@ export default function SettingsScreen() {
           </Text>
         </View>
         <Text className="text-ink-3 mr-1 text-[13px]">Account</Text>
+        <ChevronRight size={16} color={c.ink3} strokeWidth={2} />
+      </Pressable>
+      <Pressable
+        onPress={() => router.push("/pro")}
+        accessibilityRole="button"
+        accessibilityLabel={plan === "pro" ? "Nox Pro: you're on Pro" : "Nox Pro: free during the beta"}
+        className="border-line bg-surface hover:border-accent/[0.4] mt-2.5 flex-row items-center gap-3 rounded-[14px] border px-4 py-3"
+      >
+        <Gem size={17} color={c.accent} strokeWidth={2} />
+        <Text className="text-ink flex-1 text-[15px] font-semibold">Nox Pro</Text>
+        <Text className="text-ink-3 mr-1 text-[13px]">{plan === "pro" ? "You're on Pro" : "Free in beta"}</Text>
         <ChevronRight size={16} color={c.ink3} strokeWidth={2} />
       </Pressable>
 

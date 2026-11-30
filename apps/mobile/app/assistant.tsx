@@ -1,0 +1,200 @@
+import { useThemeColors } from "@nox/features";
+import { useLocalSearchParams } from "expo-router";
+import { ArrowUp, ChevronLeft, MessageCircleQuestion, Mic, Square, Undo2 } from "lucide-react-native";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ReportAi } from "../components/ai/ai-ui";
+import { useAssistant, type AssistantResult } from "../components/assistant/use-assistant";
+import { KindIcon } from "../components/brain/kind-icon";
+import { openRef, usePages } from "../components/brain/pages";
+import { pressScale, TABULAR } from "../components/menu";
+import { WithSidebar } from "../components/with-sidebar";
+import { useDictation } from "../lib/dictation";
+import { goBack } from "../lib/go-back";
+import { useIsDesktop } from "../lib/use-responsive";
+
+const KIND_LABEL = { task: "Task", note: "Note", idea: "Idea", link: "Link", question: "Question" } as const;
+const REF_KIND = { task: "task", note: "note", idea: "idea", link: "resource" } as const;
+const EXAMPLES = ["Remind me to call mum tomorrow at 6", "Note this: the gate code is 4412", "Idea: a weekly photo journal", "What's due this week?"];
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+
+/**
+ * Talk to Nox: say or type what you want — "note this…", "remind me to…", "idea: …", a link, or a
+ * question — and it's saved straight away, each with Undo. Opened from the Plan sheet, the Tasks
+ * shortcuts, and from outside: `/assistant?text=…` runs that text at once, which is how an iPhone
+ * Shortcut ("Hey Siri, Nox") hands over what you dictated to Siri.
+ */
+export default function AssistantScreen() {
+  const c = useThemeColors();
+  const isDesktop = useIsDesktop();
+  const params = useLocalSearchParams<{ text?: string }>();
+  const pages = usePages();
+  const assistant = useAssistant();
+  const [draft, setDraft] = useState("");
+  const [feed, setFeed] = useState<AssistantResult[]>([]);
+  const ran = useRef(false);
+
+  const send = async (text: string) => {
+    const t = text.trim();
+    if (!t) return;
+    setDraft("");
+    const done = await assistant.run(t);
+    if (done.length) setFeed((f) => [...done, ...f]);
+  };
+  // What's heard goes straight in: speaking is the command.
+  const dictation = useDictation((heard) => void send(heard));
+
+  // From a Shortcut or a link: run what was passed, once.
+  useEffect(() => {
+    const t = one(params.text).trim();
+    if (t && !ran.current) {
+      ran.current = true;
+      void send(t.slice(0, 2000));
+    }
+  }, [params.text]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const undo = (r: AssistantResult) => {
+    assistant.undo(r);
+    setFeed((f) => f.map((x) => (x.key === r.key ? { ...x, undone: true } : x)));
+  };
+
+  const open = (r: AssistantResult) => {
+    if (!r.id || r.kind === "question") return;
+    const kind = REF_KIND[r.kind];
+    openRef({ kind, id: r.id }, kind === "resource" ? pages.resource(r.id) : undefined);
+  };
+
+  const card = (r: AssistantResult) => (
+    <View key={r.key} className="border-line bg-surface mt-2.5 rounded-[14px] border px-4 py-3" style={r.undone ? { opacity: 0.55 } : undefined}>
+      <View className="flex-row items-center gap-2">
+        {r.kind === "question" ? <MessageCircleQuestion size={14} color={c.ink3} strokeWidth={2} /> : <KindIcon kind={REF_KIND[r.kind]} color={c.ink3} size={14} />}
+        <Text className="text-ink-3 flex-1 text-[12px] font-semibold">{r.undone ? `${KIND_LABEL[r.kind]} · undone` : r.kind === "question" ? "You asked" : `${KIND_LABEL[r.kind]} saved`}</Text>
+        {r.id && !r.undone ? (
+          <Pressable onPress={() => undo(r)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Undo: ${r.title}`} style={pressScale} className="hover:bg-chip h-[30px] flex-row items-center gap-1 rounded-[8px] px-2">
+            <Undo2 size={13} color={c.ink2} strokeWidth={2.2} />
+            <Text className="text-ink-2 text-[13px] font-semibold">Undo</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <Pressable onPress={() => open(r)} disabled={!r.id || r.undone} accessibilityRole={r.id ? "link" : undefined}>
+        <Text className={`mt-1 text-[16px] font-semibold ${r.undone ? "text-ink-3 line-through" : "text-ink"}`}>{r.title}</Text>
+        {r.detail ? <Text className="text-ink-3 mt-0.5 text-[13px]" numberOfLines={1}>{r.detail}</Text> : null}
+      </Pressable>
+      {r.kind === "question" ? (
+        r.answer?.answer ? (
+          <>
+            <Text className="text-ink-2 mt-2 text-[15px] leading-[22px]">{r.answer.answer}</Text>
+            <ReportAi />
+          </>
+        ) : (
+          <Text className="text-ink-3 mt-2 text-[14px]">{r.error ?? "No answer."}</Text>
+        )
+      ) : null}
+    </View>
+  );
+
+  const listening = dictation.listening;
+  return (
+    <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
+      <WithSidebar>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
+          <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
+            <View className="flex-row items-center gap-2 pt-2">
+              <Pressable onPress={() => goBack("/tasks")} hitSlop={6} accessibilityRole="button" accessibilityLabel="Back" style={pressScale} className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]">
+                <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
+              </Pressable>
+              <Text className="text-ink flex-1 font-serif text-[30px] font-bold tracking-[-0.01em]">Talk to Nox</Text>
+            </View>
+            <Text className="text-ink-3 mt-1 text-[14px] leading-[20px]">
+              Say what you want and it's saved right away — a task, a note, an idea or a link. Ask a question and Nox answers from your things.
+            </Text>
+
+            {/* The mic: the one big thing on the page. */}
+            {dictation.supported ? (
+              <View className="mt-7 items-center">
+                <Pressable
+                  onPress={listening ? dictation.stop : dictation.start}
+                  accessibilityRole="button"
+                  accessibilityLabel={listening ? "Stop listening" : "Talk to Nox"}
+                  style={pressScale}
+                  className={`h-[88px] w-[88px] items-center justify-center rounded-full ${listening ? "bg-high" : "bg-accent"}`}
+                >
+                  {listening ? <Square size={26} color={c.onAccent} fill={c.onAccent} strokeWidth={2} /> : <Mic size={34} color={c.onAccent} strokeWidth={2} />}
+                </Pressable>
+                <Text className="text-ink-2 mt-3 min-h-[22px] text-center text-[15px]" accessibilityLiveRegion="polite">
+                  {listening ? dictation.interim || "Listening…" : assistant.busy ? "Saving…" : "Tap and speak"}
+                </Text>
+                {dictation.error ? <Text className="text-high mt-1 text-center text-[13px]">{dictation.error}</Text> : null}
+              </View>
+            ) : null}
+
+            {/* Or type it. */}
+            <View className="bg-surface border-line mt-6 flex-row items-center gap-2 rounded-[14px] border py-1.5 pl-3.5 pr-1.5">
+              <TextInput
+                value={draft}
+                onChangeText={setDraft}
+                onSubmitEditing={() => void send(draft)}
+                placeholder={dictation.supported ? "Or type it…" : "Note this…, remind me to…, idea: …"}
+                placeholderTextColor={c.ink3}
+                returnKeyType="send"
+                enterKeyHint="send"
+                maxLength={2000}
+                accessibilityLabel="Tell Nox"
+                className="text-ink min-w-0 flex-1 text-[16px]"
+                style={{ paddingVertical: 8 }}
+              />
+              <Pressable
+                onPress={() => void send(draft)}
+                disabled={!draft.trim() || assistant.busy}
+                accessibilityRole="button"
+                accessibilityLabel="Send"
+                style={(st) => ({ ...pressScale(st), opacity: draft.trim() ? 1 : 0.45 })}
+                className="bg-accent h-[38px] w-[38px] items-center justify-center rounded-[11px]"
+              >
+                {assistant.busy ? <ActivityIndicator size="small" color={c.onAccent} /> : <ArrowUp size={18} color={c.onAccent} strokeWidth={2.4} />}
+              </Pressable>
+            </View>
+            {assistant.error ? <Text className="text-high mt-2 text-[13px]">{assistant.error}</Text> : null}
+
+            {feed.length === 0 ? (
+              <View className="mt-6">
+                <Text className="text-ink-3 mb-2 text-[12px] font-semibold">Try</Text>
+                <View className="flex-row flex-wrap gap-1.5">
+                  {EXAMPLES.map((e) => (
+                    <Pressable key={e} onPress={() => setDraft(e)} accessibilityRole="button" accessibilityLabel={`Use example: ${e}`} style={pressScale} className="border-line hover:bg-surface rounded-pill border px-3 py-[7px]">
+                      <Text className="text-ink-2 text-[13px]">{e}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ) : (
+              <View className="mt-4">{feed.map(card)}</View>
+            )}
+
+            {/* Siri, today: a Shortcut dictates and opens this page with the words. */}
+            <View className="border-line mt-8 rounded-[14px] border px-4 py-3.5">
+              <Text className="text-ink text-[15px] font-semibold">Use it with Siri</Text>
+              <Text className="text-ink-3 mt-0.5 text-[13px] leading-[19px]">
+                On iPhone, make a Shortcut once, then say “Hey Siri, Nox” and speak.
+              </Text>
+              {[
+                "Open Shortcuts, tap +, and add the action “Dictate Text”.",
+                "Add “URL Encode” (it uses the Dictated Text).",
+                "Add “URL”: nox-app.in/assistant?text= followed by the URL Encoded Text.",
+                "Add “Open URLs”, and name the shortcut “Nox”.",
+              ].map((step, i) => (
+                <View key={i} className="mt-2 flex-row gap-2.5">
+                  <Text style={TABULAR} className="text-ink-3 w-4 text-[13px] font-semibold">
+                    {i + 1}
+                  </Text>
+                  <Text className="text-ink-2 flex-1 text-[13px] leading-[19px]">{step}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        </ScrollView>
+      </WithSidebar>
+    </SafeAreaView>
+  );
+}

@@ -5,6 +5,7 @@ import { capitalize, formatTime12, relativeDayLabel, todayKey } from "@nox/utils
 import { Redirect, router } from "expo-router";
 import {
   ArrowLeft,
+  AudioLines,
   ArrowRight,
   Bell,
   Bookmark,
@@ -49,6 +50,7 @@ const STEPS = 8;
 /** The planning pages, in the walkthrough. */
 const PLAN: { icon: LucideIcon; name: string; line: string }[] = [
   { icon: Inbox, name: "Inbox", line: "What you send to Nox — from the share sheet, the browser or email — waits here to be sorted." },
+  { icon: AudioLines, name: "Talk to Nox", line: "Say “note this…”, “remind me to…” or ask a question. It's saved right away." },
   { icon: Mic, name: "Brain dump", line: "Say or type everything on your mind; Nox turns it into tasks." },
   { icon: CalendarClock, name: "Plan my week", line: "Fits your tasks into the free time around your calendar." },
   { icon: Timer, name: "Focus", line: "A timer on one task. The time adds up by project." },

@@ -128,6 +128,33 @@ const ACTIONS: Record<string, Action> = {
     prompt: (i) => data({ today: i.today, weekday: i.weekday, sentence: i.text }),
   },
 
+  assistant: {
+    system:
+      "You are the capture assistant of a personal planner. The user said or typed one message. Split it " +
+      "into what it asks for: `task` (something to do; resolve relative dates against `today`), `note` " +
+      "(information to keep; `title` is a short name, `body` the full text), `idea` (a possibility to " +
+      "explore), `link` (a web address to save; put it in `url`), or `question` (they want an answer " +
+      "about their own tasks or notes; `title` is the question). Keep the user's own words. Most " +
+      "messages are one item. Leave out fields the message doesn't give. " + RULES,
+    schema: obj({
+      items: arr(
+        obj(
+          {
+            kind: { type: "string", enum: ["task", "note", "idea", "link", "question"] },
+            title: str(),
+            body: str(),
+            date: str("YYYY-MM-DD"),
+            time: str("HH:MM 24-hour"),
+            priority,
+            url: str(),
+          },
+          ["kind", "title"],
+        ),
+      ),
+    }),
+    prompt: (i) => data({ today: i.today, weekday: i.weekday, message: i.text }),
+  },
+
   extract_items: {
     system:
       "You read a voice memo transcript or a rough note and pull out: a 1–3 sentence summary, the " +
@@ -345,7 +372,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     p_uid: user.id,
     p_bucket: "ai",
     p_per_minute: num("AI_PER_MINUTE", 6),
-    p_per_day: num("AI_DAILY_LIMIT", 40),
+    // Pro accounts (app_metadata.plan, set only by the server or the dashboard — never by the user)
+    // get a larger daily allowance.
+    p_per_day: (user.app_metadata as { plan?: string } | undefined)?.plan === "pro" ? num("AI_DAILY_LIMIT_PRO", 300) : num("AI_DAILY_LIMIT", 40),
     p_project_per_day: num("AI_PROJECT_DAILY_LIMIT", 500),
   });
   if (error) {

@@ -20,6 +20,8 @@ import {
   type AiResourceTags,
   type AiSchema,
   type AiTaskDraft,
+  aiAssistant,
+  type AiAssistant,
 } from "@nox/types";
 
 /** An AI request that failed, with copy fit to show the user as-is. */
@@ -75,6 +77,11 @@ export interface PlanInputTask {
 export const AiRepository = {
   parseTask(text: string, today: string): Promise<AiTaskDraft> {
     return run("parse_task", { text, today, weekday: weekdayOf(today) }, aiTaskDraft);
+  },
+
+  /** What a sentence the assistant couldn't place asks for: tasks, notes, ideas, links or a question. */
+  assistant(text: string, today: string): Promise<AiAssistant> {
+    return run("assistant", { text, today, weekday: weekdayOf(today) }, aiAssistant);
   },
 
   extractItems(text: string, today: string, knownTags: string[]): Promise<AiExtract> {

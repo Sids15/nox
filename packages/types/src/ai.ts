@@ -98,3 +98,17 @@ export type AiBrief = z.infer<typeof aiBrief>;
 
 /** Any of the reply schemas above, for the repository's generic runner. */
 export type AiSchema = z.ZodTypeAny;
+
+/** The assistant: what one spoken or typed sentence asks for — items to save, or a question. */
+export const aiAssistantItem = z.object({
+  kind: z.enum(["task", "note", "idea", "link", "question"]),
+  title: text(200).pipe(z.string().min(1)),
+  body: optText(4000),
+  date: lenient(dateKey),
+  time: lenient(time),
+  priority: lenient(z.enum(taskPriorityLevels)),
+  url: optText(2000),
+});
+export type AiAssistantItem = z.infer<typeof aiAssistantItem>;
+export const aiAssistant = z.object({ items: keepValid(aiAssistantItem, 10) });
+export type AiAssistant = z.infer<typeof aiAssistant>;

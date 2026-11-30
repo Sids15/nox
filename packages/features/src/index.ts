@@ -122,3 +122,6 @@ export { gcalKeys, useGcalStatus, useGoogleEvents } from "./gcal/use-gcal";
 export { busyByDay, eventsByDay, type DayEvent } from "./gcal/busy";
 export { isMine, isMyTask } from "./sharing/mine";
 export { sharingKeys, useMemberships, useSharingActions, useSpaceAccess, useSpaceInvites, useSpacePeople } from "./sharing/use-sharing";
+export { routeUtterance, type AssistantKind, type Routed, type RoutedItem } from "./assistant/route";
+export { canUsePro, PAYWALL_ON, planOf, PRO_FEATURES, proPrice, type Plan, type ProFeature, type ProPrice } from "./plan/plan";
+export { usePlan } from "./plan/use-plan";
