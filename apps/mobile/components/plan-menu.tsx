@@ -1,6 +1,6 @@
 import { inboxItems, useThemeColors, useThemeVars } from "@nox/features";
 import { router } from "expo-router";
-import { CalendarClock, Inbox, LayoutGrid, Mic, Timer, type LucideIcon } from "lucide-react-native";
+import { CalendarClock, Inbox, Mic, Timer, type LucideIcon } from "lucide-react-native";
 import { vars } from "nativewind";
 import { useMemo, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
@@ -8,30 +8,29 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePages } from "./brain/pages";
 import { pressScale, TABULAR } from "./menu";
 import { PlanWeekSheet } from "./tasks/plan-week-sheet";
-import { useIsDesktop } from "../lib/use-responsive";
+
+/** How many things wait in the Inbox (the Plan tab shows it). */
+export function useInboxCount(): number {
+  const pages = usePages();
+  return useMemo(() => inboxItems(pages).length, [pages]);
+}
 
 /**
- * Phones: the pages around your tasks — Inbox, Brain dump, Plan my week, Focus. The header button
- * (with the Inbox count on it) opens a sheet of four big tiles from the bottom, in reach of a thumb,
- * on every tab. Desktop has them in the sidebar.
+ * Phones: the pages around your tasks — Inbox, Brain dump, Plan my week, Focus — as four big tiles in
+ * a sheet from the bottom. Opened by the labelled Plan tab in the tab bar, so it's found by looking
+ * where people look for places to go. Desktop has these in the sidebar.
  */
-export function PlanMenu() {
+export function PlanSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const c = useThemeColors();
   const themeVars = useThemeVars();
   const insets = useSafeAreaInsets();
-  const pages = usePages();
-  const inbox = useMemo(() => inboxItems(pages).length, [pages]);
-  const [open, setOpen] = useState(false);
+  const inbox = useInboxCount();
   const [planning, setPlanning] = useState(false);
-  const isDesktop = useIsDesktop();
 
   const go = (path: string) => {
-    setOpen(false);
+    onClose();
     router.push(path as never);
   };
-
-  // Desktop has these in the sidebar.
-  if (isDesktop) return null;
 
   const tile = (title: string, line: string, Icon: LucideIcon, onPress: () => void, count = 0) => (
     <Pressable
@@ -62,26 +61,9 @@ export function PlanMenu() {
 
   return (
     <>
-      <Pressable
-        onPress={() => setOpen(true)}
-        accessibilityRole="button"
-        accessibilityLabel={`Plan and focus: Inbox${inbox ? ` (${inbox} to sort)` : ""}, Brain dump, Plan my week, Focus`}
-        style={pressScale}
-        className="hover:bg-chip h-[34px] flex-row items-center gap-1 rounded-[10px] px-2"
-      >
-        <LayoutGrid size={17} color={c.ink2} strokeWidth={2} />
-        {inbox > 0 ? (
-          <View className="bg-accent min-w-[18px] items-center rounded-full px-1">
-            <Text style={TABULAR} className="text-on-accent text-[11px] font-bold">
-              {inbox}
-            </Text>
-          </View>
-        ) : null}
-      </Pressable>
-
-      <Modal transparent visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
+      <Modal transparent visible={visible} animationType="slide" onRequestClose={onClose}>
         <View style={[{ flex: 1 }, vars(themeVars)]}>
-          <Pressable className="absolute inset-0 bg-black/40" onPress={() => setOpen(false)} accessibilityLabel="Close" />
+          <Pressable className="absolute inset-0 bg-black/40" onPress={onClose} accessibilityLabel="Close" />
           <View className="flex-1" pointerEvents="none" />
           <View
             className="bg-sheet rounded-t-[24px] px-4 pt-2.5"
@@ -96,7 +78,7 @@ export function PlanMenu() {
               </View>
               <View className="flex-row gap-2.5">
                 {tile("Plan my week", "Fit tasks into your free time", CalendarClock, () => {
-                  setOpen(false);
+                  onClose();
                   setPlanning(true);
                 })}
                 {tile("Focus", "A timer on one task", Timer, () => go("/focus"))}

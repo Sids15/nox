@@ -338,7 +338,7 @@ function Onboarding() {
     /* 5 — plan and focus */
     <View key="plan">
       <Title>Plan and focus</Title>
-      <Lead>The pages around your tasks. On a computer they're in the sidebar; on a phone, in the row of shortcuts on Tasks.</Lead>
+      <Lead>The pages around your tasks. On a computer they're in the sidebar; on a phone, under Plan in the tab bar.</Lead>
       <View className="mt-6">
         {PLAN.map(({ icon: Icon, name: n, line }, i) => (
           <View key={n} className={`flex-row items-start gap-4 py-3 ${i > 0 ? "border-line border-t" : ""}`}>

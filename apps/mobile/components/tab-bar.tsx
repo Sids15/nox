@@ -5,13 +5,17 @@ import {
   Bookmark,
   FileText,
   Layers,
+  LayoutGrid,
   Lightbulb,
   SquareCheckBig,
   type LucideIcon,
 } from "lucide-react-native";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withAlpha } from "../lib/color";
+import { PlanSheet, useInboxCount } from "./plan-menu";
+import { TABULAR } from "./menu";
 
 /** Route name → icon + label. Order here is cosmetic; the actual order comes from Tabs.Screen. */
 const TAB_META: Record<string, { label: string; Icon: LucideIcon }> = {
@@ -31,6 +35,9 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
   const theme = usePrefs((st) => st.theme);
+  // Plan isn't a page: a labelled tab that opens Inbox, Brain dump, Plan my week and Focus as a sheet.
+  const [planOpen, setPlanOpen] = useState(false);
+  const inbox = useInboxCount();
 
   return (
     <View
@@ -86,8 +93,33 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               </Pressable>
             );
           })}
+          <Pressable
+            onPress={() => setPlanOpen(true)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: planOpen }}
+            accessibilityLabel={`Plan: Inbox${inbox ? ` (${inbox} to sort)` : ""}, Brain dump, Plan my week, Focus`}
+            className="flex-1 items-center justify-center"
+          >
+            <View>
+              <LayoutGrid size={21} color={planOpen ? c.accent : c.ink3} strokeWidth={2} />
+              {inbox > 0 ? (
+                <View
+                  className="bg-accent absolute min-w-[16px] items-center rounded-full px-1"
+                  style={{ top: -5, right: -10, borderWidth: 2, borderColor: c.surface }}
+                >
+                  <Text style={TABULAR} className="text-on-accent text-[11px] font-bold leading-[13px]">
+                    {inbox > 9 ? "9+" : inbox}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+            <Text style={{ color: planOpen ? c.accent : c.ink3 }} className="mt-[3px] text-[11px] font-semibold">
+              Plan
+            </Text>
+          </Pressable>
         </View>
       </BlurView>
+      <PlanSheet visible={planOpen} onClose={() => setPlanOpen(false)} />
     </View>
   );
 }
