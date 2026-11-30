@@ -105,7 +105,7 @@ export function BriefCard({ today, brief = true }: { today: string; brief?: bool
     return (
       <>
         <QuickLinks
-          lead={canBrief ? <AiButton label="Brief me" onPress={() => void run("daily")} busy={running === "daily"} /> : undefined}
+          brief={canBrief ? { onPress: () => void run("daily"), busy: running === "daily" } : undefined}
         />
         {call.error ? <Text className="text-high mt-2 text-[13px]">{call.error}</Text> : null}
       </>

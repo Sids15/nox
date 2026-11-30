@@ -1,8 +1,8 @@
 import { inboxItems, useThemeColors } from "@nox/features";
 import { router } from "expo-router";
-import { CalendarClock, Inbox, Mic, Timer, type LucideIcon } from "lucide-react-native";
+import { CalendarClock, Inbox, Mic, Sparkles, Timer, type LucideIcon } from "lucide-react-native";
 import { useMemo, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { usePages } from "./brain/pages";
 import { pressScale, TABULAR } from "./menu";
 import { PlanWeekSheet } from "./tasks/plan-week-sheet";
@@ -10,9 +10,9 @@ import { PlanWeekSheet } from "./tasks/plan-week-sheet";
 /**
  * Phones, under the week on Tasks: a row of shortcuts to the pages around your tasks — Brain dump,
  * Inbox, Focus and Plan my week — big enough to find and to tap, scrolling sideways.
- * (Desktop has them in the sidebar.) `lead` goes first, e.g. Brief me when Nox AI is on.
+ * (Desktop has them in the sidebar.) Brief me goes first when Nox AI is on.
  */
-export function QuickLinks({ lead }: { lead?: ReactNode }) {
+export function QuickLinks({ brief }: { brief?: { onPress: () => void; busy: boolean } }) {
   const c = useThemeColors();
   const pages = usePages();
   const inbox = useMemo(() => inboxItems(pages).length, [pages]);
@@ -42,7 +42,20 @@ export function QuickLinks({ lead }: { lead?: ReactNode }) {
         style={{ marginHorizontal: -20 }}
         contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
       >
-        {lead}
+        {brief ? (
+          <Pressable
+            onPress={brief.onPress}
+            disabled={brief.busy}
+            accessibilityRole="button"
+            accessibilityLabel="Brief me: a few lines from Nox AI about your day"
+            accessibilityState={{ busy: brief.busy }}
+            style={pressScale}
+            className="bg-accent/[0.12] h-[36px] flex-row items-center gap-1.5 rounded-pill px-3.5"
+          >
+            {brief.busy ? <ActivityIndicator size="small" color={c.accent} /> : <Sparkles size={15} color={c.accent} strokeWidth={2} />}
+            <Text className="text-accent text-[14px] font-semibold">Brief me</Text>
+          </Pressable>
+        ) : null}
         {chip("Brain dump", Mic, () => router.push("/dump"))}
         {chip(
           "Inbox",
