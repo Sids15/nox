@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { FocusSession, Space, Task } from "@nox/types";
-import { doneDay, insights, spaceLabel, weekReview } from "./stats";
+import { doneDay, insights, spaceLabel } from "./stats";
 
 const TODAY = "2026-11-28"; // a Saturday
 /** Local noon on a day, as an ISO timestamp: the same calendar day in any time zone. */
@@ -52,50 +52,6 @@ describe("doneDay", () => {
     expect(doneDay(done("2026-11-20"))).toBe("2026-11-20");
     expect(doneDay(task({ status: "complete", completed_at: null, updated_at: at("2026-11-19") }))).toBe("2026-11-19");
     expect(doneDay(task())).toBeNull();
-  });
-});
-
-describe("weekReview", () => {
-  test("done in the last 7 days (today included), newest first", () => {
-    const r = weekReview([done("2026-11-21", { title: "old" }), done("2026-11-22", { title: "a" }), done("2026-11-28", { title: "b" })], [], TODAY);
-    expect(r.from).toBe("2026-11-22");
-    expect(r.done.map((t) => t.title)).toEqual(["b", "a"]);
-  });
-
-  test("slipped is open and past its day; upcoming is the next 7 days from tomorrow", () => {
-    const r = weekReview(
-      [
-        task({ title: "late", due_date: "2026-11-25" }),
-        task({ title: "later late", due_date: "2026-11-27" }),
-        task({ title: "today", due_date: TODAY }),
-        task({ title: "tomorrow", due_date: "2026-11-29" }),
-        task({ title: "in a week", due_date: "2026-12-05" }),
-        task({ title: "too far", due_date: "2026-12-06" }),
-        done("2026-11-26", { title: "done late", due_date: "2026-11-20" }),
-      ],
-      [],
-      TODAY,
-    );
-    expect(r.slipped.map((t) => t.title)).toEqual(["late", "later late"]);
-    expect(r.upcoming.map((t) => t.title)).toEqual(["tomorrow", "in a week"]);
-  });
-
-  test("leaves out deleted tasks and repeating templates", () => {
-    const r = weekReview([done(TODAY, { deleted: true }), done(TODAY, { repeat: "daily", origin_task_id: null })], [], TODAY);
-    expect(r.done).toEqual([]);
-  });
-
-  test("focus minutes this week, and a busiest-first split by space", () => {
-    const r = weekReview(
-      [done("2026-11-27", { space_id: "a" }), done("2026-11-27", { space_id: "b" }), done("2026-11-26", { space_id: "b" })],
-      [session("2026-11-27", 50, "a"), session("2026-11-26", 25, "b"), session("2026-11-10", 90, "a")],
-      TODAY,
-    );
-    expect(r.focusMinutes).toBe(75);
-    expect(r.bySpace).toEqual([
-      { spaceId: "a", done: 1, minutes: 50 },
-      { spaceId: "b", done: 2, minutes: 25 },
-    ]);
   });
 });
 

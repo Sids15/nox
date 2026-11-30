@@ -22,7 +22,7 @@ const LAST_HANDLED_KEY = "nox:notif:lastHandledId";
  * is tapped. Mount once, inside the authed tree (it reads the tasks query).
  */
 /** Pages a server reminder may open. */
-const SERVER_PAGES = new Set(["/tasks", "/review", "/spaces", "/inbox"]);
+const SERVER_PAGES = new Set(["/tasks", "/spaces", "/inbox"]);
 
 export function useNotifications() {
   const router = useRouter();
@@ -42,7 +42,7 @@ export function useNotifications() {
         router.push(`/task/${taskId}`);
         return;
       }
-      // A server reminder carries the page to open ("/tasks", "/review", "/spaces") — only those.
+      // A server reminder carries the page to open ("/tasks", "/spaces", "/inbox") — only those.
       const url = response?.notification.request.content.data?.url;
       if (typeof url === "string" && SERVER_PAGES.has(url)) router.push(url as never);
     };

@@ -2,8 +2,8 @@ import { inboxItems, useMemberships, useIdeas, useNotes, usePrefs, useResources,
 import { LinearGradient } from "expo-linear-gradient";
 import { useIsFocused } from "@react-navigation/native";
 import { usePathname, useRouter } from "expo-router";
-import { Users, Bookmark, CalendarCheck, ChartColumn, FileText, Inbox, Layers, Mic, Timer, Lightbulb, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, SquareCheckBig, type LucideIcon } from "lucide-react-native";
-import { addDays, formatTime12, toDateKey } from "@nox/utils";
+import { Users, Bookmark, FileText, Inbox, Layers, Mic, Timer, Lightbulb, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, SquareCheckBig, type LucideIcon } from "lucide-react-native";
+import { formatTime12, toDateKey } from "@nox/utils";
 import { TABULAR } from "./menu";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Image, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
@@ -73,7 +73,6 @@ export function Sidebar() {
   const { width: winWidth } = useWindowDimensions();
   const collapsedPref = usePrefs((s) => s.sidebarCollapsed);
   const setCollapsed = usePrefs((s) => s.setSidebarCollapsed);
-  const lastReviewed = usePrefs((s) => s.lastReviewed);
   const { data: memberships = [] } = useMemberships();
   const sharedIds = new Set(memberships.map((m) => m.space_id));
   const collapsed = collapsedPref ?? winWidth < 1100;
@@ -126,8 +125,6 @@ export function Sidebar() {
     { label: "Brain dump", icon: Mic, path: "/dump", count: 0 },
     { label: "Focus", icon: Timer, path: "/focus", count: 0 },
     // A dot once a week has passed since the last review.
-    { label: "Review", icon: CalendarCheck, path: "/review", count: 0, dot: !lastReviewed || lastReviewed <= addDays(toDateKey(now), -7) },
-    { label: "Insights", icon: ChartColumn, path: "/insights", count: 0 },
   ];
 
   const { name, firstName, initials } = useIdentity();

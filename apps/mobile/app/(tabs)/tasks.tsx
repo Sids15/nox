@@ -508,7 +508,7 @@ export default function TasksScreen() {
         </View>
         <Text className="text-ink-3 ml-3 text-[15px]">Add a task{focus === today ? "" : ` for ${dayWord}`}</Text>
       </Pressable>
-      {focus === today && <BriefCard today={today} />}
+      {(focus === today || !isDesktop) && <BriefCard today={today} brief={focus === today} />}
       </>
       )}
     </View>

@@ -209,7 +209,7 @@ export default function SpacesScreen() {
           <>
             {review.length > 0 ? (
               <View className="px-screen mt-4">
-                {/* The weekly review: what moved in each space, what's stuck, what's coming. */}
+                {/* This week, per space: what moved, what's stuck, what's coming. */}
                 <Pressable onPress={() => setReviewOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: reviewOpen }} className="border-line bg-surface hover:border-ink-3 rounded-card border px-4 py-3">
                   <View className="flex-row items-center gap-2">
                     <Text className="text-ink flex-1 text-[14px] font-semibold">This week</Text>

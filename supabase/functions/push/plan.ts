@@ -81,7 +81,7 @@ export function messages(kinds: PushKind[], c: Counts): Message[] {
       out.push({ kind, title: "Good morning", body: `${parts.join(" · ")}. Open Nox to plan your day.`, url: "/tasks" });
     }
     if (kind === "overdue" && c.overdue > 0) {
-      out.push({ kind, title: n(c.overdue, "task is overdue", "tasks are overdue"), body: "Give them a new day, or let them go, in your weekly review.", url: "/review" });
+      out.push({ kind, title: n(c.overdue, "task is overdue", "tasks are overdue"), body: "Give them a new day, or let them go.", url: "/tasks" });
     }
     if (kind === "deadlines" && c.deadlines > 0) {
       out.push({ kind, title: "A deadline is close", body: `${n(c.deadlines, "space is", "spaces are")} due within 2 days.`, url: "/spaces" });

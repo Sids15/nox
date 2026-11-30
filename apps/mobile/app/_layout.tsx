@@ -171,8 +171,6 @@ function RootNavigator() {
           <Stack.Screen name="add" options={{ presentation: "modal" }} />
           <Stack.Screen name="inbox" />
           <Stack.Screen name="focus" />
-          <Stack.Screen name="review" />
-          <Stack.Screen name="insights" />
           <Stack.Screen name="import" />
           <Stack.Screen name="dump" />
           <Stack.Screen name="s/[token]" />

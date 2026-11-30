@@ -30,9 +30,22 @@ function recognitionCtor(): (new () => Recognition) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+/**
+ * Safari (every browser on iPhone and iPad is Safari underneath) has its own recogniser with three
+ * differences: in continuous mode it often never marks a phrase final, it only starts listening from
+ * a tap (so it can't quietly restart after a pause), and it needs the system's Dictation turned on.
+ */
+function SAFARI_LIKE(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  return /iPhone|iPad|iPod/.test(ua) || (/Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua)) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+}
+
 const MESSAGES: Record<string, string> = {
   "not-allowed": "Nox needs microphone access to dictate. Allow it in your browser and try again.",
-  "service-not-allowed": "Dictation isn't available in this browser.",
+  "service-not-allowed": SAFARI_LIKE()
+    ? "Turn on Dictation to talk to Nox: iPhone Settings → General → Keyboard → Enable Dictation."
+    : "Dictation isn't available in this browser.",
   "no-speech": "Didn't catch anything. Try again a little closer to the mic.",
   network: "Dictation needs an internet connection in this browser.",
   "audio-capture": "No microphone was found.",
@@ -67,10 +80,15 @@ export function useDictation(onFinal: (text: string) => void): Dictation {
   const start = () => {
     if (!Ctor || listening) return;
     setError(null);
+    const safari = SAFARI_LIKE();
     const r = new Ctor();
     r.lang = (typeof navigator !== "undefined" && navigator.language) || "en-US";
-    r.continuous = true;
+    // Safari: one phrase per tap — its continuous mode drops the final result.
+    r.continuous = !safari;
     r.interimResults = true;
+    // Words heard but not yet marked final. If the session ends without a final result (Safari often
+    // does this), they're kept rather than lost.
+    let pendingText = "";
     r.onresult = (e) => {
       let pending = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -79,9 +97,11 @@ export function useDictation(onFinal: (text: string) => void): Dictation {
         if (res.isFinal) {
           const t = text.trim();
           if (t) onFinalRef.current(t);
+          pending = "";
         } else pending += text;
       }
-      setInterim(pending.trim());
+      pendingText = pending.trim();
+      setInterim(pendingText);
     };
     r.onerror = (e) => {
       if (e.error === "aborted") return;
@@ -90,7 +110,13 @@ export function useDictation(onFinal: (text: string) => void): Dictation {
       setError(MESSAGES[e.error] ?? "Dictation stopped unexpectedly.");
     };
     r.onend = () => {
-      if (wanted.current) {
+      if (pendingText) {
+        onFinalRef.current(pendingText);
+        pendingText = "";
+      }
+      // Chrome and Edge end a session after a pause; carry on listening. Safari can't restart
+      // without a tap, so it stops and the button goes back to Talk.
+      if (wanted.current && !safari) {
         try {
           r.start();
           return;

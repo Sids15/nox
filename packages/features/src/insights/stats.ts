@@ -2,7 +2,7 @@ import type { FocusSession, Space, Task } from "@nox/types";
 import { addDays, toDateKey } from "@nox/utils";
 
 /**
- * The numbers behind the weekly Review and Insights, as plain functions of tasks, focus sessions and
+ * The numbers behind Your progress (Settings → Account), as plain functions of tasks, focus sessions and
  * today's date (a `YYYY-MM-DD` key in the user's time zone). Days are local calendar days.
  */
 
@@ -23,53 +23,6 @@ export function lastSevenDays(today: string): { from: string; to: string } {
 }
 
 const within = (day: string | null, from: string, to: string) => day !== null && day >= from && day <= to;
-
-export interface WeekReview {
-  from: string;
-  to: string;
-  /** Finished in the last 7 days, newest first. */
-  done: Task[];
-  /** Still open and past their day. */
-  slipped: Task[];
-  /** Open and due in the next 7 days (from tomorrow), by day. */
-  upcoming: Task[];
-  /** Minutes focused in the last 7 days. */
-  focusMinutes: number;
-  /** Per space (null = no space): tasks done and minutes focused this week, busiest first. */
-  bySpace: { spaceId: string | null; done: number; minutes: number }[];
-}
-
-/** What the weekly Review walks through. */
-export function weekReview(tasks: Task[], sessions: FocusSession[], today: string): WeekReview {
-  const { from, to } = lastSevenDays(today);
-  const all = live(tasks);
-  const done = all
-    .filter((t) => within(doneDay(t), from, to))
-    .sort((a, b) => (b.completed_at ?? b.updated_at).localeCompare(a.completed_at ?? a.updated_at));
-  const open = all.filter((t) => t.status === "pending");
-  const slipped = open
-    .filter((t) => t.due_date !== null && t.due_date < today)
-    .sort((a, b) => a.due_date!.localeCompare(b.due_date!) || a.title.localeCompare(b.title));
-  const upcoming = open
-    .filter((t) => within(t.due_date, addDays(today, 1), addDays(today, 7)))
-    .sort((a, b) => a.due_date!.localeCompare(b.due_date!) || (a.due_time ?? "99").localeCompare(b.due_time ?? "99"));
-  const week = sessions.filter((s) => !s.deleted && within(sessionDay(s), from, to));
-  const focusMinutes = week.reduce((a, s) => a + s.minutes, 0);
-
-  const per = new Map<string | null, { done: number; minutes: number }>();
-  const bump = (id: string | null, k: "done" | "minutes", n: number) => {
-    const e = per.get(id) ?? { done: 0, minutes: 0 };
-    e[k] += n;
-    per.set(id, e);
-  };
-  for (const t of done) bump(t.space_id ?? null, "done", 1);
-  for (const s of week) bump(s.space_id, "minutes", s.minutes);
-  const bySpace = [...per.entries()]
-    .map(([spaceId, v]) => ({ spaceId, ...v }))
-    .sort((a, b) => b.minutes - a.minutes || b.done - a.done);
-
-  return { from, to, done, slipped, upcoming, focusMinutes, bySpace };
-}
 
 export interface Insights {
   /** Tasks finished in each of the last `weeks` 7-day blocks, oldest first (the last ends today). */

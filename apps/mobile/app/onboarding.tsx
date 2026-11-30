@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Bell,
   Bookmark,
-  CalendarCheck,
   CalendarClock,
   ChartColumn,
   Check,
@@ -53,8 +52,7 @@ const PLAN: { icon: LucideIcon; name: string; line: string }[] = [
   { icon: Mic, name: "Brain dump", line: "Say or type everything on your mind; Nox turns it into tasks." },
   { icon: CalendarClock, name: "Plan my week", line: "Fits your tasks into the free time around your calendar." },
   { icon: Timer, name: "Focus", line: "A timer on one task. The time adds up by project." },
-  { icon: CalendarCheck, name: "Weekly review", line: "Five minutes: what got done, what slipped, what's next." },
-  { icon: ChartColumn, name: "Insights", line: "Tasks done, focus time and your streak, week by week." },
+  { icon: ChartColumn, name: "Your progress", line: "Tasks done, focus time and your streak, in Settings → Account." },
 ];
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 const ACCENT_ORDER: AccentName[] = ["vermilion", "indigo", "moss", "plum"];
@@ -337,10 +335,10 @@ function Onboarding() {
       <Text className="text-ink-3 mt-3 text-[13px] leading-[19px]">Find it in the Spaces tab. Tap Share in a space to invite someone as an editor or a viewer.</Text>
     </View>,
 
-    /* 5 — plan, focus, look back */
+    /* 5 — plan and focus */
     <View key="plan">
-      <Title>Plan, focus, look back</Title>
-      <Lead>The pages around your tasks. On a computer they're in the sidebar; on a phone, under the grid button on Tasks.</Lead>
+      <Title>Plan and focus</Title>
+      <Lead>The pages around your tasks. On a computer they're in the sidebar; on a phone, in the row of shortcuts on Tasks.</Lead>
       <View className="mt-6">
         {PLAN.map(({ icon: Icon, name: n, line }, i) => (
           <View key={n} className={`flex-row items-start gap-4 py-3 ${i > 0 ? "border-line border-t" : ""}`}>

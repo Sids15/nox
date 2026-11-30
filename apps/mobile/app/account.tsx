@@ -15,6 +15,7 @@ import { useIsDesktop } from "../lib/use-responsive";
 import { goBack } from "../lib/go-back";
 import { SectionHeading, sentenceCase } from "../components/section-heading";
 import { KeyboardAware } from "../components/keyboard-aware";
+import { ProgressSection } from "../components/insights/progress-section";
 
 function memberSince(iso?: string): string | null {
   if (!iso) return null;
@@ -229,6 +230,8 @@ export default function AccountScreen() {
           </View>
         ) : null}
       </View>
+
+      {section("Your progress", "How your weeks are going. Worked out on this device from your tasks and focus time.", <ProgressSection />)}
 
       {section(
         "Your data",

@@ -7,6 +7,8 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { useAiCall, useAiEnabled } from "../../lib/use-ai";
 import { AiButton, AiPanel } from "./ai-ui";
+import { QuickLinks } from "../quick-links";
+import { useIsDesktop } from "../../lib/use-responsive";
 
 type Kind = "daily" | "weekly";
 
@@ -45,17 +47,19 @@ export function dataFor(kind: Kind, tasks: Task[], today: string) {
 }
 
 /**
- * "Brief me" and "Weekly review" under the Today header: a few lines from Nox AI about the day or the
+ * "Brief me" under the Today header: a few lines from Nox AI about the day or the
  * week, written from task titles, days and priorities only. Each is cached for the day.
  */
-export function BriefCard({ today }: { today: string }) {
+export function BriefCard({ today, brief = true }: { today: string; brief?: boolean }) {
+  const isDesktop = useIsDesktop();
   const aiOn = useAiEnabled();
   const { data: tasks = [] } = useTasks();
   const call = useAiCall(AiRepository.brief);
   const [shown, setShown] = useState<{ kind: Kind; text: string } | null>(null);
   const [running, setRunning] = useState<Kind | null>(null);
 
-  if (!aiOn || tasks.length === 0) return null;
+  const canBrief = brief && aiOn && tasks.length > 0;
+  if (!canBrief && isDesktop) return null;
 
   const run = async (kind: Kind) => {
     const key = `${kind}:${today}`;
@@ -73,13 +77,16 @@ export function BriefCard({ today }: { today: string }) {
     }
   };
 
-  if (shown) {
+  if (shown && canBrief) {
     const lines = shown.text
       .split("\n")
       .map((l) => l.replace(/^\s*[•\-*]\s*/, "").trim())
       .filter(Boolean);
     return (
       <View className="mt-3">
+        {/* Phones keep the shortcuts in reach while the brief is open. */}
+        {!isDesktop ? <QuickLinks /> : null}
+        <View className={isDesktop ? "" : "mt-3"}>
         <AiPanel title={shown.kind === "daily" ? "Your day" : "Your week"} onClose={() => setShown(null)}>
           {lines.map((l, i) => (
             <View key={i} className="flex-row gap-2 py-0.5">
@@ -88,14 +95,26 @@ export function BriefCard({ today }: { today: string }) {
             </View>
           ))}
         </AiPanel>
+        </View>
       </View>
+    );
+  }
+
+  // Phones: Brief me leads the row of shortcuts (Brain dump, Inbox, Focus, …).
+  if (!isDesktop) {
+    return (
+      <>
+        <QuickLinks
+          lead={canBrief ? <AiButton label="Brief me" onPress={() => void run("daily")} busy={running === "daily"} /> : undefined}
+        />
+        {call.error ? <Text className="text-high mt-2 text-[13px]">{call.error}</Text> : null}
+      </>
     );
   }
 
   return (
     <View className="mt-3 flex-row flex-wrap items-center gap-2">
       <AiButton label="Brief me" onPress={() => void run("daily")} busy={running === "daily"} disabled={running === "weekly"} />
-      <AiButton label="Weekly review" onPress={() => router.push("/review")} disabled={running === "daily"} />
       {call.error ? <Text className="text-high flex-1 text-[13px]">{call.error}</Text> : null}
     </View>
   );
