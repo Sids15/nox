@@ -73,11 +73,11 @@ export function PlanSheet({ visible, onClose }: { visible: boolean; onClose: () 
             <Text className="text-ink mb-3 px-1 font-serif text-[20px] font-bold">Plan & focus</Text>
             <View className="gap-2.5">
               <View className="flex-row gap-2.5">
-                {tile("Inbox", "Sort what you sent to Nox", Inbox, () => go("/inbox"), inbox)}
-                {tile("Brain dump", "Say it all; Nox makes tasks", Mic, () => go("/dump"))}
+                {tile("Inbox", "Sort what came in", Inbox, () => go("/inbox"), inbox)}
+                {tile("Brain dump", "Speak, get tasks", Mic, () => go("/dump"))}
               </View>
               <View className="flex-row gap-2.5">
-                {tile("Plan my week", "Fit tasks into your free time", CalendarClock, () => {
+                {tile("Plan my week", "Schedule your week", CalendarClock, () => {
                   onClose();
                   setPlanning(true);
                 })}
