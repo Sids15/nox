@@ -44,21 +44,24 @@ const PALETTE: Record<ThemeName, Record<string, string>> = {
     ink: "27 33 49", // #1B2131 ink navy
     ink2: "74 80 99", // #4A5063
     ink3: "110 111 119", // #6E6F77
-    line: "27 33 49",
-    chip: "27 33 49",
+    // Hairlines and chip fills are solid colours (the old ink-at-10% / 5.5%, pre-blended), so each
+    // theme can set its own strength — Night needs stronger ones than Paper to read at all.
+    line: "229 226 220",
+    chip: "233 230 222",
     tabbar: "251 248 241",
   },
   dark: {
     bg: "18 21 31", // #12151F ink night
-    surface: "24 28 40", // #181C28
-    elev: "31 36 51", // #1F2433
-    sheet: "28 33 48",
+    // Cards sit clearly above the page, and sheets above cards: Night has no shadows to do it.
+    surface: "29 33 46", // #1D212E
+    elev: "37 42 58", // #252A3A
+    sheet: "34 39 54",
     ink: "237 231 218", // #EDE7DA warm paper white
     ink2: "185 180 168", // #B9B4A8
     ink3: "140 138 134", // #8C8A86
-    line: "237 231 218",
-    chip: "237 231 218",
-    tabbar: "24 28 40",
+    line: "52 56 68", // #343844 — visible on the page and on cards
+    chip: "41 45 58", // #292D3A
+    tabbar: "33 37 51",
   },
 };
 
@@ -128,9 +131,9 @@ export function resolveColors(theme: ThemeName, accentHex: string): ThemeColors 
     ink: rgb(p.ink!),
     ink2: rgb(p.ink2!),
     ink3: rgb(p.ink3!),
-    line: rgba(p.line!, 0.1),
-    chip: rgba(p.chip!, 0.06),
-    tabbar: rgba(p.tabbar!, 0.86),
+    line: rgb(p.line!),
+    chip: rgb(p.chip!),
+    tabbar: rgba(p.tabbar!, 0.96),
     accent: accentHex,
     onAccent: "#FFFFFF",
     ...SEMANTIC,

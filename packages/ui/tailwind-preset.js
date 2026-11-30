@@ -16,7 +16,8 @@ module.exports = {
         surface: c("--surface"),
         elev: c("--elev"),
         sheet: c("--sheet"),
-        tabbar: a("--tabbar", 0.86),
+        // Nearly opaque: at 86% the list showed through the floating tab bar.
+        tabbar: a("--tabbar", 0.96),
 
         // Text ramp (handoff: text / text2 .62 / text3 .34).
         ink: {
@@ -28,9 +29,10 @@ module.exports = {
           muted: c("--ink-3"),
         },
 
-        line: a("--line", 0.1),
-        chip: a("--chip", 0.055),
-        border: a("--line", 0.1), // alias so existing `border-border` keeps resolving
+        // Solid per-theme colours (see colors.ts); `/opacity` modifiers work on them too.
+        line: c("--line"),
+        chip: c("--chip"),
+        border: c("--line"), // alias so existing `border-border` keeps resolving
 
         accent: {
           DEFAULT: c("--accent"),

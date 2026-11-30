@@ -17,8 +17,8 @@
     --ink: 27 33 49; /* #1B2131 ink navy */
     --ink-2: 74 80 99;
     --ink-3: 110 111 119;
-    --line: 27 33 49; /* hairline, applied at .1 */
-    --chip: 27 33 49; /* subtle fill, applied at .055 */
+    --line: 229 226 220; /* hairline (solid) */
+    --chip: 233 230 222; /* subtle fill (solid) */
     --tabbar: 251 248 241;
 
     --accent: 217 71 43; /* #D9472B vermilion (default; user-switchable) */
