@@ -3,5 +3,10 @@
 // doesn't allow inline scripts.
 try {
   var p = JSON.parse(localStorage.getItem("nox:prefs") || "{}");
-  if (p && p.state && p.state.theme === "dark") document.documentElement.classList.add("nox-dark");
+  if (p && p.state && p.state.theme === "dark") {
+    document.documentElement.classList.add("nox-dark");
+    // The browser bar and status bar in Night from the first frame, not paper until the app loads.
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", "#12151F");
+  }
 } catch (e) {}

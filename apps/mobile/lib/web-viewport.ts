@@ -29,9 +29,9 @@ function setMeta(name: string, content: string) {
 export function useWebViewport(background: string, dark: boolean) {
   useEffect(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return;
-    // maximum-scale stops iPad/iPhone Safari zooming the page when a small text field is tapped
-    // (pinch-zoom still works: iOS ignores it for gestures).
-    setMeta("viewport", "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content");
+    // No maximum-scale: it blocks pinch-zoom. Tapping a field doesn't zoom the page because fields
+    // render at 16px on touch screens (global.css).
+    setMeta("viewport", "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content");
     // "Add to Home Screen" on iPad/iPhone: opens full-screen like an app, with the Nox icon.
     setMeta("apple-mobile-web-app-capable", "yes");
     setMeta("mobile-web-app-capable", "yes");
