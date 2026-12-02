@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { bareAddress, cleanBody, cleanSubject, emailToItem, tokenFrom } from "./item";
+import { bareAddress, cleanBody, cleanSubject, cloudflareDmarc, emailToItem, tokenFrom } from "./item";
 
 const T = "ab12cd34ef56gh78ij90";
 
@@ -57,5 +57,23 @@ describe("emailToItem", () => {
       expect(item.title).toHaveLength(200);
       expect(item.notes).toHaveLength(2000);
     }
+  });
+});
+
+describe("cloudflareDmarc", () => {
+  const msg = (...fields: string[]) => [...fields, "From: Me <me@gmail.com>", "Subject: hi", "", "body; dmarc=pass"].join("\r\n");
+  test("Cloudflare's own field, on top", () => {
+    expect(cloudflareDmarc(msg("Authentication-Results: mx.cloudflare.net; spf=pass; dkim=pass; dmarc=pass"))).toBe("pass");
+    expect(cloudflareDmarc(msg("Authentication-Results: mx.cloudflare.net;", "\tspf=pass smtp.mailfrom=x.com;", "\tdmarc=fail header.from=gmail.com"))).toBe("fail");
+    expect(cloudflareDmarc(msg("Authentication-Results: mx.cloudflare.net; spf=pass; dkim=pass"))).toBe("unknown");
+  });
+  test("a forged field below Cloudflare's, or none from Cloudflare, isn't trusted", () => {
+    expect(cloudflareDmarc(msg("Authentication-Results: mx.cloudflare.net; spf=pass; dmarc=fail", "Authentication-Results: mx.cloudflare.net; dmarc=pass"))).toBe("fail");
+    expect(cloudflareDmarc(msg("Authentication-Results: mx.evil.com; dmarc=pass"))).toBe("unknown");
+    expect(cloudflareDmarc(msg())).toBe("unknown");
+  });
+  test("comments can't fake a result", () => {
+    expect(cloudflareDmarc(msg("Authentication-Results: mx.cloudflare.net; spf=pass (dmarc=pass); dmarc=fail"))).toBe("fail");
+    expect(cloudflareDmarc(msg("Authentication-Results: mx.cloudflare.net (x); dmarc=pass"))).toBe("pass");
   });
 });

@@ -3,7 +3,8 @@
 //
 // 1. The secret header must match INBOUND_EMAIL_SECRET (constant-time compare).
 // 2. The address's token finds the account (inbound_addresses, migration 0020).
-// 3. Unless the account accepts any sender, the From address must be the account's sign-in email.
+// 3. Unless the account accepts any sender, the From address must be the account's sign-in email,
+//    and Cloudflare must have found it authentic (DMARC pass), so a forged From line is refused.
 // 4. Each account may add EMAIL_PER_MINUTE (10) / EMAIL_DAILY_LIMIT (100) a day (hit_rate_limit).
 // 5. The email becomes one Inbox item (item.ts): a task (subject + body as notes) or a link.
 // Attachments are ignored. Nothing from the email is logged.
@@ -13,7 +14,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import PostalMime from "npm:postal-mime@2";
-import { bareAddress, emailToItem, tokenFrom } from "./item.ts";
+import { bareAddress, cloudflareDmarc, emailToItem, tokenFrom } from "./item.ts";
 
 const MAX_BYTES = 1_000_000;
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -68,6 +69,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const own = owner?.user?.email?.toLowerCase();
     const from = (email.from?.address ?? bareAddress(req.headers.get("x-nox-from") ?? "") ?? "").toLowerCase();
     if (!own || from !== own) return json(403, { error: "Only mail from your own address is accepted" });
+    // The From line is easy to forge; Cloudflare's DMARC verdict says whether it's real.
+    const head = new TextDecoder().decode(raw.slice(0, 64_000));
+    if (cloudflareDmarc(head) !== "pass") return json(403, { error: "Only mail from your own address is accepted" });
   }
 
   const { data: verdict } = await db.rpc("hit_rate_limit", {

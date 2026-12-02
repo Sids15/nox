@@ -61,3 +61,27 @@ export function emailToItem(subject: string, text: string): InboundItem | null {
   const notes = s ? body : body.split("\n").slice(1).join("\n").trim();
   return { kind: "task", title, notes: notes ? notes.slice(0, 2000) : null };
 }
+
+/**
+ * Did Cloudflare find the message's From domain authentic (DMARC)? Cloudflare's MX checks SPF, DKIM
+ * and DMARC and prepends one Authentication-Results field. Only the FIRST such field is trusted, and
+ * only when its authserv-id is Cloudflare's: anything below it came with the message and may be forged.
+ * SPF or DKIM alone don't prove the From line (a sender can pass for their own domain and still
+ * write someone else's address there); DMARC ties them to the From domain.
+ */
+export function cloudflareDmarc(raw: string): "pass" | "fail" | "unknown" {
+  const end = raw.search(/\r?\n\r?\n/);
+  const head = (end < 0 ? raw : raw.slice(0, end)).replace(/\r?\n[ \t]+/g, " ");
+  const field = head.split(/\r?\n/).find((l) => /^authentication-results\s*:/i.test(l));
+  if (!field) return "unknown";
+  let value = field.slice(field.indexOf(":") + 1);
+  // Drop (comments), which may say anything.
+  for (let prev = ""; prev !== value; ) [prev, value] = [value, value.replace(/\([^()]*\)/g, " ")];
+  const [id, ...results] = value.split(";");
+  if (id!.trim().split(/\s+/)[0]!.toLowerCase() !== "mx.cloudflare.net") return "unknown";
+  for (const r of results) {
+    const m = r.trim().match(/^dmarc\s*=\s*([a-z]+)/i);
+    if (m) return m[1]!.toLowerCase() === "pass" ? "pass" : "fail";
+  }
+  return "unknown";
+}
