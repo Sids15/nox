@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { duplicateEvents, eventForApp, eventToTaskPatch, pushable, syncPlan, taskToEvent, wallClock, type GEvent, type TaskRow } from "./map";
+import { changeRecord, duplicateEvents, eventForApp, eventToTaskPatch, pushable, syncPlan, taskToEvent, wallClock, type GEvent, type TaskRow } from "./map";
 
 const task = (p: Partial<TaskRow> = {}): TaskRow => ({
   id: "t1",
@@ -145,5 +145,19 @@ describe("duplicateEvents", () => {
 
   test("leaves single events, other people's events and cancelled ones alone", () => {
     expect(duplicateEvents([ev("a", "t1"), ev("b", null), ev("c", null), ev("d", "t2"), ev("e", "t2", "x", "cancelled")], new Map())).toEqual([]);
+  });
+});
+
+describe("changeRecord", () => {
+  const t: TaskRow = { id: "t1", title: "Film intro", due_date: "2026-11-30", due_time: "14:00", duration_minutes: 90, status: "todo", deleted: false, repeat: "none", updated_at: "2026-11-28T10:00:00Z" } as TaskRow;
+  test("a change from Google keeps the task's old values", () => {
+    const r = changeRecord({ op: "update-task", task: t, eventId: "e1", patch: { title: "Film outro", due_time: "16:00" } });
+    expect(r).toEqual({ op: "update-task", task_id: "t1", event_id: "e1", before: { title: "Film intro", due_time: "14:00" }, after: { title: "Film outro", due_time: "16:00" } });
+  });
+  test("a deleted event and an untimed task are remembered", () => {
+    const e: GEvent = { id: "e1", summary: "Film intro", start: { dateTime: "2026-11-30T14:00:00Z" }, end: { dateTime: "2026-11-30T15:30:00Z" } };
+    expect(changeRecord({ op: "delete-event", taskId: "t1", eventId: "e1" }, e)?.before).toEqual({ title: "Film intro", start: "2026-11-30T14:00:00Z", end: "2026-11-30T15:30:00Z" });
+    expect(changeRecord({ op: "untime-task", taskId: "t1", eventId: "e1" }, null, t)?.before).toEqual({ due_time: "14:00" });
+    expect(changeRecord({ op: "noop-link", taskId: "t1", eventId: "e1" })).toBeNull();
   });
 });

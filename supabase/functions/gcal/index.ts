@@ -17,7 +17,7 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { fallbackReturn, importKey, open, parseAllowed, pkce, safeReturn, seal } from "./crypto.ts";
-import { CLAIM_TTL_MS, PENDING, duplicateEvents, eventForApp, syncPlan, taskToEvent, type GEvent, type Link, type TaskRow } from "./map.ts";
+import { CLAIM_TTL_MS, PENDING, changeRecord, duplicateEvents, eventForApp, syncPlan, taskToEvent, type ChangeRecord, type GEvent, type Link, type Step, type TaskRow } from "./map.ts";
 
 const API = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
 const SCOPE = "https://www.googleapis.com/auth/calendar.events";
@@ -224,6 +224,13 @@ async function syncTasks(db: SupabaseClient, userId: string, access: string, tz:
     return updated && updated > now ? updated : now;
   };
   let changed = 0;
+  const history: ChangeRecord[] = [];
+  const record = (s: Step, newEventId?: string) => {
+    const eventId = "eventId" in s ? s.eventId : undefined;
+    const taskId = "task" in s ? s.task.id : s.taskId;
+    const r = changeRecord(s, eventId ? events.get(eventId) : undefined, tasks.get(taskId), newEventId);
+    if (r) history.push(r);
+  };
   for (const s of steps) {
     try {
       if (s.op === "create-event") {
@@ -239,6 +246,7 @@ async function syncTasks(db: SupabaseClient, userId: string, access: string, tz:
         const existing = found.ok ? (((await found.json()) as { items?: GEvent[] }).items ?? [])[0] : undefined;
         if (existing) {
           await db.from("gcal_links").update({ event_id: existing.id, synced_at: stamp(existing.updated) }).eq("task_id", s.task.id);
+          record(s, existing.id);
           changed++;
           continue;
         }
@@ -250,6 +258,9 @@ async function syncTasks(db: SupabaseClient, userId: string, access: string, tz:
         }
         const e = (await res.json()) as GEvent;
         await db.from("gcal_links").update({ event_id: e.id, synced_at: stamp(e.updated) }).eq("task_id", s.task.id);
+        record(s, e.id);
+        changed++;
+        continue;
       } else if (s.op === "update-event") {
         const res = await google(access, `/${encodeURIComponent(s.eventId)}`, { method: "PATCH", body: JSON.stringify(taskToEvent(s.task, tz)) });
         if (!res.ok) {
@@ -272,11 +283,19 @@ async function syncTasks(db: SupabaseClient, userId: string, access: string, tz:
       } else {
         await db.from("gcal_links").delete().eq("task_id", s.taskId);
       }
+      record(s);
       changed++;
     } catch (e) {
       // One failed step doesn't stop the rest; it's retried next sync.
       console.error("gcal step failed", s.op, e instanceof Error ? e.message.slice(0, 200) : "");
     }
+  }
+  // The person's own history of what sync changed (kept 30 days), so nothing is lost without a trace.
+  // A database without migration 0023 just skips it.
+  if (history.length) {
+    const { error } = await db.from("gcal_changes").insert(history.map((r) => ({ ...r, user_id: userId })));
+    if (error) console.error("gcal history not saved", error.code);
+    else await db.from("gcal_changes").delete().eq("user_id", userId).lt("at", new Date(Date.now() - 30 * 86_400_000).toISOString());
   }
   // What this sync saw and did (counts only).
   console.log("gcal sync", { tasksInWindow: tasks.size, links: links.length, steps: steps.length, changed, pushTasks });

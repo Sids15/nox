@@ -174,3 +174,40 @@ export function duplicateEvents(items: GEvent[], linked: Map<string, string>): s
   }
   return out;
 }
+
+/** One line in the person's sync history (gcal_changes): what a step changed, before and after. */
+export interface ChangeRecord {
+  op: Exclude<Step["op"], "noop-link">;
+  task_id: string;
+  event_id: string | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+}
+
+const taskSide = (t: TaskRow) => ({ title: t.title, due_date: t.due_date, due_time: t.due_time, duration_minutes: t.duration_minutes });
+const eventSide = (e: GEvent | null | undefined) =>
+  e ? { title: e.summary ?? null, start: e.start?.dateTime ?? e.start?.date ?? null, end: e.end?.dateTime ?? e.end?.date ?? null } : null;
+
+/**
+ * What a sync step did, so a change Google made to a task (or Nox made to an event) can be seen and
+ * put back by hand. Null for steps that change nothing the person sees.
+ */
+export function changeRecord(s: Step, event?: GEvent | null, task?: TaskRow, newEventId?: string): ChangeRecord | null {
+  switch (s.op) {
+    case "create-event":
+      return { op: s.op, task_id: s.task.id, event_id: newEventId ?? null, before: null, after: taskSide(s.task) };
+    case "update-event":
+      return { op: s.op, task_id: s.task.id, event_id: s.eventId, before: eventSide(event), after: taskSide(s.task) };
+    case "delete-event":
+      return { op: s.op, task_id: s.taskId, event_id: s.eventId, before: eventSide(event), after: null };
+    case "update-task": {
+      const before: Record<string, unknown> = {};
+      for (const k of Object.keys(s.patch) as (keyof typeof s.patch)[]) before[k] = s.task[k];
+      return { op: s.op, task_id: s.task.id, event_id: s.eventId, before, after: { ...s.patch } };
+    }
+    case "untime-task":
+      return { op: s.op, task_id: s.taskId, event_id: s.eventId, before: task ? { due_time: task.due_time } : null, after: { due_time: null } };
+    default:
+      return null;
+  }
+}

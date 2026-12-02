@@ -47,7 +47,7 @@ export default function PrivacyScreen() {
         {
           heading: "Google Calendar",
           body: [
-            "If you connect Google Calendar, Nox asks for one permission: to view and edit events on your calendars. Nox uses it only to put your timed tasks on your calendar, keep them in step when either side changes, and show your other events as busy time. Your other events are fetched when you look at the calendar and aren't stored. The sign-in token is stored encrypted and only Nox's server can use it. Disconnecting in Settings revokes Nox's access.",
+            "If you connect Google Calendar, Nox asks for one permission: to view and edit events on your calendars. Nox uses it only to put your timed tasks on your calendar, keep them in step when either side changes, and show your other events as busy time. Your other events are fetched when you look at the calendar and aren't stored. So a change made on either side can be traced and put back, Nox keeps a short history of what sync changed on your tasks and Nox's events (old and new title and time) for 30 days. The sign-in token is stored encrypted and only Nox's server can use it. Disconnecting in Settings revokes Nox's access.",
             "Nox's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.",
           ],
         },
