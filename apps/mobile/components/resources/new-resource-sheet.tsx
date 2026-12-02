@@ -549,7 +549,7 @@ export function NewResourceSheet({
             style={isDesktop ? undefined : { paddingBottom: Math.max(insets.bottom, 12) + 4 }}
           >
             {isDesktop && (
-              <Pressable onPress={onClose} accessibilityRole="button" style={pressScale} className="hover:bg-chip h-10 justify-center rounded-[10px] px-4">
+              <Pressable onPress={onClose} accessibilityRole="button" style={pressScale} className="hover:bg-chip h-[44px] justify-center rounded-[12px] px-4">
                 <Text className="text-ink-2 text-[14px] font-semibold">Cancel</Text>
               </Pressable>
             )}
@@ -559,7 +559,7 @@ export function NewResourceSheet({
               accessibilityRole="button"
               accessibilityState={{ disabled: !canSave }}
               style={pressScale}
-              className={`h-10 items-center justify-center rounded-[10px] px-5 ${isDesktop ? "" : "h-[48px] flex-1 rounded-[12px]"} ${canSave ? "bg-accent hover:opacity-90" : "bg-chip"}`}
+              className={`h-[44px] items-center justify-center rounded-[12px] px-5 ${isDesktop ? "" : "h-[50px] flex-1"} ${canSave ? "bg-accent hover:opacity-90" : "bg-chip"}`}
             >
               <Text className={`text-[15px] font-semibold ${canSave ? "text-on-accent" : "text-ink-3"}`}>
                 {uploading

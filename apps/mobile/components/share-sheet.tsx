@@ -95,7 +95,7 @@ export function ShareSheet({ kind, targetId, title, visible, onClose }: { kind: 
                 </Text>
               </View>
               <View className="mt-3 flex-row gap-2">
-                <Pressable onPress={() => void copy()} accessibilityRole="button" style={pressScale} className="bg-accent h-[38px] flex-1 items-center justify-center rounded-[10px]">
+                <Pressable onPress={() => void copy()} accessibilityRole="button" style={pressScale} className="bg-accent h-[44px] flex-1 items-center justify-center rounded-[12px]">
                   <Text className="text-on-accent text-[14px] font-semibold">{copied ? "Copied" : Platform.OS === "web" ? "Copy link" : "Share link"}</Text>
                 </Pressable>
                 <Pressable
@@ -105,7 +105,7 @@ export function ShareSheet({ kind, targetId, title, visible, onClose }: { kind: 
                   })}
                   disabled={busy}
                   accessibilityRole="button"
-                  className="hover:bg-chip h-[38px] items-center justify-center rounded-[10px] px-3"
+                  className="hover:bg-chip h-[44px] items-center justify-center rounded-[12px] px-3"
                 >
                   <Text className="text-high text-[14px] font-semibold">Stop sharing</Text>
                 </Pressable>
@@ -117,7 +117,7 @@ export function ShareSheet({ kind, targetId, title, visible, onClose }: { kind: 
               disabled={busy}
               accessibilityRole="button"
               style={(st) => ({ ...pressScale(st), opacity: busy ? 0.6 : 1 })}
-              className="bg-accent mt-4 h-[40px] flex-row items-center justify-center gap-2 rounded-[10px]"
+              className="bg-accent mt-4 h-[44px] flex-row items-center justify-center gap-2 rounded-[12px]"
             >
               <Link2 size={15} color={c.onAccent} strokeWidth={2.2} />
               <Text className="text-on-accent text-[14px] font-semibold">Create a view-only link</Text>

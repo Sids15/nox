@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { SpaceIconPicker } from "./space-mark";
 import { KeyboardAware } from "../keyboard-aware";
+import { DialogActions } from "../dialog-actions";
 
 /** A new space: a name and an icon. Everything else (a board, stages) is optional, later. */
 export function NewSpaceDialog({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -51,14 +52,7 @@ export function NewSpaceDialog({ visible, onClose }: { visible: boolean; onClose
           <View className="mb-4">
             <SpaceIconPicker value={icon} onChange={setIcon} />
           </View>
-          <View className="flex-row justify-end gap-2">
-            <Pressable onPress={onClose} className="px-4 py-2">
-              <Text className="text-ink-2 text-[14px]">Cancel</Text>
-            </Pressable>
-            <Pressable onPress={submit} disabled={!name.trim()} accessibilityRole="button" className="bg-accent rounded-input px-4 py-2" style={{ opacity: name.trim() ? 1 : 0.5 }}>
-              <Text className="text-on-accent text-[14px] font-semibold">Create</Text>
-            </Pressable>
-          </View>
+          <DialogActions onCancel={onClose} onSubmit={submit} submitLabel="Create" disabled={!name.trim()} />
         </Pressable>
       </Pressable>
     </KeyboardAware>

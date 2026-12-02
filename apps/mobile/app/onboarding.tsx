@@ -491,7 +491,7 @@ function Onboarding() {
               onPress={() => go(1)}
               accessibilityRole="button"
               style={pressScale}
-              className="bg-accent hover:opacity-90 h-[52px] flex-row items-center justify-center gap-2 rounded-[13px]"
+              className="bg-accent hover:opacity-90 h-[50px] flex-row items-center justify-center gap-2 rounded-[12px]"
             >
               <Text className="text-on-accent text-[16px] font-semibold">Open the notebook</Text>
               <ArrowRight size={17} color={c.onAccent} strokeWidth={2.4} />

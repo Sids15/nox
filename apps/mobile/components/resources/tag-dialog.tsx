@@ -77,7 +77,7 @@ export function TagDialog({
                   : `“${tag?.name}” isn't on any resources.`}
               </Text>
               <View className="mt-5 flex-row justify-end gap-2">
-                <Pressable onPress={() => setConfirming(false)} style={pressScale} className="hover:bg-chip h-10 justify-center rounded-[10px] px-4">
+                <Pressable onPress={() => setConfirming(false)} style={pressScale} className="hover:bg-chip h-[44px] justify-center rounded-[12px] px-4">
                   <Text className="text-ink-2 text-[14px] font-semibold">Keep it</Text>
                 </Pressable>
                 <Pressable
@@ -139,20 +139,20 @@ export function TagDialog({
 
               <View className="mt-5 flex-row items-center gap-2">
                 {tag && onDelete && (
-                  <Pressable onPress={() => setConfirming(true)} accessibilityRole="button" className="hover:bg-chip -ml-2 h-10 flex-row items-center gap-1.5 rounded-[10px] px-2.5">
+                  <Pressable onPress={() => setConfirming(true)} accessibilityRole="button" className="hover:bg-chip -ml-2 h-[44px] flex-row items-center gap-1.5 rounded-[12px] px-2.5">
                     <Trash2 size={14} color={c.high} strokeWidth={2} />
                     <Text className="text-high text-[14px] font-semibold">Delete</Text>
                   </Pressable>
                 )}
                 <View className="flex-1" />
-                <Pressable onPress={onClose} style={pressScale} className="hover:bg-chip h-10 justify-center rounded-[10px] px-4">
+                <Pressable onPress={onClose} style={pressScale} className="hover:bg-chip h-[44px] justify-center rounded-[12px] px-4">
                   <Text className="text-ink-2 text-[14px] font-semibold">Cancel</Text>
                 </Pressable>
                 <Pressable
                   onPress={save}
                   disabled={!canSave}
                   style={pressScale}
-                  className={`bg-accent h-10 justify-center rounded-[10px] px-4 ${canSave ? "hover:opacity-90" : "opacity-40"}`}
+                  className={`bg-accent h-[44px] justify-center rounded-[12px] px-4 ${canSave ? "hover:opacity-90" : "opacity-40"}`}
                 >
                   <Text className="text-on-accent text-[14px] font-semibold">{tag ? "Save" : "Create"}</Text>
                 </Pressable>

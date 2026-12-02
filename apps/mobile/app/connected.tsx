@@ -34,7 +34,7 @@ export default function ConnectedScreen() {
           onPress={() => void Linking.openURL("nox://settings")}
           accessibilityRole="button"
           style={pressScale}
-          className="bg-accent mt-6 h-[42px] items-center justify-center rounded-[12px] px-5"
+          className="bg-accent mt-6 h-[44px] items-center justify-center rounded-[12px] px-5"
         >
           <Text className="text-on-accent text-[15px] font-semibold">Open Nox</Text>
         </Pressable>

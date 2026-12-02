@@ -19,6 +19,7 @@ import { confirmDelete, plural } from "../../lib/confirm";
 import { NoteRow } from "../../components/notes/note-row";
 import { goBack } from "../../lib/go-back";
 import { KeyboardAware } from "../../components/keyboard-aware";
+import { DialogActions } from "../../components/dialog-actions";
 
 export default function FolderScreen() {
   const fab = useHideOnScroll();
@@ -174,14 +175,7 @@ export default function FolderScreen() {
               className="bg-chip rounded-input text-ink mb-3 h-11 px-3 text-[14px]"
               style={{ paddingVertical: 0 }}
             />
-            <View className="flex-row justify-end gap-2">
-              <Pressable onPress={() => setRenameOpen(false)} className="px-4 py-2">
-                <Text className="text-ink-2 text-[14px]">Cancel</Text>
-              </Pressable>
-              <Pressable onPress={submitRename} className="bg-accent rounded-input px-4 py-2">
-                <Text className="text-on-accent text-[14px] font-semibold">Save</Text>
-              </Pressable>
-            </View>
+            <DialogActions onCancel={() => setRenameOpen(false)} onSubmit={submitRename} submitLabel="Save" />
           </Pressable>
         </Pressable>
       </KeyboardAware>

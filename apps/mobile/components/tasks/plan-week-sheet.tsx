@@ -120,7 +120,7 @@ export function PlanWeekSheet({ visible, onClose }: { visible: boolean; onClose:
           ) : null}
 
           <View className="mt-4 flex-row justify-end gap-2">
-            <Pressable onPress={onClose} accessibilityRole="button" className="hover:bg-chip h-[38px] justify-center rounded-[10px] px-4">
+            <Pressable onPress={onClose} accessibilityRole="button" className="hover:bg-chip h-[44px] justify-center rounded-[12px] px-4">
               <Text className="text-ink-2 text-[14px] font-semibold">Cancel</Text>
             </Pressable>
             <Pressable
@@ -128,7 +128,7 @@ export function PlanWeekSheet({ visible, onClose }: { visible: boolean; onClose:
               disabled={plan.placed.length === 0}
               accessibilityRole="button"
               style={(st) => ({ ...pressScale(st), opacity: plan.placed.length ? 1 : 0.5 })}
-              className="bg-accent h-[38px] justify-center rounded-[10px] px-4"
+              className="bg-accent h-[44px] justify-center rounded-[12px] px-4"
             >
               <Text className="text-on-accent text-[14px] font-semibold">Schedule {plan.placed.length || ""}</Text>
             </Pressable>
