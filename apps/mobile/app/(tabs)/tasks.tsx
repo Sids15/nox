@@ -32,6 +32,7 @@ import { TaskRow } from "../../components/tasks/task-row";
 import { WeekStrip } from "../../components/tasks/week-strip";
 import { useIsDesktop } from "../../lib/use-responsive";
 import { useTaskDelete } from "../../lib/use-task-delete";
+import { PAGE_TITLE } from "../../components/page-header";
 
 const LONG_WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const LONG_MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -316,7 +317,7 @@ export default function TasksScreen() {
   const rows = (list: Task[], opts: { overdue?: boolean; showDate?: boolean; timeGutter?: boolean } = {}) =>
     list.map((t, i) => (
       <Fragment key={t.id}>
-        {i > 0 && <View className="bg-line h-px" style={{ marginLeft: opts.timeGutter ? 101 : 38 }} />}
+        {i > 0 && <View className="bg-line h-px" style={{ marginLeft: opts.timeGutter ? 113 : 38 }} />}
         <SwipeableTaskRow completed={t.status === "complete"} onComplete={() => onToggle(t)} onDelete={() => onDelete(t)}>
           <TaskRow
             task={t}
@@ -357,7 +358,7 @@ export default function TasksScreen() {
       <View className="flex-row items-start justify-between">
         <CalendarLeaf dateKey={focus} />
         <View className={`flex-1 pt-0.5 ${isDesktop ? "pl-3.5 pr-3" : "pl-3 pr-2"}`}>
-          <Text numberOfLines={1} className="text-ink font-serif text-[30px] font-bold leading-[36px] tracking-[-0.01em]">
+          <Text numberOfLines={1} className={PAGE_TITLE}>
             {title}
           </Text>
           {/* Two runs that wrap as wholes — a narrow pane breaks between them, never inside "1 of 12". */}

@@ -60,7 +60,7 @@ export function TaskRow({
       {timeGutter && (
         <Text
           style={TABULAR}
-          className={`w-[68px] pl-1 text-[13px] font-semibold ${complete ? "text-ink-3" : "text-ink-2"}`}
+          className={`w-[80px] pl-1 pr-2.5 text-[13px] font-semibold ${complete ? "text-ink-3" : "text-ink-2"}`}
           numberOfLines={1}
         >
           {time ?? ""}
