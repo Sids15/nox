@@ -2,7 +2,7 @@ import { useMemberships, useSpaces, useThemeColors } from "@nox/features";
 import type { Space } from "@nox/types";
 import { addDays, capitalize, relativeDayLabel, todayKey } from "@nox/utils";
 import { useRouter } from "expo-router";
-import { ChevronDown, ChevronRight, Circle, Plus, Users } from "lucide-react-native";
+import { ChevronDown, ChevronRight, Circle, Layers, Plus, Users } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,6 +15,9 @@ import { ProfileAvatar } from "../../components/profile-avatar";
 import { ListSkeleton } from "../../components/skeleton";
 import { plural } from "../../lib/confirm";
 import { useIsDesktop } from "../../lib/use-responsive";
+import { PAGE_TITLE } from "../../components/page-header";
+import { Fab, useHideOnScroll } from "../../components/fab";
+import { EmptyState } from "../../components/empty-state";
 
 interface SpaceStats {
   pages: number;
@@ -35,6 +38,7 @@ export default function SpacesScreen() {
   const c = useThemeColors();
   const router = useRouter();
   const isDesktop = useIsDesktop();
+  const fab = useHideOnScroll();
   const { data: spaces = [], isLoading } = useSpaces();
   const pages = usePages({ shared: true });
   const [creating, setCreating] = useState(false);
@@ -158,7 +162,7 @@ export default function SpacesScreen() {
   const header = (
     <View className="px-screen flex-row items-start justify-between pt-2">
       <View className="flex-1 pr-3">
-        <Text className="text-ink font-serif text-[30px] font-bold leading-[36px] tracking-[-0.01em]">Spaces</Text>
+        <Text className={PAGE_TITLE}>Spaces</Text>
         <Text style={TABULAR} className="text-ink-3 mt-0.5 text-[14px] font-medium">
           {active.length ? plural(active.length, "space") : "One place per project"}
         </Text>
@@ -170,12 +174,7 @@ export default function SpacesScreen() {
             <Text className="text-on-accent text-[14px] font-semibold">New space</Text>
           </Pressable>
         ) : (
-          <>
-            <Pressable onPress={() => setCreating(true)} accessibilityRole="button" accessibilityLabel="New space" style={pressScale} className="bg-accent h-[34px] w-[34px] items-center justify-center rounded-[10px]">
-              <Plus size={17} color={c.onAccent} strokeWidth={2.4} />
-            </Pressable>
-            <ProfileAvatar />
-          </>
+          <ProfileAvatar />
         )}
       </View>
     </View>
@@ -183,7 +182,7 @@ export default function SpacesScreen() {
 
   return (
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 150, ...(isDesktop ? { paddingTop: 20 } : null) }} showsVerticalScrollIndicator={false} stickyHeaderIndices={[0]}>
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 150, ...(isDesktop ? { paddingTop: 20 } : null) }} showsVerticalScrollIndicator={false} stickyHeaderIndices={[0]} onScroll={fab.onScroll} scrollEventThrottle={16}>
         <View className="bg-bg pb-2">{header}</View>
 
         {isLoading ? (
@@ -192,17 +191,13 @@ export default function SpacesScreen() {
           </View>
         ) : spaces.length === 0 ? (
           /* Empty: one sentence and one button. */
-          <View className="px-screen mt-10 items-center">
-            <SpaceMark space={{ icon: "layers" }} size={52} />
-            <Text className="text-ink mt-4 text-center text-[17px] font-semibold">Keep each project in one place</Text>
-            <Text className="text-ink-3 mt-1.5 max-w-[420px] text-center text-[14px] leading-[20px]">
-              A space holds the tasks, notes and links for one thing — a YouTube channel, a launch, a class. Add to it straight from its page.
-            </Text>
-            <Pressable onPress={() => setCreating(true)} accessibilityRole="button" style={pressScale} className="bg-accent hover:opacity-90 mt-5 h-[40px] flex-row items-center gap-1.5 rounded-[11px] px-4">
-              <Plus size={16} color={c.onAccent} strokeWidth={2.4} />
-              <Text className="text-on-accent text-[14px] font-semibold">New space</Text>
-            </Pressable>
-          </View>
+          <EmptyState
+            icon={Layers}
+            title="Keep each project in one place"
+            subtitle="A space holds the tasks, notes and links for one thing — a YouTube channel, a launch, a class. Add to it straight from its page."
+            actionLabel="New space"
+            onAction={() => setCreating(true)}
+          />
         ) : (
           <>
             {review.length > 0 ? (
@@ -264,6 +259,8 @@ export default function SpacesScreen() {
           </>
         )}
       </ScrollView>
+      {/* Phones: the same floating + as Notes, Tasks and Resources (the empty state has its own button). */}
+      {!isDesktop && spaces.length > 0 ? <Fab onPress={() => setCreating(true)} label="New space" visible={fab.visible} /> : null}
       <NewSpaceDialog visible={creating} onClose={() => setCreating(false)} />
     </SafeAreaView>
   );
