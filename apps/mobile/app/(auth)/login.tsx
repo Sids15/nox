@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth, useThemeColors } from "@nox/features";
 import { credentials, signInInput, signUpInput, type OAuthProvider, type SignUpInput } from "@nox/types";
 import { passwordStrength } from "@nox/utils";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Apple, ArrowLeft, Check, Eye, EyeOff, MailCheck } from "lucide-react-native";
 import { useRef, useState, type ReactNode } from "react";
 import { Controller, useForm, type Control } from "react-hook-form";
@@ -106,7 +106,9 @@ function SocialButton({ label, icon, busy, dim, onPress }: { label: string; icon
 export default function LoginScreen() {
   const { signInWithPassword, signUp, sendPasswordReset } = useAuth();
   const c = useThemeColors();
-  const [mode, setMode] = useState<Mode>("signin");
+  // "Start for free" on the home page opens straight on sign-up.
+  const { mode: asked } = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<Mode>(asked === "signup" ? "signup" : "signin");
   const [serverError, setServerError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [showPw, setShowPw] = useState(false);
