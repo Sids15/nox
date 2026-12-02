@@ -47,6 +47,7 @@ import { confirmDelete, plural } from "../../lib/confirm";
 import { openExternal } from "../../lib/open-external";
 import { useIsDesktop } from "../../lib/use-responsive";
 import { fetchUrlMeta, videoThumbnail } from "../../lib/url-meta";
+import { PAGE_TITLE } from "../../components/page-header";
 
 type Kind = "all" | Resource["type"];
 type Sort = "newest" | "oldest" | "title";
@@ -496,7 +497,7 @@ export default function ResourcesScreen() {
               <View className="flex-1 pr-3">
                 <View className="flex-row items-center gap-2.5">
                   {activeTag && <View className="h-3 w-3 rounded-full" style={{ backgroundColor: activeTag.color }} />}
-                  <Text className="text-ink font-serif text-[30px] font-bold leading-[36px]">{scopeTitle}</Text>
+                  <Text className={PAGE_TITLE}>{scopeTitle}</Text>
                 </View>
                 <Text style={TABULAR} className="text-ink-3 mt-0.5 text-[14px] font-medium">
                   {plural(filtered.length, "resource")}
@@ -541,7 +542,7 @@ export default function ResourcesScreen() {
       <ScrollView onScroll={fab.onScroll} scrollEventThrottle={16} className="flex-1" contentContainerStyle={{ paddingBottom: 150 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} stickyHeaderIndices={[0]}>
         <View className="px-screen bg-bg flex-row items-start justify-between pb-2 pt-2">
           <View className="flex-1 pr-3">
-            <Text className="text-ink font-serif text-[30px] font-bold leading-[36px] tracking-[-0.01em]">
+            <Text className={PAGE_TITLE}>
               {showUsed ? "Used" : "Resources"}
             </Text>
             <Text style={TABULAR} className="text-ink-3 mt-0.5 text-[14px] font-medium">

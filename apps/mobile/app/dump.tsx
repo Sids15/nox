@@ -1,7 +1,7 @@
 import { AiRepository } from "@nox/api";
 import { brainDumpTasks, useCreateTask, useSpaces, useThemeColors, type DumpTask } from "@nox/features";
 import { capitalize, formatTime12, relativeDayLabel, todayKey } from "@nox/utils";
-import { ChevronLeft, Circle, CircleCheck, Mic, Square, Wand2, X } from "lucide-react-native";
+import { Circle, CircleCheck, Mic, Square, Wand2, X } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -14,6 +14,7 @@ import { useDictation } from "../lib/dictation";
 import { goBack } from "../lib/go-back";
 import { useAiCall, useAiEnabled } from "../lib/use-ai";
 import { useIsDesktop } from "../lib/use-responsive";
+import { SubPageHeader } from "../components/page-header";
 
 type Row = DumpTask & { key: string; keep: boolean };
 
@@ -94,16 +95,11 @@ export default function BrainDumpScreen() {
       <WithSidebar>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
         <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
-          <View className="flex-row items-center gap-2 pt-2">
-            <Pressable onPress={() => goBack("/tasks")} hitSlop={6} accessibilityRole="button" accessibilityLabel="Back" style={pressScale} className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]">
-              <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
-            </Pressable>
-            <Text className="text-ink flex-1 font-serif text-[30px] font-bold tracking-[-0.01em]">Brain dump</Text>
-          </View>
-          <Text className="text-ink-3 mt-1 text-[14px] leading-[20px]">
-            Say or type everything on your mind — “call mum tomorrow at 6, renew the passport, and book the dentist next week”. Nox turns it into tasks.
-            {!dictation.supported ? " On a phone, use your keyboard's mic." : ""}
-          </Text>
+          <SubPageHeader
+            title="Brain dump"
+            back="/tasks"
+            intro={`Say or type everything on your mind — “call mum tomorrow at 6, renew the passport, and book the dentist next week”. Nox turns it into tasks.${!dictation.supported ? " On a phone, use your keyboard's mic." : ""}`}
+          />
 
           {rows === null ? (
             <>
@@ -210,7 +206,7 @@ export default function BrainDumpScreen() {
                 disabled={kept.length === 0}
                 accessibilityRole="button"
                 style={(st) => ({ ...pressScale(st), opacity: kept.length ? 1 : 0.5 })}
-                className="bg-accent mt-5 h-[46px] items-center justify-center rounded-[12px]"
+                className="bg-accent mt-5 h-[50px] items-center justify-center rounded-[12px]"
               >
                 <Text className="text-on-accent text-[15px] font-semibold">Add {plural(kept.length, "task")}</Text>
               </Pressable>

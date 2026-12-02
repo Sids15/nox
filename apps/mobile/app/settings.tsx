@@ -11,26 +11,7 @@ import { isTauri } from "@nox/db";
 import { useRouter } from "expo-router";
 import { BookmarkletLink, bookmarkletAvailable } from "../components/bookmarklet-link";
 import type { LucideIcon } from "lucide-react-native";
-import {
-  Gem,
-  ArrowDown,
-  ArrowUp,
-  LayoutDashboard,
-  BellRing,
-  CalendarDays,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Info,
-  Keyboard,
-  LogOut,
-  Minus,
-  Palette,
-  Plus,
-  RefreshCw,
-  Sparkles,
-  UserRound,
-} from "lucide-react-native";
+import { Gem, ArrowDown, ArrowUp, LayoutDashboard, BellRing, CalendarDays, Check, ChevronRight, Info, Keyboard, LogOut, Minus, Palette, Plus, RefreshCw, Sparkles, UserRound } from "lucide-react-native";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Linking, Platform, Pressable, ScrollView, Share, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -42,12 +23,13 @@ import { SpaceMark } from "../components/brain/space-mark";
 import { canOpenDesktopWidget, toggleDesktopWidget } from "../lib/desktop-widget";
 import { Sidebar } from "../components/sidebar";
 import { Alert } from "../lib/alert";
-import { goBack } from "../lib/go-back";
+
 import { HEADING_STACKS } from "../lib/heading-font";
 import { ensurePermission, sendTestNotification } from "../lib/notifications";
 import { useIdentity } from "../lib/use-identity";
 import { useIsDesktop } from "../lib/use-responsive";
 import { useSyncLabel } from "../lib/use-sync-label";
+import { SubPageHeader } from "../components/page-header";
 
 const ACCENTS: { key: AccentName; label: string }[] = [
   { key: "vermilion", label: "Vermilion" },
@@ -970,19 +952,12 @@ export default function SettingsScreen() {
     </>
   );
 
-  const header = (
-    <View className="flex-row items-center gap-2">
-      <Pressable onPress={() => goBack("/tasks")} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back" className="hover:bg-chip -ml-2 h-9 w-9 items-center justify-center rounded-[10px]">
-        <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
-      </Pressable>
-      <Text className="text-ink font-serif text-[30px] font-bold">Settings</Text>
-    </View>
-  );
+  const header = <SubPageHeader title="Settings" back="/tasks" />;
 
   if (!isDesktop) {
     return (
       <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
-        <ScrollView contentContainerStyle={{ paddingBottom: 48, paddingHorizontal: 20, paddingTop: 8 }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ paddingBottom: 48, paddingHorizontal: 20 }} showsVerticalScrollIndicator={false}>
           {header}
           {content}
         </ScrollView>

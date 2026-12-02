@@ -21,15 +21,16 @@ import {
 import type { Task } from "@nox/types";
 import { capitalize, relativeDayLabel, todayKey, toDateKey } from "@nox/utils";
 import { useLocalSearchParams } from "expo-router";
-import { Check, ChevronLeft, Circle, CircleCheck, Pause, Play, Plus, X } from "lucide-react-native";
+import { Check, Circle, CircleCheck, Pause, Play, Plus, X } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WithSidebar } from "../components/with-sidebar";
 import { SpaceMark } from "../components/brain/space-mark";
 import { pressScale, TABULAR } from "../components/menu";
-import { goBack } from "../lib/go-back";
+
 import { useIsDesktop } from "../lib/use-responsive";
+import { SubPageHeader } from "../components/page-header";
 
 /** The clock, ticking once a second while something is running. */
 function useNow(active: boolean): number {
@@ -84,24 +85,18 @@ export default function FocusScreen() {
       <WithSidebar>
       <ScrollView contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
         <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
-          <View className="flex-row items-center gap-2 pt-2">
-            <Pressable
-              onPress={() => goBack("/tasks")}
-              hitSlop={6}
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-              style={pressScale}
-              className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]"
-            >
-              <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
-            </Pressable>
-            <Text className="text-ink flex-1 font-serif text-[30px] font-bold tracking-[-0.01em]">Focus</Text>
-            {todayMinutes > 0 ? (
-              <Text style={TABULAR} className="text-ink-3 text-[13px] font-medium">
-                {formatMinutes(todayMinutes)} today
-              </Text>
-            ) : null}
-          </View>
+          <SubPageHeader
+            title="Focus"
+            back="/tasks"
+            intro="Pick one task and how long, then start. Your focus time adds up in Account."
+            right={
+              todayMinutes > 0 ? (
+                <Text style={TABULAR} className="text-ink-3 text-[14px] font-medium">
+                  {formatMinutes(todayMinutes)} today
+                </Text>
+              ) : null
+            }
+          />
           {body}
         </View>
       </ScrollView>
@@ -268,7 +263,7 @@ function FocusSetup({ tasks, initialTaskId, onStart }: { tasks: Task[]; initialT
         onPress={() => onStart(pickedTask, minutes)}
         accessibilityRole="button"
         style={pressScale}
-        className="bg-accent mt-6 h-[46px] flex-row items-center justify-center gap-2 rounded-[12px]"
+        className="bg-accent mt-6 h-[50px] flex-row items-center justify-center gap-2 rounded-[12px]"
       >
         <Play size={16} color={c.onAccent} strokeWidth={2.4} />
         <Text className="text-on-accent text-[15px] font-semibold">Start {formatMinutes(minutes)}</Text>

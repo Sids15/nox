@@ -3,6 +3,7 @@ import { Plus } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { pressScale } from "./menu";
+import { PAGE_TITLE } from "./page-header";
 
 /**
  * Desktop page header: the serif page title with a plain count line under it on the left, the "New …" accent pill (plus
@@ -26,7 +27,7 @@ export function DesktopHeader({
   return (
     <View className="px-screen flex-row items-start justify-between pt-2">
       <View>
-        <Text className="text-ink font-serif text-[30px] font-bold leading-[36px] tracking-[-0.01em]">{title}</Text>
+        <Text className={PAGE_TITLE}>{title}</Text>
         <Text className="text-ink-3 mt-0.5 text-[14px] font-medium">{eyebrow}</Text>
       </View>
       <View className="flex-row items-center gap-2.5">

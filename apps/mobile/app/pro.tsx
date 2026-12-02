@@ -1,13 +1,14 @@
 import { supabase } from "@nox/db";
 import { PAYWALL_ON, PRO_FEATURES, proPrice, usePlan, useSessionStore, useThemeColors } from "@nox/features";
-import { Check, ChevronLeft } from "lucide-react-native";
+import { Check } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { pressScale, TABULAR } from "../components/menu";
 import { WithSidebar } from "../components/with-sidebar";
-import { goBack } from "../lib/go-back";
+
 import { useIsDesktop } from "../lib/use-responsive";
+import { SubPageHeader } from "../components/page-header";
 
 type Billing = "monthly" | "yearly";
 
@@ -70,19 +71,15 @@ export default function ProScreen() {
       <WithSidebar>
         <ScrollView contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
           <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
-            <View className="flex-row items-center gap-2 pt-2">
-              <Pressable onPress={() => goBack("/settings")} hitSlop={6} accessibilityRole="button" accessibilityLabel="Back" style={pressScale} className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]">
-                <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
-              </Pressable>
-              <Text className="text-ink flex-1 font-serif text-[30px] font-bold tracking-[-0.01em]">Nox Pro</Text>
-            </View>
-            <Text className="text-ink-2 mt-1 text-[15px] leading-[22px]">
-              {plan === "pro"
+            <SubPageHeader
+              title="Nox Pro"
+              back="/settings"
+              intro={plan === "pro"
                 ? "You're on Pro. Thank you for backing Nox."
                 : PAYWALL_ON
                   ? "Your tasks, notes, ideas, links and spaces are free, always. Pro adds the parts that cost real money to run."
                   : "Everything is free while Nox is in beta. Your tasks, notes, ideas, links and spaces stay free for good; Pro will add the parts that cost real money to run."}
-            </Text>
+            />
 
             <View className="border-line bg-surface mt-5 overflow-hidden rounded-[14px] border">
               <View className="border-line flex-row border-b px-4 py-2.5">

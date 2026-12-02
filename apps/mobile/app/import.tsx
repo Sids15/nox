@@ -9,7 +9,7 @@ import {
   type ImportedTask,
 } from "@nox/features";
 import { router } from "expo-router";
-import { ChevronLeft, FileUp } from "lucide-react-native";
+import { FileUp } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,9 +17,10 @@ import { WithSidebar } from "../components/with-sidebar";
 import { SpaceMark } from "../components/brain/space-mark";
 import { pressScale, TABULAR } from "../components/menu";
 import { plural } from "../lib/confirm";
-import { goBack } from "../lib/go-back";
+
 import { canPickTextFile, pickTextFile } from "../lib/pick-text-file";
 import { useIsDesktop } from "../lib/use-responsive";
+import { SubPageHeader } from "../components/page-header";
 
 const SOURCES: { key: ImportFormat; label: string; how: string }[] = [
   { key: "todoist", label: "Todoist", how: "In Todoist, open a project → ⋯ → Export as a template → Download as CSV. One file per project." },
@@ -133,13 +134,7 @@ export default function ImportScreen() {
       <WithSidebar>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
         <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
-          <View className="flex-row items-center gap-2 pt-2">
-            <Pressable onPress={() => goBack("/settings")} hitSlop={6} accessibilityRole="button" accessibilityLabel="Back" style={pressScale} className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]">
-              <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
-            </Pressable>
-            <Text className="text-ink flex-1 font-serif text-[30px] font-bold tracking-[-0.01em]">Import tasks</Text>
-          </View>
-          <Text className="text-ink-3 mt-1 text-[14px] leading-[20px]">Bring your tasks over. The file is read on this device; you see what comes in before anything is saved.</Text>
+          <SubPageHeader title="Import tasks" back="/settings" intro="Bring your tasks over. The file is read on this device; you see what comes in before anything is saved." />
 
           {finished !== null ? (
             <View className="bg-accent/[0.08] mt-5 rounded-[12px] px-4 py-3">
@@ -156,7 +151,7 @@ export default function ImportScreen() {
 
           <View className="mt-4 flex-row flex-wrap items-center gap-2">
             {canPickTextFile ? (
-              <Pressable onPress={() => void choose()} accessibilityRole="button" style={pressScale} className="bg-chip hover:opacity-80 h-[38px] flex-row items-center gap-2 rounded-[10px] px-3.5">
+              <Pressable onPress={() => void choose()} accessibilityRole="button" style={pressScale} className="bg-chip hover:opacity-80 h-[44px] flex-row items-center gap-2 rounded-[12px] px-3.5">
                 <FileUp size={15} color={c.ink2} strokeWidth={2} />
                 <Text className="text-ink-2 text-[14px] font-semibold">Choose file</Text>
               </Pressable>
@@ -235,7 +230,7 @@ export default function ImportScreen() {
                 disabled={toImport.length === 0 || !!progress}
                 accessibilityRole="button"
                 style={(st) => ({ ...pressScale(st), opacity: toImport.length && !progress ? 1 : 0.5 })}
-                className="bg-accent mt-6 h-[46px] items-center justify-center rounded-[12px]"
+                className="bg-accent mt-6 h-[50px] items-center justify-center rounded-[12px]"
               >
                 <Text className="text-on-accent text-[15px] font-semibold">
                   {progress ? `Importing ${progress.done} of ${progress.total}…` : `Import ${plural(toImport.length, "task")}`}

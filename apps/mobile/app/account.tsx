@@ -2,7 +2,7 @@ import { useAuth, useFocusSessions, useFolders, useIdeas, useNotes, useResources
 import { credentials } from "@nox/types";
 import { monthShort, toDateKey } from "@nox/utils";
 import { useRouter } from "expo-router";
-import { AlertCircle, CalendarHeart, Check, ChevronLeft, ChevronRight, Download, Eye, EyeOff, Lock, LogOut, Mail, Pencil, Trash2, X } from "lucide-react-native";
+import { AlertCircle, CalendarHeart, Check, ChevronRight, Download, Eye, EyeOff, Lock, LogOut, Mail, Pencil, Trash2, X } from "lucide-react-native";
 import { vars } from "nativewind";
 import { useState, type ReactNode } from "react";
 import { Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from "react-native";
@@ -12,10 +12,11 @@ import { Sidebar } from "../components/sidebar";
 import { authErrorMessage } from "../lib/auth-errors";
 import { useIdentity } from "../lib/use-identity";
 import { useIsDesktop } from "../lib/use-responsive";
-import { goBack } from "../lib/go-back";
+
 import { SectionHeading, sentenceCase } from "../components/section-heading";
 import { KeyboardAware } from "../components/keyboard-aware";
 import { ProgressSection } from "../components/insights/progress-section";
+import { SubPageHeader } from "../components/page-header";
 
 function memberSince(iso?: string): string | null {
   if (!iso) return null;
@@ -176,17 +177,11 @@ export default function AccountScreen() {
 
   const body = (
     <ScrollView
-      contentContainerStyle={{ paddingBottom: 60, paddingTop: isDesktop ? 30 : 8, maxWidth: 640, width: "100%", alignSelf: "center", paddingHorizontal: 20 }}
+      contentContainerStyle={{ paddingBottom: 60, paddingTop: isDesktop ? 30 : 0, maxWidth: 640, width: "100%", alignSelf: "center", paddingHorizontal: 20 }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <View className="flex-row items-center gap-2">
-        <Pressable onPress={() => goBack("/settings")} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back to settings" className="hover:bg-chip -ml-2 h-9 flex-row items-center rounded-[10px] pl-1 pr-2.5">
-          <ChevronLeft size={19} color={c.ink2} strokeWidth={2.2} />
-          <Text className="text-ink-2 text-[14px] font-semibold">Settings</Text>
-        </Pressable>
-      </View>
-      <Text className="text-ink mt-2 font-serif text-[30px] font-bold">Account</Text>
+      <SubPageHeader title="Account" back="/settings" backLabel="Back to settings" />
 
       {/* Profile */}
       <View className="border-line bg-surface mt-5 rounded-[16px] border p-5">

@@ -33,6 +33,8 @@ import { ProfileAvatar } from "../../components/profile-avatar";
 import { SectionHeading } from "../../components/section-heading";
 import { pressScale } from "../../components/menu";
 import { KeyboardAware } from "../../components/keyboard-aware";
+import { PAGE_TITLE } from "../../components/page-header";
+import { DialogActions } from "../../components/dialog-actions";
 
 function SectionLabel({ children }: { children: string }) {
   return <SectionHeading className="mt-4">{children}</SectionHeading>;
@@ -459,7 +461,7 @@ export default function NotesScreen() {
       >
         <View className="px-screen bg-bg flex-row items-start justify-between pb-2 pt-2">
           <View>
-            <Text className="text-ink font-serif text-[30px] font-bold leading-[36px] tracking-[-0.01em]">Notes</Text>
+            <Text className={PAGE_TITLE}>Notes</Text>
             <Text className="text-ink-3 mt-0.5 text-[14px] font-medium">
               {plural(active.length, "note")} · {plural(folders.length, "folder")}
             </Text>
@@ -643,14 +645,7 @@ function FolderNameModal({
             className="bg-chip rounded-input text-ink mb-3 h-11 px-3 text-[14px]"
             style={{ paddingVertical: 0 }}
           />
-          <View className="flex-row justify-end gap-2">
-            <Pressable onPress={onCancel} className="px-4 py-2">
-              <Text className="text-ink-2 text-[14px]">Cancel</Text>
-            </Pressable>
-            <Pressable onPress={onSubmit} className="bg-accent rounded-input px-4 py-2">
-              <Text className="text-on-accent text-[14px] font-semibold">{submitLabel}</Text>
-            </Pressable>
-          </View>
+          <DialogActions onCancel={onCancel} onSubmit={onSubmit} submitLabel={submitLabel} />
         </Pressable>
       </Pressable>
     </KeyboardAware>

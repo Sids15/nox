@@ -13,7 +13,7 @@ import {
   type InboxItem,
 } from "@nox/features";
 import { addDays, relativeFromNow, todayKey } from "@nox/utils";
-import { Check, ChevronLeft, Inbox as InboxIcon, Layers, Trash2 } from "lucide-react-native";
+import { Check, Inbox as InboxIcon, Layers, Trash2 } from "lucide-react-native";
 import { useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,9 +23,11 @@ import { openRef, usePages } from "../components/brain/pages";
 import { SpaceMark } from "../components/brain/space-mark";
 import { MenuRow, pressScale, TABULAR } from "../components/menu";
 import { Popover } from "../components/popover";
-import { goBack } from "../lib/go-back";
+
 import { useIsDesktop } from "../lib/use-responsive";
 import { Alert } from "../lib/alert";
+import { SubPageHeader } from "../components/page-header";
+import { EmptyState } from "../components/empty-state";
 
 /**
  * The Inbox: what you captured from outside (share sheet, widgets, "Add to Nox") without a home.
@@ -42,36 +44,22 @@ export default function InboxScreen() {
       <WithSidebar>
       <ScrollView contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
         <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
-          <View className="flex-row items-center gap-2 pt-2">
-            <Pressable
-              onPress={() => goBack("/tasks")}
-              hitSlop={6}
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-              style={pressScale}
-              className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]"
-            >
-              <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
-            </Pressable>
-            <Text className="text-ink flex-1 font-serif text-[30px] font-bold tracking-[-0.01em]">Inbox</Text>
-            {items.length > 0 ? (
-              <Text style={TABULAR} className="text-ink-3 text-[15px] font-medium">
-                {items.length}
-              </Text>
-            ) : null}
-          </View>
-          <Text className="text-ink-3 mb-4 mt-1 text-[14px] leading-[20px]">
-            What you sent to Nox — from the share sheet, the browser, email or widgets. Give each a day or a space, or keep it as it is.
-          </Text>
+          <SubPageHeader
+            title="Inbox"
+            back="/tasks"
+            right={
+              items.length > 0 ? (
+                <Text style={TABULAR} className="text-ink-3 text-[14px] font-medium">
+                  {items.length} to sort
+                </Text>
+              ) : null
+            }
+            intro="What you sent to Nox — from the share sheet, the browser, email or widgets. Give each a day or a space, or keep it as it is."
+          />
+          <View className="h-4" />
 
           {items.length === 0 ? (
-            <View className="items-center py-16">
-              <View className="bg-chip mb-3 h-12 w-12 items-center justify-center rounded-full">
-                <InboxIcon size={22} color={c.ink3} strokeWidth={2} />
-              </View>
-              <Text className="text-ink text-[16px] font-semibold">All sorted</Text>
-              <Text className="text-ink-3 mt-1 text-center text-[14px]">Share a link or a thought to Nox and it lands here.</Text>
-            </View>
+            <EmptyState icon={InboxIcon} title="All sorted" subtitle="Share a link or a thought to Nox and it lands here." compact />
           ) : (
             items.map((item) => <InboxRow key={`${item.kind}:${item.id}`} item={item} />)
           )}

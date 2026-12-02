@@ -17,6 +17,7 @@ import { ProfileAvatar } from "../../components/profile-avatar";
 import { ListSkeleton } from "../../components/skeleton";
 import { plural } from "../../lib/confirm";
 import { useIsDesktop } from "../../lib/use-responsive";
+import { PAGE_TITLE } from "../../components/page-header";
 
 type Stage = "raw" | "exploring" | "validating" | "complete";
 const STAGES: { key: Stage; label: string; hint: string }[] = [
@@ -153,7 +154,7 @@ export default function IdeasScreen() {
     <View className="px-screen pt-2">
       <View className="flex-row items-start justify-between">
         <View className="flex-1 pr-3">
-          <Text className="text-ink font-serif text-[30px] font-bold leading-[36px] tracking-[-0.01em]">
+          <Text className={PAGE_TITLE}>
             {show === "active" ? "Ideas" : show === "dropped" ? "Dropped ideas" : "Archived ideas"}
           </Text>
           <Text style={TABULAR} className="text-ink-3 mt-0.5 text-[14px] font-medium">

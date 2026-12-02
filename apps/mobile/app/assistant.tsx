@@ -1,6 +1,6 @@
 import { useThemeColors } from "@nox/features";
 import { useLocalSearchParams } from "expo-router";
-import { ArrowUp, ChevronLeft, MessageCircleQuestion, Mic, Square, Undo2 } from "lucide-react-native";
+import { ArrowUp, MessageCircleQuestion, Mic, Square, Undo2 } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,8 +11,9 @@ import { openRef, usePages } from "../components/brain/pages";
 import { pressScale, TABULAR } from "../components/menu";
 import { WithSidebar } from "../components/with-sidebar";
 import { useDictation } from "../lib/dictation";
-import { goBack } from "../lib/go-back";
+
 import { useIsDesktop } from "../lib/use-responsive";
+import { SubPageHeader } from "../components/page-header";
 
 const KIND_LABEL = { task: "Task", note: "Note", idea: "Idea", link: "Link", question: "Question" } as const;
 const REF_KIND = { task: "task", note: "note", idea: "idea", link: "resource" } as const;
@@ -100,15 +101,11 @@ export default function AssistantScreen() {
       <WithSidebar>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
           <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
-            <View className="flex-row items-center gap-2 pt-2">
-              <Pressable onPress={() => goBack("/tasks")} hitSlop={6} accessibilityRole="button" accessibilityLabel="Back" style={pressScale} className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]">
-                <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
-              </Pressable>
-              <Text className="text-ink flex-1 font-serif text-[30px] font-bold tracking-[-0.01em]">Talk to Nox</Text>
-            </View>
-            <Text className="text-ink-3 mt-1 text-[14px] leading-[20px]">
-              Say what you want and it's saved right away — a task, a note, an idea or a link. Ask a question and Nox answers from your things.
-            </Text>
+            <SubPageHeader
+              title="Talk to Nox"
+              back="/tasks"
+              intro="Say what you want and it's saved right away — a task, a note, an idea or a link. Ask a question and Nox answers from your things."
+            />
 
             {/* The mic: the one big thing on the page. */}
             {dictation.supported ? (
