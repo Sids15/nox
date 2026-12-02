@@ -1,0 +1,27 @@
+# Nox — Supabase CLI settings for deploying Edge Functions to the hosted project
+# (link once: `supabase link --project-ref hsivqsebjwoutskvfobr`).
+# verify_jwt is set per function here so a plain `supabase functions deploy <name>` can't flip it.
+project_id = "nox"
+
+# Signed-in users only (the platform checks the token, and the function checks it again).
+[functions.ai]
+verify_jwt = true
+
+[functions.url-meta]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
+
+# These check their own secret or token, or are public by design.
+[functions.gcal]
+verify_jwt = false   # Google's redirect can't carry a session
+
+[functions.push]
+verify_jwt = false   # checks PUSH_CRON_SECRET
+
+[functions.inbound-email]
+verify_jwt = false   # checks INBOUND_EMAIL_SECRET
+
+[functions.share]
+verify_jwt = false   # public read-only links
