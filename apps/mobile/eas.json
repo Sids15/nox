@@ -5,10 +5,7 @@
   },
   "build": {
     "base": {
-      "environment": "production",
-      "env": {
-        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
-      }
+      "environment": "production"
     },
     "preview": {
       "extends": "base",
