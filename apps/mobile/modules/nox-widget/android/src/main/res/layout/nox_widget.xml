@@ -9,6 +9,7 @@
   <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingBottom="6dp">
     <TextView
@@ -24,6 +25,16 @@
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:textSize="12sp" />
+    <!-- Talk to Nox: opens the assistant already listening. -->
+    <ImageView
+      android:id="@+id/widget_mic"
+      android:layout_width="30dp"
+      android:layout_height="30dp"
+      android:layout_marginStart="10dp"
+      android:background="@drawable/nox_widget_mic_bg"
+      android:contentDescription="@string/nox_widget_talk"
+      android:padding="7dp"
+      android:src="@drawable/nox_widget_mic" />
   </LinearLayout>
 
   <LinearLayout

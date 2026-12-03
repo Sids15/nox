@@ -17,7 +17,8 @@ import java.util.Locale
 /**
  * Nox's home-screen widget. Draws the snapshot the app last stored (see NoxWidgetModule): the
  * sections the user picked in Settings → Widget, in their order. Tapping a task, note or space opens
- * it in the app through its nox:// link; tapping anywhere else opens the app.
+ * it in the app through its nox:// link; the mic opens Talk to Nox already listening; tapping
+ * anywhere else opens the app.
  */
 class NoxWidgetProvider : AppWidgetProvider() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -66,6 +67,7 @@ class NoxWidgetProvider : AppWidgetProvider() {
       val views = RemoteViews(context.packageName, R.layout.nox_widget)
       views.removeAllViews(R.id.widget_body)
       views.setOnClickPendingIntent(R.id.widget_root, open(context, null))
+      views.setOnClickPendingIntent(R.id.widget_mic, open(context, "nox://assistant?listen=1"))
 
       val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
       val snap = try { raw?.let { JSONObject(it) } } catch (_: Exception) { null }
