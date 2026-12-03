@@ -47,13 +47,14 @@ export default function PrivacyScreen() {
         {
           heading: "Nox AI",
           body: [
-            "AI features are optional. Before the first one sends anything, Nox asks your permission; you can switch Nox AI off any time in Settings, which withdraws it. When you use a feature — planning your day, the brain dump, note help, Ask Nox — only what that feature needs is sent to the AI model (Google's Gemini), and only at the moment you tap it. When you plan with Google Calendar connected, only the times of your events are sent, never their titles. Your account details are never sent.",
+            "AI features are optional. Before the first one sends anything, Nox asks your permission; you can switch Nox AI off any time in Settings, which withdraws it. When you use a feature — planning your day, the brain dump, note help, Ask Nox — only what that feature needs is sent to the AI model (Google's Gemini), and only at the moment you tap it. Nothing from Google Calendar is ever sent to the AI: Nox fits your plan around your events on your own device. Your account details are never sent.",
           ],
         },
         {
           heading: "Google Calendar",
           body: [
-            "If you connect Google Calendar, Nox asks for one permission: to view and edit events on your calendars. Nox uses it only to put your timed tasks on your calendar, keep them in step when either side changes, and show your other events as busy time. Your other events are fetched when you look at the calendar and aren't stored. So a change made on either side can be traced and put back, Nox keeps a short history of what sync changed on your tasks and Nox's events (old and new title and time) for 30 days. The sign-in token is stored encrypted and only Nox's server can use it. Disconnecting in Settings revokes Nox's access.",
+            "If you connect Google Calendar, Nox asks for one permission: to view and edit events on your calendars. Nox uses it only to put your timed tasks on your calendar, keep them in step when either side changes, and show your other events as busy time. Your other events are fetched when you look at the calendar and aren't stored. So a change made on either side can be traced and put back, Nox keeps a short history of what sync changed on your tasks and Nox's events (old and new title and time) for 30 days. The sign-in token is stored encrypted and only Nox's server can use it. Disconnecting in Settings revokes Nox's access and deletes the token, the links between your tasks and events, and the sync history.",
+            "Google Calendar data is never sold, never used for advertising, never shared with anyone except the service providers that host Nox (Supabase), never sent to an AI model, and never used to train one. No person at Nox reads it, except with your permission, for security, or where the law requires.",
             "Nox's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.",
           ],
         },

@@ -145,6 +145,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
     }
     await admin.from("gcal_links").delete().eq("user_id", user.id);
+    await admin.from("gcal_changes").delete().eq("user_id", user.id);
     await admin.from("gcal_accounts").delete().eq("user_id", user.id);
     return json(200, { connected: false });
   }
