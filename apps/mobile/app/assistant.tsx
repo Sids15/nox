@@ -23,13 +23,13 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 /**
  * Talk to Nox: say or type what you want — "note this…", "remind me to…", "idea: …", a link, or a
  * question — and it's saved straight away, each with Undo. Opened from the Plan sheet, the Tasks
- * shortcuts, and from outside: `/assistant?text=…` runs that text at once, which is how an iPhone
- * Shortcut ("Hey Siri, Nox") hands over what you dictated to Siri.
+ * shortcuts, and from outside: `/assistant?text=…` runs that text at once (Siri's "Add to Nox", or an
+ * iPhone Shortcut), and `/assistant?listen=1` starts the mic (the widget, "Talk to Nox", the control).
  */
 export default function AssistantScreen() {
   const c = useThemeColors();
   const isDesktop = useIsDesktop();
-  const params = useLocalSearchParams<{ text?: string }>();
+  const params = useLocalSearchParams<{ text?: string; listen?: string }>();
   const pages = usePages();
   const assistant = useAssistant();
   const [draft, setDraft] = useState("");
@@ -54,6 +54,15 @@ export default function AssistantScreen() {
       void send(t.slice(0, 2000));
     }
   }, [params.text]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // From the widget's mic, Siri or the Control Center button: start listening straight away, once.
+  const listened = useRef(false);
+  useEffect(() => {
+    if (one(params.listen) === "1" && dictation.supported && !listened.current) {
+      listened.current = true;
+      dictation.start();
+    }
+  }, [params.listen, dictation.supported]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const undo = (r: AssistantResult) => {
     assistant.undo(r);
