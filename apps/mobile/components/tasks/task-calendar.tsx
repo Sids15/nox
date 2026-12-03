@@ -474,8 +474,8 @@ export function TaskCalendar({
             const s = timeToMinutes(p.task.due_time!);
             return { title: p.task.title.slice(0, 80), start: minutesToTime(s), end: minutesToTime(s + lengthOf(p.task)) };
           }),
-        // Google Calendar events: only that the time is taken — their titles aren't sent.
-        ...busyFrom(day).map(([s, e]) => ({ title: "Busy", start: minutesToTime(s), end: minutesToTime(Math.min(e, 24 * 60 - 1)) })),
+        // Google Calendar data never goes to the AI (Google's Limited Use rules): checkPlan below moves
+        // anything that lands on an event to the next free gap, on the device.
       ],
       tasks: offered.map((t) => ({
         id: t.id,

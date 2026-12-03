@@ -126,7 +126,8 @@ export interface PlacedTask {
 /**
  * Check a suggested plan (from Nox AI) against the real day before showing it: keep only placements
  * of tasks that were offered, each once, on a valid time, inside the working hours, not before
- * `notBefore`, and clashing with neither what's already scheduled nor an earlier kept placement.
+ * `notBefore`. A placement that clashes with what's already scheduled, an earlier kept placement or
+ * `extraBusy` moves to the next free gap after its suggested time, or is left out if there's none.
  * Lengths are clamped to 5 min–12 h; a start is snapped up to `step`. Order is by start time.
  */
 export function checkPlan(
@@ -145,10 +146,14 @@ export function checkPlan(
     const start = Math.ceil(timeToMinutes(slot.start) / step) * step;
     const end = start + minutes;
     if (start < dayStart || end > dayEnd || start < notBefore) continue;
-    if (busy.some(([s, e]) => start < e && end > s)) continue;
-    busy.push([start, end]);
+    // A clash moves the task to the next free gap after the time it was given (the model doesn't see
+    // calendar events, so landing on one is expected); no gap before the day ends leaves it out.
+    const at = busy.some(([s, e]) => start < e && end > s) ? firstFree(busy, minutes, { dayStart, dayEnd, notBefore: start, step }) : minutesToTime(start);
+    if (!at) continue;
+    const from = timeToMinutes(at);
+    busy.push([from, from + minutes]);
     seen.add(slot.id);
-    out.push({ id: slot.id, time: minutesToTime(start), minutes });
+    out.push({ id: slot.id, time: at, minutes });
   }
   return out.sort((a, b) => a.time.localeCompare(b.time));
 }

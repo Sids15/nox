@@ -130,16 +130,28 @@ describe("checkPlan", () => {
     ]);
   });
 
-  test("drops clashes, unknown ids, repeats, bad times and anything outside the hours", () => {
+  test("a clash moves to the next free gap after the suggested time", () => {
     expect(
       checkPlan([meeting], [a, b], [
-        { id: "a", start: "11:30", minutes: 30 }, // clashes with the meeting
+        { id: "a", start: "11:30", minutes: 30 }, // clashes with the meeting → 12:00
+        { id: "b", start: "11:45", minutes: 30 }, // clashes with the meeting and the moved "a" → 12:30
+      ], opts),
+    ).toEqual([
+      { id: "a", time: "12:00", minutes: 30 },
+      { id: "b", time: "12:30", minutes: 30 },
+    ]);
+    // No gap before the day ends: left out.
+    expect(checkPlan([meeting], [a], [{ id: "a", start: "11:00", minutes: 60 * 7 }], opts)).toEqual([]);
+  });
+
+  test("drops unknown ids, repeats, bad times and anything outside the hours", () => {
+    expect(
+      checkPlan([meeting], [a, b], [
         { id: "x", start: "14:00", minutes: 30 }, // not offered
         { id: "b", start: "09:30", minutes: 30 }, // before notBefore
         { id: "b", start: "17:45", minutes: 30 }, // runs past the day
         { id: "b", start: "25:00", minutes: 30 }, // not a time
         { id: "a", start: "14:00", minutes: 60 },
-        { id: "b", start: "14:30", minutes: 30 }, // overlaps the kept "a"
         { id: "a", start: "16:00", minutes: 30 }, // "a" already placed
       ], opts),
     ).toEqual([{ id: "a", time: "14:00", minutes: 60 }]);
@@ -243,6 +255,8 @@ describe("extra busy time (calendar events)", () => {
   });
   test("free slots and checked AI plans skip events too", () => {
     expect(findFreeSlot([], 30, { ...opts, extraBusy: [[540, 570]] })).toBe("09:30");
-    expect(checkPlan([], [mk({ id: "a" })], [{ id: "a", start: "09:00", minutes: 30 }], { ...opts, extraBusy: [[540, 600]] })).toEqual([]);
+    expect(checkPlan([], [mk({ id: "a" })], [{ id: "a", start: "09:00", minutes: 30 }], { ...opts, extraBusy: [[540, 600]] })).toEqual([
+      { id: "a", time: "10:00", minutes: 30 },
+    ]);
   });
 });
