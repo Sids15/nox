@@ -27,7 +27,6 @@ import { ActivityIndicator, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { initSentry } from "../lib/sentry";
 import { DialogHost } from "../components/dialog-host";
 import { SyncChrome } from "../components/sync-banner";
 import { useAuthDeepLink } from "../lib/use-auth-deeplink";
@@ -44,7 +43,6 @@ import { DesktopWidget } from "../components/widget/desktop-widget";
 /** This window is the desktop widget (a second Tauri window), not the app. Fixed for its lifetime. */
 const WIDGET_WINDOW = isWidgetWindow();
 
-initSentry();
 // Wire real connectivity so offline writes pause (queue) instead of failing, and register every
 // write's network function by key so a persisted, queued write can resume after an app restart.
 setupOnlineManager();
