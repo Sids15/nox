@@ -39,6 +39,12 @@ export default function PrivacyScreen() {
           ],
         },
         {
+          heading: "Speaking to Nox",
+          body: [
+            "When you tap a mic to dictate (Talk to Nox, the brain dump, a task or a note), your words are turned into text by your device's own speech recognition — Apple's on iPhone, iPad and Safari, Google's on Android and Chrome. Where your phone can do it on the device, Nox asks it to, and the audio never leaves the phone; otherwise that service transcribes it under its own privacy terms. Nox receives only the text, and never records or keeps the audio. Voice notes you choose to record are different: they're saved with the note.",
+          ],
+        },
+        {
           heading: "Nox AI",
           body: [
             "AI features are optional. Before the first one sends anything, Nox asks your permission; you can switch Nox AI off any time in Settings, which withdraws it. When you use a feature — planning your day, the brain dump, note help, Ask Nox — only what that feature needs is sent to the AI model (Google's Gemini), and only at the moment you tap it. When you plan with Google Calendar connected, only the times of your events are sent, never their titles. Your account details are never sent.",

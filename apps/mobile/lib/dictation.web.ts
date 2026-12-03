@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import type { Dictation } from "./dictation";
+import type { Dictation } from "./dictation-types";
 
-export type { Dictation } from "./dictation";
+export type { Dictation } from "./dictation-types";
 
 // The Web Speech API isn't in TypeScript's DOM lib; describe the part we use.
 interface SpeechResult {
