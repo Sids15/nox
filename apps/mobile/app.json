@@ -16,7 +16,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.nox.app",
+      "bundleIdentifier": "in.nox.app",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Nox uses the microphone only when you record a voice note or dictate.",
         "NSPhotoLibraryUsageDescription": "Nox opens your photos only when you choose a picture to attach to a note or idea.",
@@ -24,7 +24,7 @@
       }
     },
     "android": {
-      "package": "com.nox.app",
+      "package": "in.nox.app",
       "adaptiveIcon": {
         "backgroundColor": "#0C0C13",
         "foregroundImage": "./assets/android-icon-foreground.png",
