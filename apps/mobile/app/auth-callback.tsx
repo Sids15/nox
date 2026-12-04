@@ -80,6 +80,10 @@ export default function AuthCallback() {
           If you just confirmed your email, it's confirmed. This browser couldn't sign you in on its own — that happens when the email
           opens in a different browser or window from the one you signed up in. Sign in with your email and password to carry on.
         </Text>
+        <Text className="text-ink-3 mt-3 max-w-[360px] text-center text-[13px] leading-[19px]">
+          Resetting your password? Open the newest reset email in the same browser you asked from, or ask for a new link: Sign in → Forgot
+          password.
+        </Text>
         <Pressable
           onPress={() => router.replace("/(auth)/login")}
           accessibilityRole="button"
