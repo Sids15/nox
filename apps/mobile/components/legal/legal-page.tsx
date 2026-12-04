@@ -21,11 +21,11 @@ export function LegalPage({ title, updated, intro, sections }: { title: string; 
           <View className="px-screen h-[56px] flex-row items-center gap-2" style={{ maxWidth: 760, width: "100%", alignSelf: "center" }}>
             <Pressable
               onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-              hitSlop={6}
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Back"
               style={pressScale}
-              className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]"
+              className="hover:bg-chip active:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]"
             >
               <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
             </Pressable>

@@ -165,13 +165,13 @@ export default function IdeasScreen() {
         </View>
         <View className="flex-row items-center gap-1.5 pt-1">
           <View ref={filterRef} collapsable={false}>
-            <Pressable hitSlop={6}
+            <Pressable hitSlop={8}
               onPress={() => setFilterOpen((v) => !v)}
               accessibilityRole="button"
               accessibilityLabel="Filters"
               accessibilityState={{ expanded: filterOpen }}
               style={pressScale}
-              className={`h-[34px] w-[34px] items-center justify-center rounded-[10px] ${filterOpen || filtersActive ? "bg-accent/[0.14]" : "hover:bg-chip"}`}
+              className={`h-[34px] w-[34px] items-center justify-center rounded-[10px] ${filterOpen || filtersActive ? "bg-accent/[0.14]" : "hover:bg-chip active:bg-chip"}`}
             >
               <ListFilter size={17} color={filterOpen || filtersActive ? c.accent : c.ink2} strokeWidth={2} />
             </Pressable>
@@ -265,10 +265,10 @@ export default function IdeasScreen() {
               setShow("active");
               setPriority("all");
             }}
-            hitSlop={6}
+            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Clear filters"
-            className="hover:bg-chip h-6 w-6 items-center justify-center rounded-full"
+            className="hover:bg-chip active:bg-chip h-6 w-6 items-center justify-center rounded-full"
           >
             <X size={13} color={c.ink3} strokeWidth={2.4} />
           </Pressable>
@@ -334,7 +334,7 @@ export default function IdeasScreen() {
                   onPress={() => onCreate(s.key)}
                   accessibilityRole="button"
                   accessibilityLabel={`New idea in ${s.label}`}
-                  className="hover:bg-chip -mt-2.5 h-7 w-7 items-center justify-center rounded-[8px]"
+                  className="hover:bg-chip active:bg-chip -mt-2.5 h-7 w-7 items-center justify-center rounded-[8px]"
                 >
                   <Plus size={14} color={c.ink3} strokeWidth={2.2} />
                 </Pressable>

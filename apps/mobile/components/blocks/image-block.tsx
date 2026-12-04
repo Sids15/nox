@@ -33,7 +33,7 @@ export function ImageBlock({ block, onRemove }: { block: ImgBlock; onRemove: () 
       )}
       <Pressable
         onPress={remove}
-        hitSlop={6}
+        hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel="Remove picture"
         className="absolute right-2 top-2 h-7 w-7 items-center justify-center rounded-full bg-black/55"

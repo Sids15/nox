@@ -60,7 +60,7 @@ export function BookmarkletLink() {
           });
         }}
         accessibilityRole="button"
-        className="hover:bg-chip h-[30px] justify-center rounded-[8px] px-2.5"
+        className="hover:bg-chip active:bg-chip h-[30px] justify-center rounded-[8px] px-2.5"
       >
         <Text className="text-ink-2 text-[13px] font-medium">{copied ? "Copied" : "Copy"}</Text>
       </Pressable>

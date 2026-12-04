@@ -54,11 +54,11 @@ export function EditorTopBar({
       <View className="flex-1 flex-row items-center gap-2">
         <Pressable
           onPress={onBack}
-          hitSlop={6}
+          hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={`Back to ${backLabel.toLowerCase()}`}
           style={pressScale}
-          className="hover:bg-chip -ml-2 h-[34px] flex-row items-center gap-0.5 rounded-[10px] pl-1 pr-2.5"
+          className="hover:bg-chip active:bg-chip -ml-2 h-[34px] flex-row items-center gap-0.5 rounded-[10px] pl-1 pr-2.5"
         >
           <ChevronLeft size={19} color={c.ink2} strokeWidth={2.2} />
           <Text className="text-ink-2 text-[14px] font-semibold">{backLabel}</Text>
@@ -73,11 +73,11 @@ export function EditorTopBar({
       <View ref={ref} collapsable={false}>
         <Pressable
           onPress={() => setOpen(true)}
-          hitSlop={6}
+          hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="More options"
           style={pressScale}
-          className={`h-[34px] w-[34px] items-center justify-center rounded-[10px] ${open ? "bg-chip" : "hover:bg-chip"}`}
+          className={`h-[34px] w-[34px] items-center justify-center rounded-[10px] ${open ? "bg-chip" : "hover:bg-chip active:bg-chip"}`}
         >
           <MoreHorizontal size={19} color={c.ink2} strokeWidth={2} />
         </Pressable>

@@ -154,7 +154,7 @@ function Fold({
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         accessibilityLabel={`${title}, ${count}`}
-        className="border-line hover:bg-surface flex-row items-center gap-1.5 rounded-t-[6px] border-b pb-2 pl-1 pt-1"
+        className="border-line hover:bg-surface active:bg-chip flex-row items-center gap-1.5 rounded-t-[6px] border-b pb-2 pl-1 pt-1"
       >
         <Chevron size={15} color={c.ink3} strokeWidth={2.2} />
         <Text className="text-ink-2 text-[14px] font-bold tracking-[-0.01em]">
@@ -384,12 +384,12 @@ export default function TasksScreen() {
         <View className={`flex-row items-center pt-1 ${isDesktop ? "gap-1.5" : "gap-0.5"}`}>
           {/* List or calendar. Phones: one button that flips between them (room for the title). */}
           {!isDesktop ? (
-            <Pressable hitSlop={6}
+            <Pressable hitSlop={8}
               onPress={() => setCalendar({ view: inCalendar ? "list" : lastCalendar.current })}
               accessibilityRole="button"
               accessibilityLabel={inCalendar ? "Show as a list" : "Show the calendar"}
               style={pressScale}
-              className="hover:bg-chip h-[34px] w-[34px] items-center justify-center rounded-[10px]"
+              className="hover:bg-chip active:bg-chip h-[34px] w-[34px] items-center justify-center rounded-[10px]"
             >
               {inCalendar ? <List size={17} color={c.ink2} strokeWidth={2} /> : <CalendarDays size={17} color={c.ink2} strokeWidth={2} />}
             </Pressable>
@@ -419,14 +419,14 @@ export default function TasksScreen() {
           )}
           {!inCalendar && (
           <View ref={filterRef} collapsable={false}>
-            <Pressable hitSlop={6}
+            <Pressable hitSlop={8}
               onPress={() => setFiltersOpen((v) => !v)}
               accessibilityRole="button"
               accessibilityLabel="Filters"
               accessibilityState={{ expanded: filtersOpen }}
               style={pressScale}
               className={`h-[34px] w-[34px] items-center justify-center rounded-[10px] ${
-                filtersOpen || filtersActive ? "bg-accent/[0.14]" : "hover:bg-chip"
+                filtersOpen || filtersActive ? "bg-accent/[0.14]" : "hover:bg-chip active:bg-chip"
               }`}
             >
               <ListFilter size={17} color={filtersOpen || filtersActive ? c.accent : c.ink2} strokeWidth={2} />
@@ -439,7 +439,7 @@ export default function TasksScreen() {
               accessibilityRole="button"
               accessibilityLabel="Plan my week: fit tasks into your free time"
               style={pressScale}
-              className="hover:bg-chip h-[34px] flex-row items-center gap-1.5 rounded-[10px] px-2.5"
+              className="hover:bg-chip active:bg-chip h-[34px] flex-row items-center gap-1.5 rounded-[10px] px-2.5"
             >
               <CalendarClock size={16} color={c.ink2} strokeWidth={2} />
               {!tight && <Text className="text-ink-2 text-[13px] font-semibold">Plan week</Text>}
@@ -478,10 +478,10 @@ export default function TasksScreen() {
           ))}
           <Pressable
             onPress={() => setFilters(DEFAULT_FILTERS)}
-            hitSlop={6}
+            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Clear filters"
-            className="hover:bg-chip ml-0.5 h-6 w-6 items-center justify-center rounded-full"
+            className="hover:bg-chip active:bg-chip ml-0.5 h-6 w-6 items-center justify-center rounded-full"
           >
             <X size={13} color={c.ink3} strokeWidth={2.4} />
           </Pressable>
@@ -500,7 +500,7 @@ export default function TasksScreen() {
         onPress={createAndOpen}
         accessibilityRole="button"
         accessibilityLabel={`Add a task for ${dayWord}`}
-        className="hover:bg-surface mt-3 min-h-[48px] flex-row items-center rounded-[10px] pl-1 pr-3"
+        className="hover:bg-surface active:bg-chip mt-3 min-h-[48px] flex-row items-center rounded-[10px] pl-1 pr-3"
       >
         <View className="bg-accent/[0.14] h-[21px] w-[21px] items-center justify-center rounded-full">
           <Plus size={13} color={c.accent} strokeWidth={2.6} />
@@ -535,7 +535,7 @@ export default function TasksScreen() {
               count={sections.overdue.length}
               tone="overdue"
               action={
-                <Pressable onPress={moveOverdueToToday} hitSlop={6} accessibilityRole="button" className="hover:bg-chip rounded-[7px] px-2 py-1">
+                <Pressable onPress={moveOverdueToToday} hitSlop={8} accessibilityRole="button" className="hover:bg-chip active:bg-chip rounded-[7px] px-2 py-1">
                   <Text className="text-accent text-[13px] font-semibold">Move to today</Text>
                 </Pressable>
               }

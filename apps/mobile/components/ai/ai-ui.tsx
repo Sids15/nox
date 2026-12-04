@@ -59,7 +59,7 @@ export function AiPanel({ title, onClose, children, footer }: { title: string; o
         <Sparkles size={13} color={c.accent} strokeWidth={2.2} />
         <Text className="text-ink flex-1 text-[14px] font-semibold">{title}</Text>
         {onClose && (
-          <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Dismiss" className="hover:bg-chip -mr-1 h-6 w-6 items-center justify-center rounded-full">
+          <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Dismiss" className="hover:bg-chip active:bg-chip -mr-1 h-6 w-6 items-center justify-center rounded-full">
             <X size={13} color={c.ink3} strokeWidth={2} />
           </Pressable>
         )}
@@ -81,7 +81,7 @@ export function ReportAi() {
       onPress={() => void Linking.openURL(`mailto:hello@nox-app.in?subject=${encodeURIComponent("Report an AI answer")}&body=${encodeURIComponent("What was wrong or offensive about the answer:\n")}`)}
       accessibilityRole="link"
       accessibilityLabel="Report this AI answer"
-      hitSlop={6}
+      hitSlop={8}
       className="mt-2 self-start"
     >
       <Text className="text-ink-3 text-[11px] underline">AI can be wrong · Report</Text>
@@ -96,7 +96,7 @@ export function AiAction({ label, onPress, primary }: { label: string; onPress: 
       onPress={onPress}
       accessibilityRole="button"
       style={pressScale}
-      className={`h-[32px] justify-center rounded-[8px] px-3 ${primary ? "bg-accent hover:opacity-90" : "hover:bg-chip"}`}
+      className={`h-[32px] justify-center rounded-[8px] px-3 ${primary ? "bg-accent hover:opacity-90" : "hover:bg-chip active:bg-chip"}`}
     >
       <Text className={`text-[13px] font-semibold ${primary ? "text-on-accent" : "text-ink-2"}`}>{label}</Text>
     </Pressable>

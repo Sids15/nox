@@ -49,7 +49,7 @@ export function AudioBlock({ block, onRemove }: { block: AudioB; onRemove: () =>
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Delete voice note"
-          className="hover:bg-chip -mr-1.5 h-7 w-7 items-center justify-center rounded-[8px]"
+          className="hover:bg-chip active:bg-chip -mr-1.5 h-7 w-7 items-center justify-center rounded-[8px]"
         >
           <X size={14} color={c.ink3} strokeWidth={2.2} />
         </Pressable>
@@ -101,19 +101,19 @@ export function AudioBlock({ block, onRemove }: { block: AudioB; onRemove: () =>
             onPress={() => p.setRate(RATES[(RATES.indexOf(p.rate) + 1) % RATES.length]!)}
             accessibilityRole="button"
             accessibilityLabel={`Playback speed ${p.rate}×`}
-            className="hover:bg-chip h-8 min-w-[44px] items-center justify-center rounded-[8px] px-2"
+            className="hover:bg-chip active:bg-chip h-8 min-w-[44px] items-center justify-center rounded-[8px] px-2"
           >
             <Text style={TABULAR} className="text-ink-2 text-[13px] font-semibold">
               {p.rate}×
             </Text>
           </Pressable>
           <View className="flex-row items-center gap-3">
-            <Pressable hitSlop={6}
+            <Pressable hitSlop={8}
               onPress={() => p.skip(-15000)}
               disabled={!source}
               accessibilityRole="button"
               accessibilityLabel="Back 15 seconds"
-              className="hover:bg-chip h-9 w-9 items-center justify-center rounded-full"
+              className="hover:bg-chip active:bg-chip h-9 w-9 items-center justify-center rounded-full"
             >
               <RotateCcw size={20} color={c.ink2} strokeWidth={2} />
               <Text className="text-ink-2 absolute text-[7px] font-bold" style={{ top: 14 }}>
@@ -134,12 +134,12 @@ export function AudioBlock({ block, onRemove }: { block: AudioB; onRemove: () =>
                 <Play size={17} color={c.onAccent} fill={c.onAccent} style={{ marginLeft: 2, opacity: source ? 1 : 0.5 }} />
               )}
             </Pressable>
-            <Pressable hitSlop={6}
+            <Pressable hitSlop={8}
               onPress={() => p.skip(15000)}
               disabled={!source}
               accessibilityRole="button"
               accessibilityLabel="Forward 15 seconds"
-              className="hover:bg-chip h-9 w-9 items-center justify-center rounded-full"
+              className="hover:bg-chip active:bg-chip h-9 w-9 items-center justify-center rounded-full"
             >
               <RotateCw size={20} color={c.ink2} strokeWidth={2} />
               <Text className="text-ink-2 absolute text-[7px] font-bold" style={{ top: 14 }}>

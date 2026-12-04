@@ -79,7 +79,7 @@ function PrimaryButton({ label, onPress, disabled, icon }: { label: string; onPr
 
 function GhostButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={pressScale} className="hover:bg-chip h-[44px] items-center justify-center rounded-[12px] px-4">
+    <Pressable onPress={onPress} accessibilityRole="button" style={pressScale} className="hover:bg-chip active:bg-chip h-[44px] items-center justify-center rounded-[12px] px-4">
       <Text className="text-ink-2 text-[15px] font-semibold">{label}</Text>
     </Pressable>
   );
@@ -426,7 +426,7 @@ function Onboarding() {
             accessibilityRole="button"
             accessibilityLabel={`Use example: ${e}`}
             style={pressScale}
-            className="border-line hover:bg-surface rounded-pill border px-3 py-[7px]"
+            className="border-line hover:bg-surface active:bg-chip rounded-pill border px-3 py-[7px]"
           >
             <Text className="text-ink-2 text-[13px]">{e}</Text>
           </Pressable>
@@ -524,7 +524,7 @@ function Onboarding() {
               ))}
             </View>
             {!last && step > 0 ? (
-              <Pressable onPress={finish} hitSlop={8} accessibilityRole="button" className="hover:bg-chip rounded-[8px] px-2 py-1">
+              <Pressable onPress={finish} hitSlop={8} accessibilityRole="button" className="hover:bg-chip active:bg-chip rounded-[8px] px-2 py-1">
                 <Text className="text-ink-3 text-[14px] font-semibold">Skip</Text>
               </Pressable>
             ) : (
@@ -551,7 +551,7 @@ function Onboarding() {
                 accessibilityRole="button"
                 accessibilityLabel="Back"
                 style={pressScale}
-                className="hover:bg-chip h-[50px] w-[50px] items-center justify-center rounded-[12px]"
+                className="hover:bg-chip active:bg-chip h-[50px] w-[50px] items-center justify-center rounded-[12px]"
               >
                 <ArrowLeft size={19} color={c.ink2} strokeWidth={2.2} />
               </Pressable>

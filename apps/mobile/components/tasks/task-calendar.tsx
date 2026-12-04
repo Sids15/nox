@@ -325,7 +325,7 @@ export function TaskCalendar({
       <Pressable
         onPress={() => !p.projected && toggleTask.mutate({ id: p.task.id, status: done ? "pending" : "complete" })}
         disabled={p.projected}
-        hitSlop={6}
+        hitSlop={8}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: done, disabled: p.projected }}
         accessibilityLabel={`Complete ${p.task.title}`}
@@ -534,14 +534,14 @@ export function TaskCalendar({
     <View ref={rootRef} collapsable={false} className="flex-1">
       {/* Toolbar */}
       <View className="px-screen flex-row items-center gap-1 pb-3">
-        <Pressable hitSlop={6} onPress={() => onFocus(addDays(focus, -step))} accessibilityRole="button" accessibilityLabel="Previous" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[9px]">
+        <Pressable hitSlop={8} onPress={() => onFocus(addDays(focus, -step))} accessibilityRole="button" accessibilityLabel="Previous" className="hover:bg-chip active:bg-chip h-8 w-8 items-center justify-center rounded-[9px]">
           <ChevronLeft size={18} color={c.ink2} strokeWidth={2.2} />
         </Pressable>
-        <Pressable hitSlop={6} onPress={() => onFocus(addDays(focus, step))} accessibilityRole="button" accessibilityLabel="Next" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[9px]">
+        <Pressable hitSlop={8} onPress={() => onFocus(addDays(focus, step))} accessibilityRole="button" accessibilityLabel="Next" className="hover:bg-chip active:bg-chip h-8 w-8 items-center justify-center rounded-[9px]">
           <ChevronRight size={18} color={c.ink2} strokeWidth={2.2} />
         </Pressable>
         {!days.includes(today) && (
-          <Pressable onPress={() => onFocus(today)} accessibilityRole="button" className="hover:bg-chip border-line ml-1 h-8 justify-center rounded-[9px] border px-2.5">
+          <Pressable onPress={() => onFocus(today)} accessibilityRole="button" className="hover:bg-chip active:bg-chip border-line ml-1 h-8 justify-center rounded-[9px] border px-2.5">
             <Text className="text-ink-2 text-[13px] font-semibold">Today</Text>
           </Pressable>
         )}
@@ -581,7 +581,7 @@ export function TaskCalendar({
               : "Fit anytime tasks into the free time, highest priority first",
           } as object)}
           style={pressScale}
-          className={`h-8 flex-row items-center gap-1.5 rounded-[9px] px-2.5 ${planCount || planWithAi ? "hover:bg-chip" : "opacity-40"}`}
+          className={`h-8 flex-row items-center gap-1.5 rounded-[9px] px-2.5 ${planCount || planWithAi ? "hover:bg-chip active:bg-chip" : "opacity-40"}`}
         >
           {aiPlan.busy ? (
             <ActivityIndicator size="small" color={c.accent} style={{ transform: [{ scale: 0.7 }] }} />
@@ -595,12 +595,12 @@ export function TaskCalendar({
           )}
         </Pressable>
         <View ref={gearRef} collapsable={false}>
-          <Pressable hitSlop={6}
+          <Pressable hitSlop={8}
             onPress={() => setSettingsOpen(true)}
             accessibilityRole="button"
             accessibilityLabel="Calendar settings"
             style={pressScale}
-            className={`h-8 w-8 items-center justify-center rounded-[9px] ${settingsOpen ? "bg-chip" : "hover:bg-chip"}`}
+            className={`h-8 w-8 items-center justify-center rounded-[9px] ${settingsOpen ? "bg-chip" : "hover:bg-chip active:bg-chip"}`}
           >
             <Settings2 size={16} color={c.ink2} strokeWidth={2} />
           </Pressable>
@@ -722,13 +722,13 @@ export function TaskCalendar({
                       setTrayOpen(true);
                     }}
                     accessibilityRole="button"
-                    className="hover:bg-chip self-start rounded-[6px] px-1.5 py-0.5"
+                    className="hover:bg-chip active:bg-chip self-start rounded-[6px] px-1.5 py-0.5"
                   >
                     <Text className="text-ink-2 text-[12px] font-semibold">+{all.length - list.length} more</Text>
                   </Pressable>
                 )}
                 {all.length === 0 && (
-                  <Pressable onPress={() => onCreateAt(d, null)} className="hover:bg-chip flex-1 items-center justify-center rounded-[6px]" accessibilityLabel={`Add an anytime task on ${d}`}>
+                  <Pressable onPress={() => onCreateAt(d, null)} className="hover:bg-chip active:bg-chip flex-1 items-center justify-center rounded-[6px]" accessibilityLabel={`Add an anytime task on ${d}`}>
                     <Plus size={13} color={c.line} strokeWidth={2} />
                   </Pressable>
                 )}
@@ -936,13 +936,13 @@ function Stepper({ label, value, onDec, onInc }: { label: string; value: string;
   return (
     <View className="flex-row items-center px-2.5 py-1.5">
       <Text className="text-ink flex-1 text-[14px]">{label}</Text>
-      <Pressable onPress={onDec} accessibilityRole="button" accessibilityLabel={`Earlier ${label.toLowerCase()}`} className="hover:bg-chip h-7 w-7 items-center justify-center rounded-[7px]">
+      <Pressable onPress={onDec} accessibilityRole="button" accessibilityLabel={`Earlier ${label.toLowerCase()}`} className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-[7px]">
         <Minus size={13} color={c.ink2} strokeWidth={2.4} />
       </Pressable>
       <Text style={TABULAR} className="text-ink w-[54px] text-center text-[13px] font-semibold">
         {value}
       </Text>
-      <Pressable onPress={onInc} accessibilityRole="button" accessibilityLabel={`Later ${label.toLowerCase()}`} className="hover:bg-chip h-7 w-7 items-center justify-center rounded-[7px]">
+      <Pressable onPress={onInc} accessibilityRole="button" accessibilityLabel={`Later ${label.toLowerCase()}`} className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-[7px]">
         <Plus size={13} color={c.ink2} strokeWidth={2.4} />
       </Pressable>
     </View>
@@ -952,7 +952,7 @@ function Stepper({ label, value, onDec, onInc }: { label: string; value: string;
 function Toggle({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   const c = useThemeColors();
   return (
-    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} className="hover:bg-chip flex-row items-center rounded-[8px] px-2.5 py-2">
+    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} className="hover:bg-chip active:bg-chip flex-row items-center rounded-[8px] px-2.5 py-2">
       <Text className="text-ink flex-1 text-[14px]">{label}</Text>
       <View style={{ width: 30, height: 18, borderRadius: 99, padding: 2, alignItems: on ? "flex-end" : "flex-start", backgroundColor: on ? c.accent : c.chip, borderWidth: on ? 0 : 1, borderColor: c.line }}>
         <View style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: on ? "#fff" : c.ink3 }} />

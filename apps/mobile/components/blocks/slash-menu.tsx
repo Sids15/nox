@@ -22,7 +22,7 @@ export function SlashMenu({ query, onPick, hasImage }: { query: string; onPick: 
     <View className="border-line bg-elev self-start rounded-[12px] border p-1.5" style={{ width: 280, maxWidth: "100%" }} accessibilityRole="menu" accessibilityLabel="Add a block">
       <Text className="text-ink-3 px-2 pb-1 pt-0.5 text-[12px] font-medium">Add a block</Text>
       {items.map(({ key, label, hint, Icon }) => (
-        <Pressable key={key} onPress={() => onPick(key)} accessibilityRole="menuitem" className="hover:bg-chip min-h-[40px] flex-row items-center gap-2.5 rounded-[8px] px-2">
+        <Pressable key={key} onPress={() => onPick(key)} accessibilityRole="menuitem" className="hover:bg-chip active:bg-chip min-h-[40px] flex-row items-center gap-2.5 rounded-[8px] px-2">
           <View className="border-line bg-surface h-7 w-7 items-center justify-center rounded-[7px] border">
             <Icon size={14} color={c.ink2} strokeWidth={2} />
           </View>

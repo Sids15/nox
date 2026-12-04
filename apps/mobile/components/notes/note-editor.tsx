@@ -233,7 +233,7 @@ export function NoteEditor({ id, onClose }: { id: string; onClose: () => void })
                         onPress={() => setFolderOpen(true)}
                         accessibilityRole="button"
                         accessibilityLabel={`Folder: ${folderName ?? "None"}`}
-                        className={`-ml-2 h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2 ${folderOpen ? "bg-chip" : "hover:bg-chip"}`}
+                        className={`-ml-2 h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2 ${folderOpen ? "bg-chip" : "hover:bg-chip active:bg-chip"}`}
                       >
                         {note.folder_id ? <Folder size={14} color={c.ink2} strokeWidth={2} /> : <Inbox size={14} color={c.ink3} strokeWidth={2} />}
                         <Text className={`text-[14px] ${note.folder_id ? "text-ink font-medium" : "text-ink-3"}`}>{folderName ?? "No folder"}</Text>

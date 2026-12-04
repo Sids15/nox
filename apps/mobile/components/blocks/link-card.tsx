@@ -40,10 +40,10 @@ export function LinkCard({ block, onRemove }: { block: LinkBlock; onRemove: () =
           e.stopPropagation?.();
           onRemove();
         }}
-        hitSlop={6}
+        hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel="Remove link"
-        className="hover:bg-chip h-7 w-7 items-center justify-center rounded-[8px]"
+        className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-[8px]"
       >
         <X size={14} color={c.ink3} strokeWidth={2.2} />
       </Pressable>

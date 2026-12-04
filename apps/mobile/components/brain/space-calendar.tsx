@@ -78,14 +78,14 @@ export function SpaceCalendar({ space }: { space: Space }) {
             setPicked(today);
           }}
           accessibilityRole="button"
-          className="hover:bg-chip rounded-[8px] px-2.5 py-1"
+          className="hover:bg-chip active:bg-chip rounded-[8px] px-2.5 py-1"
         >
           <Text className="text-ink-2 text-[13px] font-medium">Today</Text>
         </Pressable>
-        <Pressable hitSlop={6} onPress={() => shift(-1)} accessibilityRole="button" accessibilityLabel="Previous month" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]">
+        <Pressable hitSlop={8} onPress={() => shift(-1)} accessibilityRole="button" accessibilityLabel="Previous month" className="hover:bg-chip active:bg-chip h-8 w-8 items-center justify-center rounded-[8px]">
           <ChevronLeft size={16} color={c.ink2} strokeWidth={2.2} />
         </Pressable>
-        <Pressable hitSlop={6} onPress={() => shift(1)} accessibilityRole="button" accessibilityLabel="Next month" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]">
+        <Pressable hitSlop={8} onPress={() => shift(1)} accessibilityRole="button" accessibilityLabel="Next month" className="hover:bg-chip active:bg-chip h-8 w-8 items-center justify-center rounded-[8px]">
           <ChevronRight size={16} color={c.ink2} strokeWidth={2.2} />
         </Pressable>
       </View>
@@ -111,7 +111,7 @@ export function SpaceCalendar({ space }: { space: Space }) {
                   onPress={() => setPicked(key)}
                   accessibilityRole="button"
                   accessibilityLabel={`${key}, ${items.length} tasks`}
-                  className={`flex-1 p-1 ${i > 0 ? "border-line border-l" : ""} ${on ? "bg-accent/[0.08]" : "hover:bg-chip"}`}
+                  className={`flex-1 p-1 ${i > 0 ? "border-line border-l" : ""} ${on ? "bg-accent/[0.08]" : "hover:bg-chip active:bg-chip"}`}
                   style={{ height: cellH, opacity: inMonth ? 1 : 0.45 }}
                 >
                   <View className={`h-[20px] w-[20px] items-center justify-center rounded-full ${isToday ? "bg-accent" : ""}`}>
@@ -165,7 +165,7 @@ export function SpaceCalendar({ space }: { space: Space }) {
             onPress={() => setTimeOpen(true)}
             accessibilityRole="button"
             accessibilityLabel={time ? `Time ${formatTime12(time)}` : "Pick a time"}
-            className={`h-[28px] flex-row items-center gap-1 rounded-[8px] px-2 ${time ? "bg-accent/[0.12]" : "hover:bg-chip"}`}
+            className={`h-[28px] flex-row items-center gap-1 rounded-[8px] px-2 ${time ? "bg-accent/[0.12]" : "hover:bg-chip active:bg-chip"}`}
           >
             <Clock size={13} color={time ? c.accent : c.ink3} strokeWidth={2} />
             <Text style={TABULAR} className={`text-[13px] font-medium ${time ? "text-accent" : "text-ink-3"}`}>
@@ -180,7 +180,7 @@ export function SpaceCalendar({ space }: { space: Space }) {
           }}
           accessibilityRole="button"
           accessibilityLabel="Add a task with priority, repeat, length or reminders"
-          className="hover:bg-chip h-[28px] justify-center rounded-[8px] px-2"
+          className="hover:bg-chip active:bg-chip h-[28px] justify-center rounded-[8px] px-2"
         >
           {isDesktop ? <Text className="text-ink-2 text-[13px] font-medium">Details</Text> : <CalendarDays size={15} color={c.ink2} strokeWidth={2} />}
         </Pressable>
@@ -219,8 +219,8 @@ export function SpaceCalendar({ space }: { space: Space }) {
         dayTasks.map((t) => {
           const done = t.status === "complete";
           return (
-            <View key={t.id} className="hover:bg-chip -mx-2 flex-row items-center gap-2.5 rounded-[8px] px-2 py-2">
-              <Pressable onPress={() => toggle.mutate({ id: t.id, status: done ? "pending" : "complete" })} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={t.title}>
+            <View key={t.id} className="hover:bg-chip active:bg-chip -mx-2 flex-row items-center gap-2.5 rounded-[8px] px-2 py-2">
+              <Pressable onPress={() => toggle.mutate({ id: t.id, status: done ? "pending" : "complete" })} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={t.title}>
                 {done ? <CheckCircle2 size={17} color={c.accent} strokeWidth={2} /> : <Circle size={17} color={c.ink3} strokeWidth={2} />}
               </Pressable>
               <Pressable onPress={() => router.push(`/task/${t.id}`)} accessibilityRole="link" className="min-w-0 flex-1 flex-row items-center gap-2">

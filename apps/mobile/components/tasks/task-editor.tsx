@@ -72,11 +72,11 @@ export function TaskEditor({ id, onClose }: { id: string; onClose: () => void })
   const back = (
     <Pressable
       onPress={onClose}
-      hitSlop={6}
+      hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel="Back to tasks"
       style={pressScale}
-      className="hover:bg-chip -ml-2 h-[34px] flex-row items-center gap-0.5 rounded-[10px] pl-1 pr-2.5"
+      className="hover:bg-chip active:bg-chip -ml-2 h-[34px] flex-row items-center gap-0.5 rounded-[10px] pl-1 pr-2.5"
     >
       <ChevronLeft size={19} color={c.ink2} strokeWidth={2.2} />
       <Text className="text-ink-2 text-[14px] font-semibold">Tasks</Text>
@@ -166,7 +166,7 @@ export function TaskEditor({ id, onClose }: { id: string; onClose: () => void })
               accessibilityRole="button"
               accessibilityLabel="Focus on this task"
               style={pressScale}
-              className="hover:bg-chip h-[34px] flex-row items-center gap-1.5 rounded-[10px] px-2.5"
+              className="hover:bg-chip active:bg-chip h-[34px] flex-row items-center gap-1.5 rounded-[10px] px-2.5"
             >
               <Timer size={16} color={c.ink2} strokeWidth={2} />
               <Text className="text-ink-2 text-[13px] font-semibold">Focus</Text>
@@ -175,11 +175,11 @@ export function TaskEditor({ id, onClose }: { id: string; onClose: () => void })
           <View ref={menuRef} collapsable={false}>
             <Pressable
               onPress={() => setMenuOpen(true)}
-              hitSlop={6}
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="More options"
               style={pressScale}
-              className={`h-[34px] w-[34px] items-center justify-center rounded-[10px] ${menuOpen ? "bg-chip" : "hover:bg-chip"}`}
+              className={`h-[34px] w-[34px] items-center justify-center rounded-[10px] ${menuOpen ? "bg-chip" : "hover:bg-chip active:bg-chip"}`}
             >
               <MoreHorizontal size={19} color={c.ink2} strokeWidth={2} />
             </Pressable>

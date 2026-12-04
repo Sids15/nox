@@ -58,7 +58,7 @@ function Section({ section, compact, actions }: { section: WidgetSection; compac
           {section.items.length === 0 ? <Text className="text-ink-3 px-1 text-[13px]">Nothing left today.</Text> : null}
           {section.items.map((t) => (
             <View key={t.id} className={`flex-row items-center gap-2 rounded-[8px] px-1 ${rowPad}`}>
-              <Pressable onPress={() => actions.onToggleTask(t.id, !t.done)} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} accessibilityLabel={t.title}>
+              <Pressable onPress={() => actions.onToggleTask(t.id, !t.done)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} accessibilityLabel={t.title}>
                 {t.done ? <CircleCheck size={17} color={c.accent} strokeWidth={2} /> : <Circle size={17} color={c.ink3} strokeWidth={2} />}
               </Pressable>
               <Pressable onPress={() => actions.onOpen(`/task/${t.id}`)} className="hover:opacity-70 flex-1 flex-row items-center gap-2">
@@ -86,7 +86,7 @@ function Section({ section, compact, actions }: { section: WidgetSection; compac
           <Heading>Up next</Heading>
           {section.items.length === 0 ? <Text className="text-ink-3 px-1 text-[13px]">Nothing else at a set time today.</Text> : null}
           {section.items.map((t) => (
-            <Pressable key={t.id} onPress={() => actions.onOpen(`/task/${t.id}`)} className={`hover:bg-chip flex-row items-baseline gap-2.5 rounded-[8px] px-1 ${rowPad}`}>
+            <Pressable key={t.id} onPress={() => actions.onOpen(`/task/${t.id}`)} className={`hover:bg-chip active:bg-chip flex-row items-baseline gap-2.5 rounded-[8px] px-1 ${rowPad}`}>
               <Text style={TABULAR} className="text-accent w-[56px] text-[12px] font-semibold">
                 {formatTime12(t.time)}
               </Text>
@@ -103,11 +103,11 @@ function Section({ section, compact, actions }: { section: WidgetSection; compac
       return (
         <View>
           <Heading>{section.name}</Heading>
-          <Pressable onPress={() => actions.onOpen(`/space/${section.spaceId}`)} className="hover:bg-chip flex-row flex-wrap gap-1.5 rounded-[8px] px-1 py-1">
+          <Pressable onPress={() => actions.onOpen(`/space/${section.spaceId}`)} className="hover:bg-chip active:bg-chip flex-row flex-wrap gap-1.5 rounded-[8px] px-1 py-1">
             <Text className="text-ink-3 text-[13px]">Open space · {section.pages} pages</Text>
           </Pressable>
           {/* Add straight into this space: opens "Add to Nox" with the space picked. */}
-          <Pressable onPress={() => actions.onOpen(`/add?space=${section.spaceId}`)} accessibilityRole="button" className={`hover:bg-chip flex-row items-center gap-2 rounded-[8px] px-1 ${rowPad}`}>
+          <Pressable onPress={() => actions.onOpen(`/add?space=${section.spaceId}`)} accessibilityRole="button" className={`hover:bg-chip active:bg-chip flex-row items-center gap-2 rounded-[8px] px-1 ${rowPad}`}>
             <Plus size={13} color={c.accent} strokeWidth={2.2} />
             <Text numberOfLines={1} className="text-ink-2 flex-1 text-[13px]">
               Add to {section.name}
@@ -121,7 +121,7 @@ function Section({ section, compact, actions }: { section: WidgetSection; compac
           <Heading>Pinned</Heading>
           {section.items.length === 0 ? <Text className="text-ink-3 px-1 text-[13px]">Pin a note to see it here.</Text> : null}
           {section.items.map((n) => (
-            <Pressable key={n.id} onPress={() => actions.onOpen(`/note/${n.id}`)} className={`hover:bg-chip flex-row items-center gap-2 rounded-[8px] px-1 ${rowPad}`}>
+            <Pressable key={n.id} onPress={() => actions.onOpen(`/note/${n.id}`)} className={`hover:bg-chip active:bg-chip flex-row items-center gap-2 rounded-[8px] px-1 ${rowPad}`}>
               <FileText size={13} color={c.ink3} strokeWidth={2} />
               <Text numberOfLines={1} className="text-ink flex-1 text-[13px]">
                 {n.title}

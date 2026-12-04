@@ -74,7 +74,7 @@ export function SpaceGoal({ space, done, total, editable = true }: { space: Spac
           disabled={!editable}
           accessibilityRole="button"
           accessibilityLabel={has ? "Change the goal and deadline" : "Add a goal and deadline"}
-          className="hover:bg-chip -mx-1.5 flex-row items-center gap-1.5 rounded-[8px] px-1.5 py-1"
+          className="hover:bg-chip active:bg-chip -mx-1.5 flex-row items-center gap-1.5 rounded-[8px] px-1.5 py-1"
         >
           {has ? (
             <>
@@ -129,7 +129,7 @@ export function SpaceGoal({ space, done, total, editable = true }: { space: Spac
           <View className="mb-1 mt-3 flex-row items-center">
             <Text className="text-ink-3 flex-1 text-[12px] font-semibold">Deadline</Text>
             {space.due_date ? (
-              <Pressable onPress={() => setDue(null)} accessibilityRole="button" hitSlop={6}>
+              <Pressable onPress={() => setDue(null)} accessibilityRole="button" hitSlop={8}>
                 <Text className="text-ink-3 text-[12px] font-medium">Clear</Text>
               </Pressable>
             ) : null}

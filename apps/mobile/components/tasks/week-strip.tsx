@@ -53,28 +53,28 @@ export function WeekStrip({
               accessibilityRole="button"
               accessibilityLabel="Jump to today"
               style={pressScale}
-              className="hover:bg-chip mr-1 h-[28px] justify-center rounded-[8px] px-2.5"
+              className="hover:bg-chip active:bg-chip mr-1 h-[28px] justify-center rounded-[8px] px-2.5"
             >
               <Text className="text-accent text-[13px] font-semibold">Today</Text>
             </Pressable>
           )}
           <Pressable
             onPress={() => onSelect(addDays(selected, -7))}
-            hitSlop={6}
+            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Previous week"
             style={pressScale}
-            className="hover:bg-chip h-[28px] w-[28px] items-center justify-center rounded-[8px]"
+            className="hover:bg-chip active:bg-chip h-[28px] w-[28px] items-center justify-center rounded-[8px]"
           >
             <ChevronLeft size={16} color={c.ink2} strokeWidth={2.2} />
           </Pressable>
           <Pressable
             onPress={() => onSelect(addDays(selected, 7))}
-            hitSlop={6}
+            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Next week"
             style={pressScale}
-            className="hover:bg-chip h-[28px] w-[28px] items-center justify-center rounded-[8px]"
+            className="hover:bg-chip active:bg-chip h-[28px] w-[28px] items-center justify-center rounded-[8px]"
           >
             <ChevronRight size={16} color={c.ink2} strokeWidth={2.2} />
           </Pressable>
@@ -91,7 +91,7 @@ export function WeekStrip({
               key={day}
               onPress={() => onSelect(day)}
               style={pressScale}
-              className={`h-[58px] flex-1 items-center justify-center gap-1 rounded-[12px] ${isSelected ? "bg-accent" : "hover:bg-chip"}`}
+              className={`h-[58px] flex-1 items-center justify-center gap-1 rounded-[12px] ${isSelected ? "bg-accent" : "hover:bg-chip active:bg-chip"}`}
               accessibilityRole="button"
               accessibilityLabel={`${DOW_NAME[i]} ${dayOfMonth(day)}${isToday ? ", today" : ""}${hasOpen ? ", has open tasks" : ""}`}
               accessibilityState={{ selected: isSelected }}

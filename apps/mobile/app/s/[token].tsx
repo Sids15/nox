@@ -157,7 +157,7 @@ function PageView({ view }: { view: Extract<SharedView, { kind: "note" | "idea" 
               onPress={() => void openExternal(b.url)}
               accessibilityRole="link"
               style={pressScale}
-              className="border-line bg-surface hover:bg-chip flex-row items-center gap-3 rounded-[12px] border px-4 py-3"
+              className="border-line bg-surface hover:bg-chip active:bg-chip flex-row items-center gap-3 rounded-[12px] border px-4 py-3"
             >
               <View className="bg-chip h-9 w-9 items-center justify-center rounded-[8px]">
                 <Link2 size={16} color={c.ink2} strokeWidth={2} />
@@ -302,7 +302,7 @@ function Footer({ home }: { home: string }) {
         onPress={() => void Linking.openURL(home)}
         accessibilityRole="link"
         style={pressScale}
-        className="border-line hover:bg-chip mt-3 rounded-pill border px-4 py-2"
+        className="border-line hover:bg-chip active:bg-chip mt-3 rounded-pill border px-4 py-2"
       >
         <Text className="text-ink-2 text-[13px] font-semibold">Try Nox</Text>
       </Pressable>

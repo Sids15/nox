@@ -34,7 +34,7 @@ export function NoteRow({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      className={`rounded-[10px] px-3 py-2.5 ${selected ? "bg-accent/[0.1]" : "hover:bg-surface"}`}
+      className={`rounded-[10px] px-3 py-2.5 ${selected ? "bg-accent/[0.1]" : "hover:bg-surface active:bg-chip"}`}
     >
       <View className="flex-row items-center gap-1.5">
         {note.is_pinned && <Pin size={12} color={c.accent} fill={c.accent} strokeWidth={2} />}

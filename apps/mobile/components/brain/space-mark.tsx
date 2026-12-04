@@ -96,13 +96,13 @@ export function SpaceIconPicker({ value, onChange }: { value: string; onChange: 
         const Icon = SPACE_ICONS[key]!;
         const on = key === current;
         return (
-          <Pressable hitSlop={6}
+          <Pressable hitSlop={8}
             key={key}
             onPress={() => onChange(key)}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
             accessibilityLabel={key.replace(/-\d$/, "").replace(/-/g, " ")}
-            className={`h-9 w-9 items-center justify-center rounded-[9px] ${on ? "bg-accent/[0.14]" : "hover:bg-chip"}`}
+            className={`h-9 w-9 items-center justify-center rounded-[9px] ${on ? "bg-accent/[0.14]" : "hover:bg-chip active:bg-chip"}`}
           >
             <Icon size={17} color={on ? c.accent : c.ink2} strokeWidth={2} />
           </Pressable>

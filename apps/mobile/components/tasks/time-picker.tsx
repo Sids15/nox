@@ -107,7 +107,7 @@ export function TimePicker({
           style={{ paddingVertical: 0, outlineWidth: 0 } as object}
         />
         {parsed && (
-          <Pressable onPress={applyTyped} hitSlop={6} className="bg-accent rounded-[6px] px-2 py-1">
+          <Pressable onPress={applyTyped} hitSlop={8} className="bg-accent rounded-[6px] px-2 py-1">
             <Text className="text-on-accent text-[12px] font-bold">Set {formatTime12(parsed)}</Text>
           </Pressable>
         )}
@@ -132,7 +132,7 @@ export function TimePicker({
               accessibilityState={{ selected: on }}
               accessibilityLabel={formatTime12(s)!}
               style={{ height: SLOT_H }}
-              className={`flex-row items-center justify-between px-3 ${on ? "bg-accent/[0.14]" : "hover:bg-chip"}`}
+              className={`flex-row items-center justify-between px-3 ${on ? "bg-accent/[0.14]" : "hover:bg-chip active:bg-chip"}`}
             >
               <Text
                 style={TABULAR}
@@ -169,7 +169,7 @@ function QuickRow({ label, hint, selected, onPress }: { label: string; hint: str
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      className={`min-h-[36px] flex-row items-center gap-2 rounded-[8px] px-2.5 ${selected ? "bg-accent/[0.1]" : "hover:bg-chip"}`}
+      className={`min-h-[36px] flex-row items-center gap-2 rounded-[8px] px-2.5 ${selected ? "bg-accent/[0.1]" : "hover:bg-chip active:bg-chip"}`}
     >
       <Text className={`flex-1 text-[14px] ${selected ? "text-accent font-semibold" : "text-ink"}`}>{label}</Text>
       {hint ? (
@@ -188,7 +188,7 @@ function QuickPill({ label, selected, onPress }: { label: string; selected: bool
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      className={`rounded-pill px-3 py-[6px] ${selected ? "bg-accent" : "bg-chip hover:bg-elev"}`}
+      className={`rounded-pill px-3 py-[6px] ${selected ? "bg-accent" : "bg-chip hover:bg-elev active:bg-chip"}`}
     >
       <Text className={`text-[13px] font-semibold ${selected ? "text-on-accent" : "text-ink-2"}`}>{label}</Text>
     </Pressable>

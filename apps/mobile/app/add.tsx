@@ -82,7 +82,7 @@ export default function AddScreen() {
           {KINDS.map(({ key, label, Icon }) => {
             const on = effective === key;
             return (
-              <Pressable key={key} onPress={() => setKind(key)} accessibilityRole="radio" accessibilityState={{ checked: on }} className={`h-[32px] flex-row items-center gap-1.5 rounded-[8px] px-2.5 ${on ? "bg-accent/[0.12]" : "hover:bg-chip"}`}>
+              <Pressable key={key} onPress={() => setKind(key)} accessibilityRole="radio" accessibilityState={{ checked: on }} className={`h-[32px] flex-row items-center gap-1.5 rounded-[8px] px-2.5 ${on ? "bg-accent/[0.12]" : "hover:bg-chip active:bg-chip"}`}>
                 <Icon size={14} color={on ? c.accent : c.ink3} strokeWidth={2} />
                 <Text className={`text-[14px] font-medium ${on ? "text-accent" : "text-ink-3"}`}>{label}</Text>
               </Pressable>
@@ -97,7 +97,7 @@ export default function AddScreen() {
               {[{ id: null as string | null, name: "No space" }, ...active].map((s) => {
                 const on = spaceId === s.id;
                 return (
-                  <Pressable key={s.id ?? "none"} onPress={() => setSpaceId(s.id)} accessibilityRole="radio" accessibilityState={{ checked: on }} className={`h-[34px] flex-row items-center gap-1.5 rounded-pill border px-3 ${on ? "border-accent bg-accent/[0.08]" : "border-line hover:bg-chip"}`}>
+                  <Pressable key={s.id ?? "none"} onPress={() => setSpaceId(s.id)} accessibilityRole="radio" accessibilityState={{ checked: on }} className={`h-[34px] flex-row items-center gap-1.5 rounded-pill border px-3 ${on ? "border-accent bg-accent/[0.08]" : "border-line hover:bg-chip active:bg-chip"}`}>
                     {"icon" in s ? <SpaceMark space={s} size={18} /> : null}
                     <Text numberOfLines={1} className={`max-w-[180px] text-[13px] font-medium ${on ? "text-accent" : "text-ink-2"}`}>
                       {s.name}

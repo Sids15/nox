@@ -47,7 +47,7 @@ export function MenuRow({
       disabled={disabled}
       accessibilityRole="menuitem"
       accessibilityState={{ selected, disabled }}
-      className={`min-h-[36px] flex-row items-center gap-2.5 rounded-[8px] px-2.5 ${selected ? "bg-accent/[0.1]" : "hover:bg-chip"} ${
+      className={`min-h-[36px] flex-row items-center gap-2.5 rounded-[8px] px-2.5 ${selected ? "bg-accent/[0.1]" : "hover:bg-chip active:bg-chip"} ${
         disabled ? "opacity-40" : ""
       }`}
     >

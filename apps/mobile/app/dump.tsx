@@ -148,7 +148,7 @@ export default function BrainDumpScreen() {
             <>
               <View className="mt-5 flex-row items-center">
                 <Text className="text-ink flex-1 text-[17px] font-semibold">{rows.length === 0 ? "No tasks found" : plural(rows.length, "task")}</Text>
-                <Pressable onPress={() => setRows(null)} accessibilityRole="button" className="hover:bg-chip rounded-[8px] px-2 py-1">
+                <Pressable onPress={() => setRows(null)} accessibilityRole="button" className="hover:bg-chip active:bg-chip rounded-[8px] px-2 py-1">
                   <Text className="text-ink-2 text-[13px] font-medium">Edit the text</Text>
                 </Pressable>
               </View>
@@ -156,7 +156,7 @@ export default function BrainDumpScreen() {
               <View className="border-line bg-surface mt-2 rounded-[12px] border">
                 {rows.map((r, i) => (
                   <View key={r.key} className={`flex-row items-center gap-2.5 px-3 py-2 ${i > 0 ? "border-line border-t" : ""}`}>
-                    <Pressable onPress={() => patchRow(r.key, { keep: !r.keep })} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: r.keep }} accessibilityLabel={`Add “${r.title}”`}>
+                    <Pressable onPress={() => patchRow(r.key, { keep: !r.keep })} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: r.keep }} accessibilityLabel={`Add “${r.title}”`}>
                       {r.keep ? <CircleCheck size={18} color={c.accent} strokeWidth={2} /> : <Circle size={18} color={c.ink3} strokeWidth={2} />}
                     </Pressable>
                     <TextInput
@@ -188,7 +188,7 @@ export default function BrainDumpScreen() {
                     {[{ id: null as string | null, name: "No space" }, ...spaces].map((s) => {
                       const on = spaceId === s.id;
                       return (
-                        <Pressable key={s.id ?? "none"} onPress={() => setSpaceId(s.id)} accessibilityRole="radio" accessibilityState={{ checked: on }} className={`h-[34px] flex-row items-center gap-1.5 rounded-pill border px-3 ${on ? "border-accent bg-accent/[0.08]" : "border-line hover:bg-chip"}`}>
+                        <Pressable key={s.id ?? "none"} onPress={() => setSpaceId(s.id)} accessibilityRole="radio" accessibilityState={{ checked: on }} className={`h-[34px] flex-row items-center gap-1.5 rounded-pill border px-3 ${on ? "border-accent bg-accent/[0.08]" : "border-line hover:bg-chip active:bg-chip"}`}>
                           {"icon" in s ? <SpaceMark space={s} size={18} /> : null}
                           <Text numberOfLines={1} className={`max-w-[180px] text-[13px] font-medium ${on ? "text-accent" : "text-ink-2"}`}>
                             {s.name}

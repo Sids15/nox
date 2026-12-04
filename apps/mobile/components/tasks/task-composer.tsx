@@ -367,7 +367,7 @@ export function TaskComposer({
       <View className="flex-row flex-wrap items-center gap-1.5">
         <Sparkles size={11} color={c.accent} strokeWidth={2.2} />
         <Text className="text-ink-3 text-[12px]">Filled in by Nox AI — check it before adding ·</Text>
-        <Pressable onPress={undoAi} hitSlop={6} accessibilityRole="button">
+        <Pressable onPress={undoAi} hitSlop={8} accessibilityRole="button">
           <Text className="text-ink-2 text-[12px] font-semibold underline">Undo</Text>
         </Pressable>
       </View>
@@ -377,12 +377,12 @@ export function TaskComposer({
         <Text className="text-ink-3 text-[12px]">
           {compact ? "From your text ·" : `Picked up the ${picked.join(", ").replace(/, ([^,]*)$/, " and $1")} from your text ·`}
         </Text>
-        <Pressable onPress={() => setParsing(false)} hitSlop={6} accessibilityRole="button">
+        <Pressable onPress={() => setParsing(false)} hitSlop={8} accessibilityRole="button">
           <Text className="text-ink-2 text-[12px] font-semibold underline">Keep as text</Text>
         </Pressable>
       </View>
     ) : !parsing ? (
-      <Pressable onPress={() => setParsing(true)} hitSlop={6} accessibilityRole="button" className="flex-row items-center gap-1.5 self-start">
+      <Pressable onPress={() => setParsing(true)} hitSlop={8} accessibilityRole="button" className="flex-row items-center gap-1.5 self-start">
         <Sparkles size={11} color={c.accent} strokeWidth={2.2} />
         <Text className="text-ink-3 text-[12px]">
           Dates in the name are kept as text · <Text className="text-accent font-semibold">Read them again</Text>
@@ -431,7 +431,7 @@ export function TaskComposer({
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Close"
-            className="hover:bg-chip absolute right-3 top-3.5 z-10 h-8 w-8 items-center justify-center rounded-full"
+            className="hover:bg-chip active:bg-chip absolute right-3 top-3.5 z-10 h-8 w-8 items-center justify-center rounded-full"
           >
             <X size={15} color={c.ink3} strokeWidth={2} />
           </Pressable>
@@ -494,7 +494,7 @@ export function TaskComposer({
                 <Text className="text-ink text-[14px] font-semibold">How long will it take?</Text>
                 <View className="mt-2 flex-row flex-wrap gap-1.5">
                   {[15, 30, 45, 60, 90, 120].map((m) => (
-                    <Pressable key={m} onPress={() => onChange({ duration: m })} accessibilityRole="button" style={press} className="border-line hover:bg-chip h-[30px] justify-center rounded-[8px] border px-2.5">
+                    <Pressable key={m} onPress={() => onChange({ duration: m })} accessibilityRole="button" style={press} className="border-line hover:bg-chip active:bg-chip h-[30px] justify-center rounded-[8px] border px-2.5">
                       <Text style={{ fontVariant: ["tabular-nums"] }} className="text-ink text-[13px] font-medium">
                         {m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} hr ${m % 60}` : `${m / 60} hr`}
                       </Text>
@@ -546,7 +546,7 @@ export function TaskComposer({
             accessibilityLabel={dictation.listening ? "Stop dictating" : "Dictate the task"}
             accessibilityState={{ selected: dictation.listening }}
             style={press}
-            className={`h-8 flex-row items-center gap-1.5 rounded-[8px] px-2 ${dictation.listening ? "bg-accent" : "hover:bg-chip"}`}
+            className={`h-8 flex-row items-center gap-1.5 rounded-[8px] px-2 ${dictation.listening ? "bg-accent" : "hover:bg-chip active:bg-chip"}`}
           >
             <AudioLines size={15} color={dictation.listening ? c.onAccent : c.ink2} strokeWidth={2} />
             {!compact && (

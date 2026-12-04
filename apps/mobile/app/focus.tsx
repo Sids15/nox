@@ -222,7 +222,7 @@ function FocusSetup({ tasks, initialTaskId, onStart }: { tasks: Task[]; initialT
               onPress={() => setPicked(t?.id ?? null)}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
-              className={`flex-row items-center gap-3 px-3 py-2.5 ${i > 0 ? "border-line border-t" : ""} ${on ? "bg-accent/[0.08]" : "hover:bg-chip"}`}
+              className={`flex-row items-center gap-3 px-3 py-2.5 ${i > 0 ? "border-line border-t" : ""} ${on ? "bg-accent/[0.08]" : "hover:bg-chip active:bg-chip"}`}
             >
               {on ? <CircleCheck size={17} color={c.accent} strokeWidth={2} /> : <Circle size={17} color={c.ink3} strokeWidth={2} />}
               <Text numberOfLines={1} className={`flex-1 text-[14px] ${t ? "text-ink" : "text-ink-2"}`}>
@@ -249,7 +249,7 @@ function FocusSetup({ tasks, initialTaskId, onStart }: { tasks: Task[]; initialT
               onPress={() => setMinutes(m)}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
-              className={`h-[34px] items-center justify-center rounded-pill border px-3.5 ${on ? "border-accent bg-accent/[0.08]" : "border-line hover:bg-chip"}`}
+              className={`h-[34px] items-center justify-center rounded-pill border px-3.5 ${on ? "border-accent bg-accent/[0.08]" : "border-line hover:bg-chip active:bg-chip"}`}
             >
               <Text style={TABULAR} className={`text-[13px] font-medium ${on ? "text-accent" : "text-ink-2"}`}>
                 {formatMinutes(m)}

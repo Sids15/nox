@@ -34,7 +34,7 @@ export function AssigneeField({ spaceId, assigneeId, onChange }: { spaceId: stri
           disabled={!access.canEdit}
           accessibilityRole="button"
           accessibilityLabel={`Assigned to: ${label}`}
-          className={`-ml-2 h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2 ${open ? "bg-chip" : "hover:bg-chip"}`}
+          className={`-ml-2 h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2 ${open ? "bg-chip" : "hover:bg-chip active:bg-chip"}`}
         >
           <UserRound size={15} color={current ? c.accent : c.ink3} strokeWidth={2} />
           <Text className={`text-[14px] ${current ? "text-ink font-medium" : "text-ink-3"}`}>{label}</Text>

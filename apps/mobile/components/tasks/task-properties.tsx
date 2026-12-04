@@ -214,7 +214,7 @@ function PropButton({
         accessibilityState={{ expanded: open }}
         style={pressScale}
         className={`h-full flex-row items-center gap-1.5 rounded-[9px] pl-2.5 ${set && onClear ? "pr-1" : "pr-2.5"} ${
-          active ? "" : "hover:bg-chip"
+          active ? "" : "hover:bg-chip active:bg-chip"
         }`}
       >
         <Icon size={14} color={active ? tint : c.ink3} strokeWidth={2} />
@@ -226,7 +226,7 @@ function PropButton({
       {set && onClear && (
         <Pressable
           onPress={onClear}
-          hitSlop={6}
+          hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={`Clear ${label}`}
           style={pressScale}
@@ -297,10 +297,10 @@ function RemindMenu({
           {presets.length > 0 && (
             <Pressable
               onPress={() => setCustom(false)}
-              hitSlop={6}
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Back to reminders"
-              className="hover:bg-chip h-7 w-7 items-center justify-center rounded-full"
+              className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-full"
             >
               <ChevronLeft size={16} color={c.ink2} strokeWidth={2.2} />
             </Pressable>
@@ -388,7 +388,7 @@ function RemindMenu({
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel={`Remove reminder ${reminderText(iso, today)}`}
-                  className="hover:bg-chip h-7 w-7 items-center justify-center rounded-full"
+                  className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-full"
                 >
                   <X size={13} color={c.ink3} strokeWidth={2.2} />
                 </Pressable>
@@ -563,7 +563,7 @@ export function PropertyBar({
             {WEEKDAY_LETTERS.map((letter, d) => {
               const on = repeat.weekdays.includes(d);
               return (
-                <Pressable hitSlop={6}
+                <Pressable hitSlop={8}
                   key={d}
                   onPress={() =>
                     setRepeat({
@@ -575,7 +575,7 @@ export function PropertyBar({
                   accessibilityLabel={WEEKDAY_SHORT[d]}
                   accessibilityState={{ selected: on }}
                   style={pressScale}
-                  className={`h-8 w-8 items-center justify-center rounded-full ${on ? "bg-accent" : "hover:bg-chip"}`}
+                  className={`h-8 w-8 items-center justify-center rounded-full ${on ? "bg-accent" : "hover:bg-chip active:bg-chip"}`}
                 >
                   <Text className={`text-[13px] font-semibold ${on ? "text-on-accent" : "text-ink-2"}`}>{letter}</Text>
                 </Pressable>

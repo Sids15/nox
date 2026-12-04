@@ -42,13 +42,13 @@ export function DesktopWidget() {
         <Text {...drag} className="text-ink-3 flex-1 text-[12px]">
           {clockLabel(now)}
         </Text>
-        <Pressable onPress={() => setWidget({ alwaysOnTop: !onTop })} hitSlop={6} accessibilityLabel={onTop ? "Stop keeping on top" : "Keep on top"} {...({ title: onTop ? "Pinned on top" : "Keep on top" } as object)} className="hover:bg-chip h-6 w-6 items-center justify-center rounded-[6px]">
+        <Pressable onPress={() => setWidget({ alwaysOnTop: !onTop })} hitSlop={8} accessibilityLabel={onTop ? "Stop keeping on top" : "Keep on top"} {...({ title: onTop ? "Pinned on top" : "Keep on top" } as object)} className="hover:bg-chip active:bg-chip h-6 w-6 items-center justify-center rounded-[6px]">
           {onTop ? <Pin size={13} color={c.accent} strokeWidth={2.2} /> : <PinOff size={13} color={c.ink3} strokeWidth={2.2} />}
         </Pressable>
-        <Pressable onPress={() => void openInMainWindow("/(tabs)/tasks")} hitSlop={6} accessibilityLabel="Open Nox" {...({ title: "Open Nox" } as object)} className="hover:bg-chip h-6 w-6 items-center justify-center rounded-[6px]">
+        <Pressable onPress={() => void openInMainWindow("/(tabs)/tasks")} hitSlop={8} accessibilityLabel="Open Nox" {...({ title: "Open Nox" } as object)} className="hover:bg-chip active:bg-chip h-6 w-6 items-center justify-center rounded-[6px]">
           <AppWindow size={13} color={c.ink2} strokeWidth={2.2} />
         </Pressable>
-        <Pressable onPress={() => void hideWidgetWindow()} hitSlop={6} accessibilityLabel="Hide widget" {...({ title: "Hide widget" } as object)} className="hover:bg-chip h-6 w-6 items-center justify-center rounded-[6px]">
+        <Pressable onPress={() => void hideWidgetWindow()} hitSlop={8} accessibilityLabel="Hide widget" {...({ title: "Hide widget" } as object)} className="hover:bg-chip active:bg-chip h-6 w-6 items-center justify-center rounded-[6px]">
           <X size={13} color={c.ink3} strokeWidth={2.2} />
         </Pressable>
       </View>

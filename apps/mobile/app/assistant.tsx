@@ -102,7 +102,7 @@ export default function AssistantScreen() {
         {r.kind === "question" ? <MessageCircleQuestion size={14} color={c.ink3} strokeWidth={2} /> : <KindIcon kind={REF_KIND[r.kind]} color={c.ink3} size={14} />}
         <Text className="text-ink-3 flex-1 text-[12px] font-semibold">{r.undone ? `${KIND_LABEL[r.kind]} · undone` : r.kind === "question" ? "You asked" : `${KIND_LABEL[r.kind]} saved`}</Text>
         {r.id && !r.undone ? (
-          <Pressable onPress={() => undo(r)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Undo: ${r.title}`} style={pressScale} className="hover:bg-chip h-[30px] flex-row items-center gap-1 rounded-[8px] px-2">
+          <Pressable onPress={() => undo(r)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Undo: ${r.title}`} style={pressScale} className="hover:bg-chip active:bg-chip h-[30px] flex-row items-center gap-1 rounded-[8px] px-2">
             <Undo2 size={13} color={c.ink2} strokeWidth={2.2} />
             <Text className="text-ink-2 text-[13px] font-semibold">Undo</Text>
           </Pressable>
@@ -189,7 +189,7 @@ export default function AssistantScreen() {
                 <Text className="text-ink-3 mb-2 text-[12px] font-semibold">Try</Text>
                 <View className="flex-row flex-wrap gap-1.5">
                   {EXAMPLES.map((e) => (
-                    <Pressable key={e} onPress={() => setDraft(e)} accessibilityRole="button" accessibilityLabel={`Use example: ${e}`} style={pressScale} className="border-line hover:bg-surface rounded-pill border px-3 py-[7px]">
+                    <Pressable key={e} onPress={() => setDraft(e)} accessibilityRole="button" accessibilityLabel={`Use example: ${e}`} style={pressScale} className="border-line hover:bg-surface active:bg-chip rounded-pill border px-3 py-[7px]">
                       <Text className="text-ink-2 text-[13px]">{e}</Text>
                     </Pressable>
                   ))}

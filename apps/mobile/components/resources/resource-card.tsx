@@ -101,7 +101,7 @@ export function ResourceCard({
         accessibilityLabel={`Options for ${title}`}
         // A quiet ellipsis, like iOS: a box on every card was six bordered squares of noise. Over a
         // picture it keeps a dark disc so it stays readable. Long-press opens the same menu.
-        className={`h-7 w-7 items-center justify-center rounded-full ${onImage ? "bg-black/55" : "hover:bg-chip"}`}
+        className={`h-7 w-7 items-center justify-center rounded-full ${onImage ? "bg-black/55" : "hover:bg-chip active:bg-chip"}`}
       >
         <MoreHorizontal size={16} color={onImage ? "#fff" : c.ink3} strokeWidth={2.2} />
       </Pressable>
@@ -169,7 +169,7 @@ export function ResourceCard({
           onPress={actions.onOpen}
           onLongPress={() => setMenuOpen(true)}
           accessibilityRole={hasUrl ? "link" : "button"}
-          className={`flex-row items-center gap-3 rounded-[10px] px-2.5 py-2 ${menuOpen ? "bg-chip" : "hover:bg-surface"}`}
+          className={`flex-row items-center gap-3 rounded-[10px] px-2.5 py-2 ${menuOpen ? "bg-chip" : "hover:bg-surface active:bg-chip"}`}
         >
           <View className="bg-chip h-11 w-11 items-center justify-center overflow-hidden rounded-[9px]">
             {thumb ? <Thumb value={thumb} style={{ width: "100%", height: "100%" }} /> : <TypeIcon size={17} color={c.ink2} strokeWidth={2} />}
@@ -200,10 +200,10 @@ export function ResourceCard({
                 e.stopPropagation?.();
                 setMenuOpen(true);
               }}
-              hitSlop={6}
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel={`Options for ${title}`}
-              className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]"
+              className="hover:bg-chip active:bg-chip h-8 w-8 items-center justify-center rounded-[8px]"
             >
               <MoreHorizontal size={16} color={c.ink2} strokeWidth={2.2} />
             </Pressable>

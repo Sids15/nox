@@ -120,7 +120,7 @@ export default function ImportScreen() {
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ checked: on }}
-      className={`h-[34px] flex-row items-center gap-1.5 rounded-pill border px-3 ${on ? "border-accent bg-accent/[0.08]" : "border-line hover:bg-chip"}`}
+      className={`h-[34px] flex-row items-center gap-1.5 rounded-pill border px-3 ${on ? "border-accent bg-accent/[0.08]" : "border-line hover:bg-chip active:bg-chip"}`}
     >
       {mark}
       <Text numberOfLines={1} className={`max-w-[200px] text-[13px] font-medium ${on ? "text-accent" : "text-ink-2"}`}>

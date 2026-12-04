@@ -142,10 +142,10 @@ export function Sidebar() {
   if (collapsed) {
     return (
       <View className="bg-surface border-line w-[64px] items-center border-r pb-3 pt-4">
-        <Pressable onPress={() => setCollapsed(false)} accessibilityRole="button" accessibilityLabel="Expand the sidebar" {...({ title: "Expand sidebar (Ctrl/⌘ \\)" } as object)} className="hover:bg-chip mb-2 h-10 w-10 items-center justify-center rounded-[10px]">
+        <Pressable onPress={() => setCollapsed(false)} accessibilityRole="button" accessibilityLabel="Expand the sidebar" {...({ title: "Expand sidebar (Ctrl/⌘ \\)" } as object)} className="hover:bg-chip active:bg-chip mb-2 h-10 w-10 items-center justify-center rounded-[10px]">
           <PanelLeftOpen size={18} color={c.ink2} strokeWidth={2} />
         </Pressable>
-        <Pressable onPress={() => setSearchOpen(true)} accessibilityRole="button" accessibilityLabel="Search" className="hover:bg-chip mb-3 h-10 w-10 items-center justify-center rounded-[10px]">
+        <Pressable onPress={() => setSearchOpen(true)} accessibilityRole="button" accessibilityLabel="Search" className="hover:bg-chip active:bg-chip mb-3 h-10 w-10 items-center justify-center rounded-[10px]">
           <Search size={18} color={c.ink3} strokeWidth={2} />
         </Pressable>
         <ScrollView className="w-full flex-1" contentContainerStyle={{ alignItems: "center", gap: 2, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
@@ -159,7 +159,7 @@ export function Sidebar() {
                 accessibilityState={{ selected: active }}
                 accessibilityLabel={`${item.label}, ${item.count}`}
                 {...({ title: item.label } as object)}
-                className={`h-11 w-11 items-center justify-center rounded-[11px] ${active ? "bg-accent/[0.1]" : "hover:bg-chip"}`}
+                className={`h-11 w-11 items-center justify-center rounded-[11px] ${active ? "bg-accent/[0.1]" : "hover:bg-chip active:bg-chip"}`}
               >
                 <item.icon size={19} color={active ? c.accent : c.ink3} strokeWidth={active ? 2.1 : 1.9} />
               </Pressable>
@@ -176,7 +176,7 @@ export function Sidebar() {
                 accessibilityState={{ selected: active }}
                 accessibilityLabel={`${item.label}, ${item.count}`}
                 {...({ title: item.label } as object)}
-                className={`h-11 w-11 items-center justify-center rounded-[11px] ${active ? "bg-accent/[0.1]" : "hover:bg-chip"}`}
+                className={`h-11 w-11 items-center justify-center rounded-[11px] ${active ? "bg-accent/[0.1]" : "hover:bg-chip active:bg-chip"}`}
               >
                 <item.icon size={19} color={active ? c.accent : c.ink3} strokeWidth={active ? 2.1 : 1.9} />
                 {item.count > 0 || item.dot ? <View style={{ position: "absolute", top: 8, right: 8, width: 7, height: 7, borderRadius: 4, backgroundColor: c.accent }} /> : null}
@@ -187,13 +187,13 @@ export function Sidebar() {
           {spaces.map((sp) => {
             const active = pathname === `/space/${sp.id}`;
             return (
-              <Pressable key={sp.id} onPress={() => router.navigate(`/space/${sp.id}` as never)} accessibilityRole="link" accessibilityLabel={sp.name} {...({ title: sp.name } as object)} className={`h-11 w-11 items-center justify-center rounded-[11px] ${active ? "bg-accent/[0.1]" : "hover:bg-chip"}`}>
+              <Pressable key={sp.id} onPress={() => router.navigate(`/space/${sp.id}` as never)} accessibilityRole="link" accessibilityLabel={sp.name} {...({ title: sp.name } as object)} className={`h-11 w-11 items-center justify-center rounded-[11px] ${active ? "bg-accent/[0.1]" : "hover:bg-chip active:bg-chip"}`}>
                 <SpaceMark space={sp} size={24} />
               </Pressable>
             );
           })}
         </ScrollView>
-        <Pressable onPress={() => router.push("/settings")} accessibilityRole="button" accessibilityLabel={`Settings. ${name}, ${sync.title}`} className="hover:bg-chip h-11 w-11 items-center justify-center rounded-full">
+        <Pressable onPress={() => router.push("/settings")} accessibilityRole="button" accessibilityLabel={`Settings. ${name}, ${sync.title}`} className="hover:bg-chip active:bg-chip h-11 w-11 items-center justify-center rounded-full">
           <View className="bg-accent/[0.14] h-8 w-8 items-center justify-center rounded-full">
             <Text className="text-accent text-[12px] font-semibold">{initials}</Text>
           </View>
@@ -225,7 +225,7 @@ export function Sidebar() {
         />
         <View className="flex-row items-center gap-1">
           <Text className="text-ink-3 text-[11px] font-medium">{clockLabel(now)}</Text>
-          <Pressable onPress={() => setCollapsed(true)} hitSlop={6} accessibilityRole="button" accessibilityLabel="Collapse the sidebar" {...({ title: "Collapse sidebar (Ctrl/⌘ \\)" } as object)} className="hover:bg-chip h-7 w-7 items-center justify-center rounded-[7px]">
+          <Pressable onPress={() => setCollapsed(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Collapse the sidebar" {...({ title: "Collapse sidebar (Ctrl/⌘ \\)" } as object)} className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-[7px]">
             <PanelLeftClose size={15} color={c.ink3} strokeWidth={2} />
           </Pressable>
         </View>
@@ -262,7 +262,7 @@ export function Sidebar() {
               accessibilityState={{ selected: active }}
               accessibilityLabel={`${item.label}, ${item.count}`}
               {...({ title: `${item.label} (${MODULE_CHORD.split(" ")[0]} ${i + 1})` } as object)}
-              className={`h-[36px] flex-row items-center gap-3 rounded-[9px] px-2.5 ${active ? "bg-accent/[0.1]" : "hover:bg-chip"}`}
+              className={`h-[36px] flex-row items-center gap-3 rounded-[9px] px-2.5 ${active ? "bg-accent/[0.1]" : "hover:bg-chip active:bg-chip"}`}
             >
               <item.icon size={16} color={active ? c.accent : c.ink3} strokeWidth={active ? 2.1 : 1.9} />
               <Text className={`flex-1 text-[14px] ${active ? "text-ink font-semibold" : "text-ink-2 font-medium"}`}>{item.label}</Text>
@@ -287,7 +287,7 @@ export function Sidebar() {
               accessibilityRole="link"
               accessibilityState={{ selected: active }}
               accessibilityLabel={`${item.label}, ${item.count}`}
-              className={`h-[36px] flex-row items-center gap-3 rounded-[9px] px-2.5 ${active ? "bg-accent/[0.1]" : "hover:bg-chip"}`}
+              className={`h-[36px] flex-row items-center gap-3 rounded-[9px] px-2.5 ${active ? "bg-accent/[0.1]" : "hover:bg-chip active:bg-chip"}`}
             >
               <item.icon size={16} color={active ? c.accent : c.ink3} strokeWidth={active ? 2.1 : 1.9} />
               <Text className={`flex-1 text-[14px] ${active ? "text-ink font-semibold" : "text-ink-2 font-medium"}`}>{item.label}</Text>
@@ -308,16 +308,16 @@ export function Sidebar() {
           <Text className="text-ink-2 text-[13px] font-semibold">Spaces</Text>
           <Pressable
             onPress={() => setNewSpace(true)}
-            hitSlop={6}
+            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="New space"
-            className="hover:bg-chip h-6 w-6 items-center justify-center rounded-[6px]"
+            className="hover:bg-chip active:bg-chip h-6 w-6 items-center justify-center rounded-[6px]"
           >
             <Plus size={14} color={c.ink3} strokeWidth={2.2} />
           </Pressable>
         </View>
         {spaces.length === 0 ? (
-          <Pressable onPress={() => setNewSpace(true)} className="hover:bg-chip rounded-[8px] px-2.5 py-1.5">
+          <Pressable onPress={() => setNewSpace(true)} className="hover:bg-chip active:bg-chip rounded-[8px] px-2.5 py-1.5">
             <Text className="text-ink-3 text-[13px] leading-[18px]">Make a space for a channel, a project or your PRDs.</Text>
           </Pressable>
         ) : (
@@ -329,7 +329,7 @@ export function Sidebar() {
                 onPress={() => router.navigate(`/space/${s.id}` as never)}
                 accessibilityRole="link"
                 accessibilityState={{ selected: active }}
-                className={`h-[32px] flex-row items-center gap-2.5 rounded-[8px] px-2.5 ${active ? "bg-accent/[0.1]" : "hover:bg-chip"}`}
+                className={`h-[32px] flex-row items-center gap-2.5 rounded-[8px] px-2.5 ${active ? "bg-accent/[0.1]" : "hover:bg-chip active:bg-chip"}`}
               >
                 <SpaceMark space={s} size={18} />
                 <Text numberOfLines={1} className={`flex-1 text-[13px] ${active ? "text-ink font-semibold" : "text-ink-2 font-medium"}`}>
@@ -362,7 +362,7 @@ export function Sidebar() {
               key={t.id}
               onPress={() => router.navigate("/(tabs)/tasks" as never)}
               accessibilityRole="link"
-              className="hover:bg-chip flex-row items-baseline gap-2.5 rounded-[8px] px-2.5 py-1.5"
+              className="hover:bg-chip active:bg-chip flex-row items-baseline gap-2.5 rounded-[8px] px-2.5 py-1.5"
             >
               <Text style={TABULAR} className="text-ink-3 w-[52px] text-[12px]">
                 {formatTime12(t.due_time)}
@@ -382,7 +382,7 @@ export function Sidebar() {
         onPress={() => router.push("/settings")}
         accessibilityRole="button"
         accessibilityLabel={`Settings. ${name}, ${sync.title}`}
-        className="hover:bg-chip border-line flex-row items-center gap-2.5 rounded-[10px] px-2 py-2"
+        className="hover:bg-chip active:bg-chip border-line flex-row items-center gap-2.5 rounded-[10px] px-2 py-2"
         style={{ flexShrink: 0 }}
       >
         <View className="bg-accent/[0.14] h-8 w-8 items-center justify-center rounded-full">

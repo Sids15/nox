@@ -155,7 +155,7 @@ function InboxRow({ item }: { item: InboxItem }) {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={`Delete ${item.title}`}
-          className="hover:bg-chip h-[32px] w-[32px] items-center justify-center rounded-[9px]"
+          className="hover:bg-chip active:bg-chip h-[32px] w-[32px] items-center justify-center rounded-[9px]"
         >
           <Trash2 size={14} color={c.ink3} strokeWidth={2} />
         </Pressable>

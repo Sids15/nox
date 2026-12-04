@@ -42,7 +42,7 @@ export function LinkPicker({
           key={`${m.kind}:${m.id}`}
           onPress={() => onPick(m)}
           accessibilityRole="menuitem"
-          className="hover:bg-chip min-h-[36px] flex-row items-center gap-2.5 rounded-[8px] px-2"
+          className="hover:bg-chip active:bg-chip min-h-[36px] flex-row items-center gap-2.5 rounded-[8px] px-2"
         >
           <KindIcon kind={m.kind} color={c.ink2} />
           <Text numberOfLines={1} className="text-ink flex-1 text-[14px]">
@@ -65,7 +65,7 @@ export function LinkPicker({
             onPick({ kind: "note", id, title: name, updated_at: new Date().toISOString() });
           }}
           accessibilityRole="menuitem"
-          className="hover:bg-chip min-h-[36px] flex-row items-center gap-2.5 rounded-[8px] px-2"
+          className="hover:bg-chip active:bg-chip min-h-[36px] flex-row items-center gap-2.5 rounded-[8px] px-2"
         >
           <Plus size={15} color={c.accent} strokeWidth={2.2} />
           <Text numberOfLines={1} className="text-accent flex-1 text-[14px] font-medium">

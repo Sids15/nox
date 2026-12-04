@@ -54,19 +54,19 @@ export function MiniCalendar({
         <View className="flex-row gap-1">
           <Pressable
             onPress={() => shift(-1)}
-            hitSlop={6}
+            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Previous month"
-            className="hover:bg-chip h-7 w-7 items-center justify-center rounded-full"
+            className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-full"
           >
             <ChevronLeft size={15} color={c.ink2} strokeWidth={2} />
           </Pressable>
           <Pressable
             onPress={() => shift(1)}
-            hitSlop={6}
+            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Next month"
-            className="hover:bg-chip h-7 w-7 items-center justify-center rounded-full"
+            className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-full"
           >
             <ChevronRight size={15} color={c.ink2} strokeWidth={2} />
           </Pressable>
@@ -100,7 +100,7 @@ export function MiniCalendar({
                 >
                   <View
                     className={`h-8 w-8 items-center justify-center rounded-full ${
-                      isSel ? "bg-accent" : isToday ? "border-accent border" : "hover:bg-chip"
+                      isSel ? "bg-accent" : isToday ? "border-accent border" : "hover:bg-chip active:bg-chip"
                     }`}
                   >
                     <Text

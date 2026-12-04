@@ -49,7 +49,7 @@ function Trigger({
         accessibilityLabel={label}
         accessibilityState={{ expanded: open }}
         style={pressScale}
-        className={`-ml-2 h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2 ${open ? "bg-chip" : "hover:bg-chip"}`}
+        className={`-ml-2 h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2 ${open ? "bg-chip" : "hover:bg-chip active:bg-chip"}`}
       >
         {children}
         <ChevronDown size={13} color={c.ink3} strokeWidth={2.2} />

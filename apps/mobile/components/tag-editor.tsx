@@ -93,7 +93,7 @@ export function TagEditor({
               onPress={() => setAdding(true)}
               accessibilityRole="button"
               accessibilityLabel="Add tag"
-              className="hover:bg-chip h-[27px] flex-row items-center gap-1 rounded-[7px] px-1.5"
+              className="hover:bg-chip active:bg-chip h-[27px] flex-row items-center gap-1 rounded-[7px] px-1.5"
             >
               <Plus size={12} color={c.ink3} strokeWidth={2.2} />
               <Text className="text-ink-3 text-[13px] font-medium">{tags.length ? "Add" : "Add tag"}</Text>
@@ -106,7 +106,7 @@ export function TagEditor({
         <View className="mt-1.5 flex-row flex-wrap items-center gap-1.5">
           {q && !known.includes(q) && !tags.includes(q) && (
             // onPressIn: runs before the field's blur closes the editor.
-            <Pressable onPressIn={() => add(draft)} accessibilityRole="button" className="hover:bg-chip flex-row items-center gap-1 rounded-[7px] px-1.5 py-1">
+            <Pressable onPressIn={() => add(draft)} accessibilityRole="button" className="hover:bg-chip active:bg-chip flex-row items-center gap-1 rounded-[7px] px-1.5 py-1">
               <Text className="text-ink-3 text-[12px]">Create</Text>
               <Text style={{ color: tagColor(q) }} className="text-[12px] font-semibold">
                 #{q}

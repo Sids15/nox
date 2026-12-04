@@ -103,7 +103,7 @@ export function DetailsToggle({ open, onPress }: { open: boolean; onPress: () =>
       accessibilityState={{ expanded: open }}
       accessibilityLabel={open ? "Hide details" : "Show details"}
       style={pressScale}
-      className={`h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2.5 ${open ? "bg-chip" : "hover:bg-chip"}`}
+      className={`h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2.5 ${open ? "bg-chip" : "hover:bg-chip active:bg-chip"}`}
     >
       <ListFilter size={13} color={c.ink2} strokeWidth={2} />
       <Text className="text-ink-2 text-[13px] font-medium">Details</Text>
@@ -144,10 +144,10 @@ export function TemplateMenu({ kind, onPick }: { kind: "note" | "idea"; onPick: 
                 onConfirm: () => del.mutate(t.id),
               });
             }}
-            hitSlop={6}
+            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={`Delete the ${t.name} template`}
-            className="hover:bg-chip h-6 w-6 items-center justify-center rounded-[6px]"
+            className="hover:bg-chip active:bg-chip h-6 w-6 items-center justify-center rounded-[6px]"
           >
             <X size={13} color={c.ink3} strokeWidth={2.2} />
           </Pressable>
@@ -163,7 +163,7 @@ export function TemplateMenu({ kind, onPick }: { kind: "note" | "idea"; onPick: 
           accessibilityRole="button"
           accessibilityLabel="Start from a template"
           style={pressScale}
-          className={`h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2.5 ${open ? "bg-chip" : "hover:bg-chip"}`}
+          className={`h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2.5 ${open ? "bg-chip" : "hover:bg-chip active:bg-chip"}`}
         >
           <LayoutTemplate size={13} color={c.ink2} strokeWidth={2} />
           <Text className="text-ink-2 text-[13px] font-medium">Template</Text>

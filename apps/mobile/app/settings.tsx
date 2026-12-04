@@ -103,13 +103,13 @@ function Stepper({ value, onDec, onInc, label }: { value: string; onDec: () => v
   const c = useThemeColors();
   return (
     <View className="border-line flex-row items-center rounded-[9px] border">
-      <Pressable onPress={onDec} accessibilityRole="button" accessibilityLabel={`Earlier ${label}`} className="hover:bg-chip h-[30px] w-[30px] items-center justify-center rounded-l-[9px]">
+      <Pressable onPress={onDec} accessibilityRole="button" accessibilityLabel={`Earlier ${label}`} className="hover:bg-chip active:bg-chip h-[30px] w-[30px] items-center justify-center rounded-l-[9px]">
         <Minus size={13} color={c.ink2} strokeWidth={2.4} />
       </Pressable>
       <Text style={TABULAR} className="text-ink w-[58px] text-center text-[13px] font-semibold">
         {value}
       </Text>
-      <Pressable onPress={onInc} accessibilityRole="button" accessibilityLabel={`Later ${label}`} className="hover:bg-chip h-[30px] w-[30px] items-center justify-center rounded-r-[9px]">
+      <Pressable onPress={onInc} accessibilityRole="button" accessibilityLabel={`Later ${label}`} className="hover:bg-chip active:bg-chip h-[30px] w-[30px] items-center justify-center rounded-r-[9px]">
         <Plus size={13} color={c.ink2} strokeWidth={2.4} />
       </Pressable>
     </View>
@@ -129,7 +129,7 @@ function Row({ title, detail, children, last, onPress }: { title: string; detail
   );
   const cls = `min-h-[56px] flex-row items-center px-4 py-3 ${last ? "" : "border-line border-b"}`;
   return onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="button" className={`${cls} hover:bg-chip`}>
+    <Pressable onPress={onPress} accessibilityRole="button" className={`${cls} hover:bg-chip active:bg-chip`}>
       {inner}
     </Pressable>
   ) : (
@@ -480,10 +480,10 @@ function WidgetSettings() {
         {widget.sections.map((sec, i) => (
           <Row key={sec.key} title={WIDGET_SECTION_LABEL[sec.key]} last={false}>
             <View className="flex-row items-center gap-1">
-              <Pressable hitSlop={6} onPress={() => move(i, -1)} disabled={i === 0} accessibilityLabel={`Move ${WIDGET_SECTION_LABEL[sec.key]} up`} className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]" style={{ opacity: i === 0 ? 0.3 : 1 }}>
+              <Pressable hitSlop={8} onPress={() => move(i, -1)} disabled={i === 0} accessibilityLabel={`Move ${WIDGET_SECTION_LABEL[sec.key]} up`} className="hover:bg-chip active:bg-chip h-8 w-8 items-center justify-center rounded-[8px]" style={{ opacity: i === 0 ? 0.3 : 1 }}>
                 <ArrowUp size={15} color={c.ink2} strokeWidth={2} />
               </Pressable>
-              <Pressable hitSlop={6} onPress={() => move(i, 1)} disabled={i === widget.sections.length - 1} accessibilityLabel={`Move ${WIDGET_SECTION_LABEL[sec.key]} down`} className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]" style={{ opacity: i === widget.sections.length - 1 ? 0.3 : 1 }}>
+              <Pressable hitSlop={8} onPress={() => move(i, 1)} disabled={i === widget.sections.length - 1} accessibilityLabel={`Move ${WIDGET_SECTION_LABEL[sec.key]} down`} className="hover:bg-chip active:bg-chip h-8 w-8 items-center justify-center rounded-[8px]" style={{ opacity: i === widget.sections.length - 1 ? 0.3 : 1 }}>
                 <ArrowDown size={15} color={c.ink2} strokeWidth={2} />
               </Pressable>
               <Toggle label={WIDGET_SECTION_LABEL[sec.key]} value={sec.on} onChange={(on) => setWidget({ sections: widget.sections.map((x) => (x.key === sec.key ? { ...x, on } : x)) })} />
@@ -500,7 +500,7 @@ function WidgetSettings() {
                 {spaces.map((sp) => {
                   const on = (widget.spaceId ?? spaces[0]?.id) === sp.id;
                   return (
-                    <Pressable key={sp.id} onPress={() => setWidget({ spaceId: sp.id })} accessibilityRole="radio" accessibilityState={{ checked: on }} className={`rounded-pill border px-3 py-1.5 ${on ? "border-accent bg-accent/[0.1]" : "border-line hover:bg-chip"}`}>
+                    <Pressable key={sp.id} onPress={() => setWidget({ spaceId: sp.id })} accessibilityRole="radio" accessibilityState={{ checked: on }} className={`rounded-pill border px-3 py-1.5 ${on ? "border-accent bg-accent/[0.1]" : "border-line hover:bg-chip active:bg-chip"}`}>
                       <View className="flex-row items-center gap-1.5">
                         <SpaceMark space={sp} size={18} active={on} />
                         <Text className={`text-[13px] ${on ? "text-accent font-semibold" : "text-ink-2"}`}>{sp.name}</Text>
@@ -528,7 +528,7 @@ function WidgetSettings() {
         ) : null}
       </Group>
 
-      <Pressable onPress={() => setIntro(true)} accessibilityRole="button" className="hover:bg-chip self-start rounded-[8px] px-1.5 py-1">
+      <Pressable onPress={() => setIntro(true)} accessibilityRole="button" className="hover:bg-chip active:bg-chip self-start rounded-[8px] px-1.5 py-1">
         <Text className="text-accent text-[14px] font-semibold">How the widget works</Text>
       </Pressable>
       <WidgetIntro visible={intro} onClose={() => setIntro(false)} />
@@ -740,7 +740,7 @@ export default function SettingsScreen() {
                         accessibilityRole="radio"
                         accessibilityState={{ checked: on }}
                         accessibilityLabel={`${f.label} headings`}
-                        className={`min-w-[92px] flex-1 rounded-[12px] border px-3 py-2.5 ${on ? "border-accent bg-accent/[0.07]" : "border-line hover:bg-chip"}`}
+                        className={`min-w-[92px] flex-1 rounded-[12px] border px-3 py-2.5 ${on ? "border-accent bg-accent/[0.07]" : "border-line hover:bg-chip active:bg-chip"}`}
                       >
                         <Text
                           className="text-ink text-[20px] font-bold"
@@ -768,7 +768,7 @@ export default function SettingsScreen() {
                         accessibilityRole="radio"
                         accessibilityState={{ checked: on }}
                         accessibilityLabel={`${a.label} accent`}
-                        className={`min-w-[130px] flex-1 flex-row items-center gap-2 rounded-[10px] border px-2.5 py-2 ${on ? "" : "border-line hover:bg-chip"}`}
+                        className={`min-w-[130px] flex-1 flex-row items-center gap-2 rounded-[10px] border px-2.5 py-2 ${on ? "" : "border-line hover:bg-chip active:bg-chip"}`}
                         style={on ? { borderColor: accents[a.key], backgroundColor: `${accents[a.key]}14` } : undefined}
                       >
                         <View className="h-4 w-4 items-center justify-center rounded-full" style={{ backgroundColor: accents[a.key] }}>
@@ -984,7 +984,7 @@ export default function SettingsScreen() {
                     onPress={() => jump(key)}
                     accessibilityRole="link"
                     accessibilityLabel={`Go to ${label}`}
-                    className={`h-[36px] flex-row items-center gap-2.5 rounded-[10px] px-3 ${on ? "bg-accent/[0.12]" : "hover:bg-chip"}`}
+                    className={`h-[36px] flex-row items-center gap-2.5 rounded-[10px] px-3 ${on ? "bg-accent/[0.12]" : "hover:bg-chip active:bg-chip"}`}
                   >
                     <Icon size={15} color={on ? c.accent : c.ink2} strokeWidth={2} />
                     <Text className={`text-[14px] ${on ? "text-accent font-semibold" : "text-ink-2 font-medium"}`}>{label}</Text>

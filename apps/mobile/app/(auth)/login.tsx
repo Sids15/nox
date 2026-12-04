@@ -85,7 +85,7 @@ function SocialButton({ label, icon, busy, dim, onPress }: { label: string; icon
       accessibilityRole="button"
       accessibilityLabel={`Continue with ${label}`}
       style={(s) => [pressScale(s), { opacity: dim ? 0.5 : 1 }]}
-      className="bg-surface border-line hover:bg-elev h-[48px] flex-row items-center justify-center gap-2.5 rounded-[11px] border"
+      className="bg-surface border-line hover:bg-elev active:bg-chip h-[48px] flex-row items-center justify-center gap-2.5 rounded-[11px] border"
     >
       {busy ? (
         <ActivityIndicator color={c.ink} />
@@ -288,7 +288,7 @@ export default function LoginScreen() {
         error={errors.password?.message}
         action={
           signin ? (
-            <Pressable onPress={() => void onForgot()} hitSlop={6} accessibilityRole="button">
+            <Pressable onPress={() => void onForgot()} hitSlop={8} accessibilityRole="button">
               <Text className="text-accent text-[13px] font-semibold">Forgot password?</Text>
             </Pressable>
           ) : undefined

@@ -93,7 +93,7 @@ export function ColumnChart({ columns, empty }: { columns: Column[]; empty: stri
 
 function Toggle({ table, onPress }: { table: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={6} className="hover:bg-chip rounded-[6px] px-1.5 py-0.5">
+    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={8} className="hover:bg-chip active:bg-chip rounded-[6px] px-1.5 py-0.5">
       <Text className="text-ink-3 text-[12px] font-medium">{table ? "Chart" : "Table"}</Text>
     </Pressable>
   );

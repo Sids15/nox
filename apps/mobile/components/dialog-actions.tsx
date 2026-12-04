@@ -20,7 +20,7 @@ export function DialogActions({
 }) {
   return (
     <View className="flex-row justify-end gap-2">
-      <Pressable onPress={onCancel} accessibilityRole="button" style={pressScale} className="hover:bg-chip h-[44px] justify-center rounded-[12px] px-4">
+      <Pressable onPress={onCancel} accessibilityRole="button" style={pressScale} className="hover:bg-chip active:bg-chip h-[44px] justify-center rounded-[12px] px-4">
         <Text className="text-ink-2 text-[15px] font-semibold">{cancelLabel}</Text>
       </Pressable>
       <Pressable

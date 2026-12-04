@@ -38,10 +38,10 @@ export function RefCard({ target, storedTitle, onRemove }: { target: Ref; stored
             e.stopPropagation?.();
             onRemove();
           }}
-          hitSlop={6}
+          hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Remove link"
-          className="hover:bg-chip ml-0.5 h-6 w-6 items-center justify-center rounded-[7px]"
+          className="hover:bg-chip active:bg-chip ml-0.5 h-6 w-6 items-center justify-center rounded-[7px]"
         >
           <X size={13} color={c.ink3} strokeWidth={2.2} />
         </Pressable>
@@ -58,7 +58,7 @@ export function PageChip({ target, title, done }: { target: Ref; title: string; 
     <Pressable
       onPress={() => openRef(target, pages.resource(target.id))}
       accessibilityRole="link"
-      className="hover:bg-chip flex-row items-center gap-2.5 rounded-[8px] px-2 py-2"
+      className="hover:bg-chip active:bg-chip flex-row items-center gap-2.5 rounded-[8px] px-2 py-2"
     >
       <KindIcon kind={target.kind} color={c.ink3} />
       <Text numberOfLines={1} className={`flex-1 text-[14px] ${done ? "text-ink-3" : "text-ink"}`}>

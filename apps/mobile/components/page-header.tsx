@@ -19,7 +19,7 @@ export function BackButton({ fallback, label = "Back" }: { fallback: Href; label
       accessibilityRole="button"
       accessibilityLabel={label}
       style={pressScale}
-      className="hover:bg-chip -ml-2 h-9 w-9 items-center justify-center rounded-[10px]"
+      className="hover:bg-chip active:bg-chip -ml-2 h-9 w-9 items-center justify-center rounded-[10px]"
     >
       <ChevronLeft size={22} color={c.ink2} strokeWidth={2.2} />
     </Pressable>

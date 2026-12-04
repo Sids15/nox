@@ -43,7 +43,7 @@ function Row({ label, labelWidth, children, onLabel }: { label: ReactNode; label
   return (
     <View className="min-h-[36px] flex-row items-center">
       {onLabel ? (
-        <Pressable onPress={onLabel} accessibilityRole="button" className="hover:bg-chip -ml-1 rounded-[6px] px-1 py-1" style={{ width: labelWidth }}>
+        <Pressable onPress={onLabel} accessibilityRole="button" className="hover:bg-chip active:bg-chip -ml-1 rounded-[6px] px-1 py-1" style={{ width: labelWidth }}>
           {label}
         </Pressable>
       ) : (
@@ -64,7 +64,7 @@ function Anchor({ anchor, onPress, open, label, children }: { anchor: React.RefO
         accessibilityLabel={label}
         accessibilityState={{ expanded: open }}
         style={pressScale}
-        className={`-ml-2 h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2 ${open ? "bg-chip" : "hover:bg-chip"}`}
+        className={`-ml-2 h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-2 ${open ? "bg-chip" : "hover:bg-chip active:bg-chip"}`}
       >
         {children}
         <ChevronDown size={13} color={c.ink3} strokeWidth={2.2} />
@@ -126,7 +126,7 @@ export function PageFields({
         <Pressable
           onPress={() => setOpen("add")}
           accessibilityRole="button"
-          className="hover:bg-chip -ml-1 mt-0.5 h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-1.5"
+          className="hover:bg-chip active:bg-chip -ml-1 mt-0.5 h-[30px] flex-row items-center gap-1.5 rounded-[8px] px-1.5"
         >
           <Plus size={14} color={c.ink3} strokeWidth={2.2} />
           <Text className="text-ink-3 text-[13px] font-medium">Add field</Text>
@@ -215,7 +215,7 @@ function FieldRow({ field, labelWidth, onChange, onRemove }: { field: Property; 
         accessibilityRole="checkbox"
         accessibilityState={{ checked: !!field.value }}
         accessibilityLabel={field.name}
-        hitSlop={6}
+        hitSlop={8}
         className="-ml-1 p-1"
       >
         {field.value ? <SquareCheck size={18} color={c.accent} strokeWidth={2} /> : <Square size={18} color={c.ink3} strokeWidth={2} />}
@@ -251,7 +251,7 @@ function FieldRow({ field, labelWidth, onChange, onRemove }: { field: Property; 
           style={{ paddingVertical: 4 }}
         />
         {field.type === "url" && typeof field.value === "string" && field.value ? (
-          <Pressable onPress={() => void openExternal(String(field.value))} hitSlop={6} accessibilityRole="link" accessibilityLabel="Open link">
+          <Pressable onPress={() => void openExternal(String(field.value))} hitSlop={8} accessibilityRole="link" accessibilityLabel="Open link">
             <Link2 size={14} color={c.accent} strokeWidth={2} />
           </Pressable>
         ) : null}

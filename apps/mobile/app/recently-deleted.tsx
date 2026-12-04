@@ -65,7 +65,7 @@ export default function RecentlyDeleted() {
                         accessibilityRole="button"
                         accessibilityLabel={`Restore ${it.title}`}
                         style={pressScale}
-                        className="border-line hover:bg-chip h-[34px] flex-row items-center gap-1.5 rounded-[10px] border px-3"
+                        className="border-line hover:bg-chip active:bg-chip h-[34px] flex-row items-center gap-1.5 rounded-[10px] border px-3"
                       >
                         {busy ? <ActivityIndicator size="small" color={c.ink2} /> : <RotateCcw size={14} color={c.ink2} strokeWidth={2.2} />}
                         <Text className="text-ink-2 text-[13px] font-semibold">Restore</Text>

@@ -119,7 +119,7 @@ function RailRow({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      className={`group h-[36px] flex-row items-center gap-2.5 rounded-[10px] px-[11px] ${active ? "bg-accent/[0.12]" : "hover:bg-chip"}`}
+      className={`group h-[36px] flex-row items-center gap-2.5 rounded-[10px] px-[11px] ${active ? "bg-accent/[0.12]" : "hover:bg-chip active:bg-chip"}`}
     >
       {Icon ? <Icon size={15} color={active ? c.accent : c.ink2} strokeWidth={2} /> : <View className="mx-[3px] h-2.5 w-2.5 rounded-full" style={{ backgroundColor: dot }} />}
       <Text numberOfLines={1} className={`flex-1 text-[14px] ${active ? "text-accent font-semibold" : "text-ink-2 font-medium"}`}>
@@ -324,7 +324,7 @@ export default function ResourcesScreen() {
           onPress={() => setSortOpen(true)}
           accessibilityRole="button"
           accessibilityLabel={`Sort: ${SORTS.find((s) => s.key === sort)!.label}`}
-          className={`h-[40px] flex-row items-center gap-1.5 rounded-[11px] px-2.5 ${sortOpen ? "bg-chip" : "hover:bg-chip"}`}
+          className={`h-[40px] flex-row items-center gap-1.5 rounded-[11px] px-2.5 ${sortOpen ? "bg-chip" : "hover:bg-chip active:bg-chip"}`}
         >
           <ArrowDownUp size={15} color={c.ink2} strokeWidth={2} />
           {isDesktop && <Text className="text-ink-2 text-[13px] font-semibold">{SORTS.find((s) => s.key === sort)!.label}</Text>}
@@ -335,7 +335,7 @@ export default function ResourcesScreen() {
           { key: "grid", Icon: LayoutGrid, label: "Grid" },
           { key: "list", Icon: List, label: "List" },
         ] as const).map(({ key, Icon, label }) => (
-          <Pressable hitSlop={6}
+          <Pressable hitSlop={8}
             key={key}
             onPress={() => setView(key)}
             accessibilityRole="tab"
@@ -453,7 +453,7 @@ export default function ResourcesScreen() {
               <View className="mt-5">
                 <View className="mb-1 flex-row items-center justify-between px-[11px]">
                   <Text className="text-ink-2 text-[13px] font-semibold">Tags</Text>
-                  <Pressable onPress={() => setTagDialog({ tag: null })} accessibilityRole="button" accessibilityLabel="New tag" className="hover:bg-chip h-6 w-6 items-center justify-center rounded-[6px]">
+                  <Pressable onPress={() => setTagDialog({ tag: null })} accessibilityRole="button" accessibilityLabel="New tag" className="hover:bg-chip active:bg-chip h-6 w-6 items-center justify-center rounded-[6px]">
                     <Plus size={14} color={c.ink2} strokeWidth={2.2} />
                   </Pressable>
                 </View>
@@ -472,10 +472,10 @@ export default function ResourcesScreen() {
                             e.stopPropagation?.();
                             setTagDialog({ tag: t });
                           }}
-                          hitSlop={6}
+                          hitSlop={8}
                           accessibilityRole="button"
                           accessibilityLabel={`Edit tag ${t.name}`}
-                          className="hover:bg-surface h-6 w-6 items-center justify-center rounded-[6px]"
+                          className="hover:bg-surface active:bg-chip h-6 w-6 items-center justify-center rounded-[6px]"
                         >
                           <MoreHorizontal size={14} color={c.ink3} strokeWidth={2} />
                         </Pressable>
@@ -483,7 +483,7 @@ export default function ResourcesScreen() {
                     />
                   ))}
                   {tags.length === 0 && (
-                    <Pressable onPress={() => setTagDialog({ tag: null })} className="hover:bg-chip rounded-[10px] px-[11px] py-2">
+                    <Pressable onPress={() => setTagDialog({ tag: null })} className="hover:bg-chip active:bg-chip rounded-[10px] px-[11px] py-2">
                       <Text className="text-ink-3 text-[13px]">Make a tag to group what you save.</Text>
                     </Pressable>
                   )}
@@ -553,7 +553,7 @@ export default function ResourcesScreen() {
             {/* Saved / Used, sort and layout live in one menu on phones — rows of controls pushed the
                 first card halfway down the screen. */}
             <View ref={phoneMenuRef} collapsable={false}>
-              <Pressable hitSlop={6}
+              <Pressable hitSlop={8}
                 onPress={() => setPhoneMenu(true)}
                 accessibilityRole="button"
                 accessibilityLabel="View options"

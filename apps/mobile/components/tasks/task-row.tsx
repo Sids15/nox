@@ -54,7 +54,7 @@ export function TaskRow({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${task.title}${when ? `, ${when}` : ""}`}
-      className={`min-h-[54px] flex-row items-center pr-3 ${selected ? "bg-accent/[0.1] rounded-[10px]" : "bg-bg hover:bg-surface"}`}
+      className={`min-h-[54px] flex-row items-center pr-3 ${selected ? "bg-accent/[0.1] rounded-[10px]" : "bg-bg hover:bg-surface active:bg-chip"}`}
     >
 
       {timeGutter && (

@@ -294,7 +294,7 @@ export function SpaceView({ space }: { space: Space }) {
         )
       }
       accessibilityRole="link"
-      className="hover:bg-surface border-line flex-row items-center gap-3 border-b px-1 py-3"
+      className="hover:bg-surface active:bg-chip border-line flex-row items-center gap-3 border-b px-1 py-3"
     >
       {i.kind === "task" ? (
         <Pressable
@@ -415,11 +415,11 @@ export function SpaceView({ space }: { space: Space }) {
           >
             <Pressable
               onPress={() => goBack("/spaces")}
-              hitSlop={6}
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Back to spaces"
               style={pressScale}
-              className="hover:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]"
+              className="hover:bg-chip active:bg-chip -ml-2 h-[34px] w-[34px] items-center justify-center rounded-[10px]"
             >
               <ChevronLeft size={20} color={c.ink2} strokeWidth={2.2} />
             </Pressable>
@@ -475,7 +475,7 @@ export function SpaceView({ space }: { space: Space }) {
               accessibilityRole="button"
               accessibilityLabel={access.shared ? "People in this space" : "Share this space with people"}
               style={pressScale}
-              className={`h-[34px] flex-row items-center gap-1.5 rounded-[10px] px-2 ${access.shared ? "bg-accent/[0.1]" : "hover:bg-chip"}`}
+              className={`h-[34px] flex-row items-center gap-1.5 rounded-[10px] px-2 ${access.shared ? "bg-accent/[0.1]" : "hover:bg-chip active:bg-chip"}`}
             >
               <Users size={16} color={access.shared ? c.accent : c.ink2} strokeWidth={2} />
               {isDesktop ? (
@@ -491,7 +491,7 @@ export function SpaceView({ space }: { space: Space }) {
                 accessibilityRole="button"
                 accessibilityLabel={`Ask Nox about ${space.name}`}
                 style={pressScale}
-                className="hover:bg-chip h-[34px] flex-row items-center gap-1.5 rounded-[10px] px-2"
+                className="hover:bg-chip active:bg-chip h-[34px] flex-row items-center gap-1.5 rounded-[10px] px-2"
               >
                 <Sparkles size={16} color={c.ink2} strokeWidth={2} />
                 {isDesktop ? (
@@ -502,12 +502,12 @@ export function SpaceView({ space }: { space: Space }) {
               </Pressable>
             ) : null}
             <View ref={menuRef} collapsable={false}>
-              <Pressable hitSlop={6}
+              <Pressable hitSlop={8}
                 onPress={() => setMenu(true)}
                 accessibilityRole="button"
                 accessibilityLabel="Space options"
                 style={pressScale}
-                className="hover:bg-chip h-[34px] w-[34px] items-center justify-center rounded-[10px]"
+                className="hover:bg-chip active:bg-chip h-[34px] w-[34px] items-center justify-center rounded-[10px]"
               >
                 <MoreHorizontal size={19} color={c.ink2} strokeWidth={2} />
               </Pressable>
@@ -596,7 +596,7 @@ export function SpaceView({ space }: { space: Space }) {
                       disabled={key === "link" && !isLink}
                       accessibilityRole="radio"
                       accessibilityState={{ checked: on }}
-                      className={`h-[28px] flex-row items-center gap-1.5 rounded-[8px] px-2 ${on ? "bg-accent/[0.12]" : "hover:bg-chip"}`}
+                      className={`h-[28px] flex-row items-center gap-1.5 rounded-[8px] px-2 ${on ? "bg-accent/[0.12]" : "hover:bg-chip active:bg-chip"}`}
                       style={{ opacity: key === "link" && !isLink ? 0.45 : 1 }}
                     >
                       <Icon
@@ -621,7 +621,7 @@ export function SpaceView({ space }: { space: Space }) {
                     }}
                     accessibilityRole="button"
                     accessibilityLabel="Add a task with a day, time, priority, repeat or reminders"
-                    className="hover:bg-chip h-[28px] flex-row items-center gap-1.5 rounded-[8px] px-2"
+                    className="hover:bg-chip active:bg-chip h-[28px] flex-row items-center gap-1.5 rounded-[8px] px-2"
                   >
                     <CalendarDays size={isDesktop ? 13 : 15} color={c.ink2} strokeWidth={2} />
                     {/* Phones: the icon alone, so Add stays on the same line. */}

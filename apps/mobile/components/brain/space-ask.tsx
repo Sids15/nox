@@ -176,7 +176,7 @@ export function SpaceAsk({
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Close"
-              className="hover:bg-chip h-7 w-7 items-center justify-center rounded-[8px]"
+              className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-[8px]"
             >
               <X size={16} color={c.ink3} strokeWidth={2} />
             </Pressable>
@@ -200,7 +200,7 @@ export function SpaceAsk({
                   key={s}
                   onPress={() => run(s)}
                   accessibilityRole="button"
-                  className="border-line hover:bg-chip rounded-pill border px-3 py-1.5"
+                  className="border-line hover:bg-chip active:bg-chip rounded-pill border px-3 py-1.5"
                 >
                   <Text className="text-ink-2 text-[13px]">{s}</Text>
                 </Pressable>
@@ -250,7 +250,7 @@ export function SpaceAsk({
                             );
                           }}
                           accessibilityRole="button"
-                          className="border-line bg-surface hover:bg-chip flex-row items-center gap-1.5 rounded-[8px] border px-2 py-1"
+                          className="border-line bg-surface hover:bg-chip active:bg-chip flex-row items-center gap-1.5 rounded-[8px] border px-2 py-1"
                         >
                           <KindIcon kind={p.kind} color={c.ink2} size={12} />
                           <Text
