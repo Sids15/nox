@@ -9,8 +9,6 @@ export const repeatConfig = z
   .object({
     weekdays: z.array(z.number().int().min(0).max(6)).optional(),
     interval: z.number().int().positive().optional(),
-    /** A task's length in minutes, kept here only on databases without migration 0008's column. */
-    duration: z.number().int().min(5).max(1440).optional(),
   })
   .nullable()
   .default(null);
@@ -20,7 +18,7 @@ export const task = syncedRow.extend({
   notes: z.string().max(2_000).nullable().default(null),
   due_date: z.string().date().nullable().default(null),
   due_time: z.string().nullable().default(null),
-  /** How long it takes, in minutes (5–1440); null = not set. Needs migration 0008. */
+  /** How long it takes, in minutes (5–1440); null = not set. */
   duration_minutes: z.number().int().min(5).max(1440).nullable().optional(),
   reminder_times: z.array(z.string().datetime({ offset: true })).default([]),
   priority: z.enum(taskPriorityLevels).default("medium"),

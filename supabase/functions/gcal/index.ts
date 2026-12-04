@@ -200,16 +200,12 @@ async function syncTasks(db: SupabaseClient, userId: string, access: string, tz:
   const claimed = new Set(allLinks.filter((l) => l.event_id === PENDING).map((l) => l.task_id));
   // Tasks another sync is creating right now are left to it.
   const links = allLinks.filter((l) => l.event_id !== PENDING);
-  // "*": a database without migration 0008 has no duration_minutes column (the length then lives in
-  // repeat_config.duration), and naming a missing column would fail the whole read.
   const { data: windowTasks, error: taskError } = await db.from("tasks").select("*").eq("user_id", userId).eq("deleted", false).gte("due_date", addDays(today, -7)).lte("due_date", addDays(today, 60)).not("due_time", "is", null).limit(1000);
   if (taskError) console.error("gcal tasks read failed", taskError.code, taskError.message);
   const linkedIds = links.map((l) => l.task_id);
   const { data: linkedTasks } = linkedIds.length ? await db.from("tasks").select("*").eq("user_id", userId).in("id", linkedIds.slice(0, 1000)) : { data: [] };
   const tasks = new Map<string, TaskRow>();
-  for (const row of [...(windowTasks ?? []), ...(linkedTasks ?? [])] as (TaskRow & { repeat_config?: { duration?: number } | null })[]) {
-    tasks.set(row.id, { ...row, duration_minutes: row.duration_minutes ?? row.repeat_config?.duration ?? null });
-  }
+  for (const row of [...(windowTasks ?? []), ...(linkedTasks ?? [])] as TaskRow[]) tasks.set(row.id, row);
 
   // The linked events as Google has them now (null: deleted there).
   const events = new Map<string, GEvent | null>();
