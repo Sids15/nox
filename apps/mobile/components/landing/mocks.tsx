@@ -1,5 +1,5 @@
 import { useThemeColors } from "@nox/features";
-import { ArrowUp, Bookmark, Check, Play, Plane, Sparkles } from "lucide-react-native";
+import { ArrowUp, Check, Sparkles } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { dayOfMonth, formatTime12, monthShort, todayKey, weekdayShort } from "@nox/utils";
 import { AccessibilityInfo, Animated, Easing, Pressable, Text, TextInput, View } from "react-native";
@@ -7,36 +7,27 @@ import { pressScale } from "../menu";
 import { sortThought } from "./demo-sort";
 
 /**
- * Pictures of Nox for the landing page, drawn in code from the app's own tokens so they stay sharp,
- * follow the theme and never go stale as images would. All content is made-up demo data, and every
- * mock is hidden from screen readers: the copy beside it says the same thing in words.
+ * Working pictures of Nox for the landing page, drawn in code from the app's own tokens so they stay
+ * sharp, follow the theme and never go stale as screenshots would. All content is made-up demo data;
+ * everything happens in the page and nothing is saved. The feature demos live in feature-demos.tsx.
  */
 
-const EASE = Easing.bezier(0.23, 1, 0.32, 1);
-const TAB = { fontVariant: ["tabular-nums" as const] };
+export const EASE = Easing.bezier(0.23, 1, 0.32, 1);
+export const TAB = { fontVariant: ["tabular-nums" as const] };
 
-/** Hidden from assistive tech: a mock is a picture, its section's copy is the content. */
-function Picture({ children, className, style }: { children: ReactNode; className?: string; style?: object }) {
+/** The app's surface: a rounded sheet of paper lifted off the page. */
+export function Frame({ children, style }: { children: ReactNode; style?: object }) {
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={className} style={style}>
+    <View
+      className="border-line bg-surface overflow-hidden rounded-[20px] border"
+      style={[{ shadowColor: "#1B2131", shadowOpacity: 0.1, shadowRadius: 40, shadowOffset: { width: 0, height: 18 } }, style]}
+    >
       {children}
     </View>
   );
 }
 
-/** The app's surface: a rounded sheet of paper lifted off the page. */
-export function Frame({ children, style }: { children: ReactNode; style?: object }) {
-  return (
-    <Picture
-      className="border-line bg-surface overflow-hidden rounded-[20px] border"
-      style={[{ shadowColor: "#1B2131", shadowOpacity: 0.1, shadowRadius: 40, shadowOffset: { width: 0, height: 18 } }, style]}
-    >
-      {children}
-    </Picture>
-  );
-}
-
-function Ring({ color, done }: { color: string; done?: boolean }) {
+export function Ring({ color, done }: { color: string; done?: boolean }) {
   const c = useThemeColors();
   return done ? (
     <View className="h-[18px] w-[18px] items-center justify-center rounded-full" style={{ backgroundColor: c.accent }}>
@@ -47,7 +38,7 @@ function Ring({ color, done }: { color: string; done?: boolean }) {
   );
 }
 
-function TaskRow({ title, meta, ring, done, chip }: { title: string; meta?: string; ring: string; done?: boolean; chip?: string }) {
+export function TaskRow({ title, meta, ring, done, chip }: { title: string; meta?: string; ring: string; done?: boolean; chip?: string }) {
   const c = useThemeColors();
   return (
     <View className="flex-row items-center gap-3 py-[11px]">
@@ -69,7 +60,7 @@ function TaskRow({ title, meta, ring, done, chip }: { title: string; meta?: stri
   );
 }
 
-function Bubble({ from, children }: { from: "me" | "nox"; children: ReactNode }) {
+export function Bubble({ from, children }: { from: "me" | "nox"; children: ReactNode }) {
   const c = useThemeColors();
   const me = from === "me";
   return (
@@ -89,7 +80,7 @@ function Bubble({ from, children }: { from: "me" | "nox"; children: ReactNode })
 }
 
 /** Nox's reply after it filed something: what it did, where it went, and a way back. */
-function Filed({ text, where, onUndo }: { text: string; where: string; onUndo?: () => void }) {
+export function Filed({ text, where, onUndo }: { text: string; where: string; onUndo?: () => void }) {
   const c = useThemeColors();
   return (
     <View className="gap-1.5">
@@ -136,7 +127,7 @@ const TRY = ["pay rent on friday 9am", "idea: a podcast about first jobs", "note
 const byTime = (a: DemoTask, b: DemoTask) => (a.time ?? "99") .localeCompare(b.time ?? "99");
 
 /** Fades and lifts in once when it first appears; still under reduced motion. */
-function Appear({ children, still }: { children: ReactNode; still: boolean }) {
+export function Appear({ children, still }: { children: ReactNode; still: boolean }) {
   const v = useRef(new Animated.Value(still ? 1 : 0)).current;
   useEffect(() => {
     if (!still) Animated.timing(v, { toValue: 1, duration: 360, easing: EASE, useNativeDriver: true }).start();
@@ -354,260 +345,36 @@ export function HeroMock({ wide }: { wide: boolean }) {
   );
 }
 
-/** Talk to Nox answering a question from your own things, with where the answer came from. */
-export function AskMock() {
-  return (
-    <Frame style={{ padding: 22, gap: 10 }}>
-      <Bubble from="me">when is the Goa trip again?</Bubble>
-      <Bubble from="nox">
-        <View className="gap-1.5">
-          <Text className="text-ink text-[14px] leading-[20px]">12 to 15 March, with Priya, Aarav and Meera. Two things are still open: book the hostel, and reply about the dates.</Text>
-          <Text className="text-ink-3 text-[12px] font-medium">From your Goa trip space</Text>
-        </View>
-      </Bubble>
-      <Bubble from="me">note this: hostel near Anjuna, ₹900 a night</Bubble>
-      <Bubble from="nox">
-        <Filed text="Added to the Goa trip notes." where="Notes" />
-      </Bubble>
-    </Frame>
-  );
+/** True when the visitor asked for reduced motion: demos then change state without moving. */
+export function useStill(): boolean {
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {});
+  }, []);
+  return still;
 }
 
-const HOURS = ["9 AM", "10 AM", "11 AM", "12 PM", "1 PM", "2 PM"];
-const ROW = 54;
-
-/** A day on the calendar: timed tasks as blocks, and Google Calendar's events as plain busy time. */
-export function CalendarMock() {
-  const c = useThemeColors();
-  const block = (top: number, h: number, bg: string, edge: string, title: string, time: string) => (
-    <View
-      className="absolute justify-center rounded-[8px] px-2.5"
-      style={{ top: top * ROW + 4, height: h * ROW - 6, left: 0, right: 0, backgroundColor: bg, borderLeftWidth: 1, borderLeftColor: edge }}
+/** A tappable pill: filters, view switches and suggestions. */
+export function Pill({ label, selected, onPress, a11y }: { label: string; selected?: boolean; onPress: () => void; a11y?: string }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      aria-pressed={selected}
+      accessibilityLabel={a11y ?? label}
+      style={pressScale}
+      className={`rounded-full border px-2.5 py-1 ${selected ? "border-ink bg-ink" : "border-line hover:bg-chip active:bg-chip"}`}
     >
-      <Text numberOfLines={1} className="text-ink text-[13px] font-semibold leading-[17px]">
-        {title}
-      </Text>
-      <Text className="text-ink-2 text-[12px] leading-[16px]" style={TAB}>
-        {time}
-      </Text>
-    </View>
-  );
-  return (
-    <Frame style={{ padding: 20 }}>
-      <View className="mb-3 flex-row items-center justify-between">
-        <Text className="text-ink text-[15px] font-semibold">Friday, 4 December</Text>
-        <View className="bg-chip flex-row rounded-[8px] p-[2px]">
-          <View className="bg-surface rounded-[6px] px-2.5 py-[3px]">
-            <Text className="text-ink text-[12px] font-semibold">Day</Text>
-          </View>
-          <View className="px-2.5 py-[3px]">
-            <Text className="text-ink-3 text-[12px] font-semibold">3 days</Text>
-          </View>
-        </View>
-      </View>
-      <View className="flex-row">
-        <View style={{ width: 52, height: HOURS.length * ROW }}>
-          {HOURS.map((h, i) => (
-            <Text key={h} className="text-ink-3 absolute left-0 text-[11px] leading-[14px]" style={[TAB, { top: i * ROW - 7 }]}>
-              {h}
-            </Text>
-          ))}
-        </View>
-        <View className="flex-1" style={{ height: HOURS.length * ROW }}>
-          {HOURS.map((h, i) => (
-            <View key={h} className="bg-line absolute left-0 right-0 h-px" style={{ top: i * ROW }} />
-          ))}
-          {block(0.5, 1, `${c.medium}1F`, c.medium, "Team stand-up", "9:30 – 10:30 AM")}
-          {block(2, 1.5, c.chip, c.ink3, "Busy", "Google Calendar")}
-          {block(5, 1, `${c.accent}1A`, c.accent, "Submit the internship application", "2:00 PM")}
-          <View className="absolute left-0 right-0 flex-row items-center" style={{ top: 3.6 * ROW }}>
-            <View className="h-2 w-2 rounded-full" style={{ backgroundColor: c.accent, marginLeft: -4 }} />
-            <View className="h-[1.5px] flex-1" style={{ backgroundColor: c.accent }} />
-          </View>
-        </View>
-      </View>
-    </Frame>
+      <Text className={`text-[12px] font-medium ${selected ? "text-bg" : "text-ink-2"}`}>{label}</Text>
+    </Pressable>
   );
 }
 
-/** A note with a checklist beside two ideas, one still rough and one ready to act on. */
-export function NotesMock({ wide }: { wide: boolean }) {
-  const c = useThemeColors();
-  const item = (text: string, done?: boolean) => (
-    <View className="flex-row items-center gap-2.5 py-1">
-      <View
-        className="h-[16px] w-[16px] items-center justify-center rounded-[4px]"
-        style={done ? { backgroundColor: c.accent } : { borderWidth: 1.5, borderColor: c.ink3 }}
-      >
-        {done ? <Check size={10} color={c.onAccent} strokeWidth={3} /> : null}
-      </View>
-      <Text className={`text-[14px] ${done ? "text-ink-3" : "text-ink"}`} style={done ? { textDecorationLine: "line-through" } : null}>
-        {text}
-      </Text>
-    </View>
-  );
-  const idea = (title: string, body: string, tag: string, tint: string, prio?: string) => (
-    <View className="border-line bg-surface rounded-[14px] border p-3.5">
-      <Text className="text-ink text-[15px] font-semibold leading-[20px]">{title}</Text>
-      <Text className="text-ink-2 mt-1 text-[13px] leading-[19px]">{body}</Text>
-      <View className="mt-2.5 flex-row items-center gap-2">
-        <View className="rounded-full px-2 py-[2px]" style={{ backgroundColor: `${tint}1F` }}>
-          <Text className="text-[12px] font-medium" style={{ color: tint }}>
-            {tag}
-          </Text>
-        </View>
-        {prio ? (
-          <Text className="text-[12px] font-semibold" style={{ color: c.high }}>
-            {prio}
-          </Text>
-        ) : null}
-      </View>
-    </View>
-  );
+/** A task row you can tick off. */
+export function CheckRow({ title, meta, ring, done, chip, onToggle }: { title: string; meta?: string; ring: string; done?: boolean; chip?: string; onToggle: () => void }) {
   return (
-    <Picture style={{ flexDirection: wide ? "row" : "column", gap: 14, alignItems: wide ? "flex-start" : "stretch" }}>
-      <Frame style={{ flex: wide ? 1.1 : undefined, padding: 20 }}>
-        <Text className="text-ink text-[20px] font-bold tracking-[-0.01em]">Goa — packing list</Text>
-        <Text className="text-ink-3 mb-2 mt-0.5 text-[12px]">Personal · edited yesterday</Text>
-        {item("Sunscreen", true)}
-        {item("Power bank", true)}
-        {item("Rain jacket")}
-        {item("Print the hostel booking")}
-        <Text className="text-ink-2 mt-2 text-[14px] leading-[21px]">Ask Meera if she still has the waterproof bag.</Text>
-      </Frame>
-      <View style={{ flex: wide ? 1 : undefined, gap: 12, marginTop: wide ? 28 : 0 }}>
-        {idea("Case study on the expense app", "Problem, what I tried, what worked, the numbers. Lead the portfolio with it.", "Portfolio", c.info, "High")}
-        {idea("A weekend workshop for juniors", "Two hours on shipping your first app. Maybe after exams.", "Someday", c.success)}
-      </View>
-    </Picture>
-  );
-}
-
-/** Saved links, a video and a quote, each with its source and tag, in the app's masonry. */
-export function SavedMock() {
-  const c = useThemeColors();
-  const source = (letter: string, tint: string, domain: string) => (
-    <View className="flex-row items-center gap-1.5">
-      <View className="h-[16px] w-[16px] items-center justify-center rounded-[4px]" style={{ backgroundColor: `${tint}26` }}>
-        <Text className="text-[11px] font-bold" style={{ color: tint }}>
-          {letter}
-        </Text>
-      </View>
-      <Text className="text-ink-3 text-[12px]">{domain}</Text>
-    </View>
-  );
-  const tag = (text: string, tint: string) => (
-    <View className="mt-2 self-start rounded-full px-2 py-[2px]" style={{ backgroundColor: `${tint}1F` }}>
-      <Text className="text-[12px] font-medium" style={{ color: tint }}>
-        {text}
-      </Text>
-    </View>
-  );
-  const card = (children: ReactNode) => <View className="border-line bg-surface rounded-[14px] border p-3.5">{children}</View>;
-  return (
-    <Picture style={{ flexDirection: "row", gap: 12 }}>
-      <View style={{ flex: 1, gap: 12 }}>
-        {card(
-          <>
-            <View className="bg-chip mb-2.5 h-[96px] items-center justify-center rounded-[10px]">
-              <View className="h-[36px] w-[36px] items-center justify-center rounded-full" style={{ backgroundColor: c.ink }}>
-                <Play size={15} color={c.surface} fill={c.surface} />
-              </View>
-            </View>
-            {source("Y", c.critical, "youtube.com")}
-            <Text className="text-ink mt-1 text-[14px] font-semibold leading-[19px]">How I plan my week in 20 minutes</Text>
-            {tag("Productivity", c.medium)}
-          </>,
-        )}
-        {card(
-          <>
-            {source("L", c.success, "levels.fyi")}
-            <Text className="text-ink mt-1 text-[14px] font-semibold leading-[19px]">Salaries for new grads, Bengaluru</Text>
-            {tag("Career", c.success)}
-          </>,
-        )}
-      </View>
-      <View style={{ flex: 1, gap: 12 }}>
-        {card(
-          <>
-            <Text className="font-serif text-[30px] leading-[24px]" style={{ color: c.accent }}>
-              “
-            </Text>
-            <Text className="text-ink text-[15px] leading-[22px]">I build small, fast apps that people actually keep using.</Text>
-            <Text className="text-ink-3 mt-1.5 text-[12px]">— Elevator pitch</Text>
-            {tag("Career", c.success)}
-          </>,
-        )}
-        {card(
-          <>
-            {source("R", c.medium, "refactoringui.com")}
-            <Text className="text-ink mt-1 text-[14px] font-semibold leading-[19px]">Refactoring UI</Text>
-            {tag("Design", c.info)}
-          </>,
-        )}
-        <View className="border-line flex-row items-center gap-2 rounded-[14px] border border-dashed px-3.5 py-3">
-          <Bookmark size={14} color={c.ink3} />
-          <Text className="text-ink-3 text-[13px]">Paste a link to save it</Text>
-        </View>
-      </View>
-    </Picture>
-  );
-}
-
-/** A shared space: what it's for, the people in it, and its open tasks. */
-export function SpaceMock() {
-  const c = useThemeColors();
-  const people: [string, string][] = [
-    ["P", c.info],
-    ["A", c.success],
-    ["M", c.medium],
-  ];
-  return (
-    <Frame style={{ padding: 20 }}>
-      <View className="flex-row items-center gap-3">
-        <View className="bg-chip h-[44px] w-[44px] items-center justify-center rounded-[12px]">
-          <Plane size={20} color={c.ink2} />
-        </View>
-        <View className="flex-1">
-          <Text className="text-ink text-[17px] font-bold">Goa trip</Text>
-          <Text className="text-ink-3 text-[13px]">Four days in March with college friends</Text>
-        </View>
-        <View className="flex-row">
-          {people.map(([l, tint], i) => (
-            <View
-              key={l}
-              className="h-[28px] w-[28px] items-center justify-center rounded-full"
-              style={{ backgroundColor: tint, marginLeft: i ? -8 : 0, borderWidth: 2, borderColor: c.surface }}
-            >
-              <Text className="text-[11px] font-bold" style={{ color: "#fff" }}>
-                {l}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </View>
-      <View className="mt-4 flex-row items-center gap-3">
-        <View className="bg-chip h-[5px] flex-1 overflow-hidden rounded-full">
-          <View className="h-full rounded-full" style={{ width: "40%", backgroundColor: c.accent }} />
-        </View>
-        <Text className="text-ink-3 text-[12px]" style={TAB}>
-          2/5
-        </Text>
-      </View>
-      <View className="mt-2">
-        <TaskRow title="Book train tickets" ring={c.ink3} done meta="Aarav" />
-        <View className="bg-line h-px" />
-        <TaskRow title="Book the hostel" ring={c.high} meta="Meera" />
-        <View className="bg-line h-px" />
-        <TaskRow title="Reply about the trip dates" ring={c.ink3} meta="You" />
-      </View>
-      <View className="mt-3 flex-row gap-2">
-        {["Packing list", "Places to eat", "3 links"].map((t) => (
-          <View key={t} className="bg-chip rounded-full px-2.5 py-1">
-            <Text className="text-ink-2 text-[12px] font-medium">{t}</Text>
-          </View>
-        ))}
-      </View>
-    </Frame>
+    <Pressable onPress={onToggle} accessibilityRole="checkbox" aria-checked={!!done} accessibilityLabel={title} className="hover:bg-chip active:bg-chip -mx-2 rounded-[10px] px-2">
+      <TaskRow title={title} meta={meta} ring={ring} done={done} chip={chip} />
+    </Pressable>
   );
 }

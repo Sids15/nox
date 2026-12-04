@@ -7,7 +7,8 @@ import { COVER, COVER_DIM, COVER_INK } from "../auth-shell";
 import { GRIEVANCE } from "../legal/legal-page";
 import { pressScale } from "../menu";
 import { useIsDesktop } from "../../lib/use-responsive";
-import { AskMock, CalendarMock, HeroMock, NotesMock, SavedMock, SpaceMock } from "./mocks";
+import { AskMock, CalendarMock, NotesMock, SavedMock, SpaceMock } from "./feature-demos";
+import { HeroMock } from "./mocks";
 
 /** What Nox does, in the product's own words, each beside a picture of it working. No claims it can't back. */
 const FEATURES: { Icon: LucideIcon; title: string; body: string; points: string[]; Mock: (p: { wide: boolean }) => ReactNode }[] = [

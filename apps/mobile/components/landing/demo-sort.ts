@@ -44,3 +44,20 @@ export function sortThought(input: string, today: string): Sorted | null {
     reply: `Added for ${when}${at}.`,
   };
 }
+
+/** A pasted link for the Saved demo: "https://www.example.com/some-page" → domain "example.com",
+ *  title "Some page" (the domain when there's no path). Null when it isn't a link. The app fetches the
+ *  real title and preview; the landing page can't, so it makes a readable one from the address. */
+export function titleFromUrl(raw: string): { domain: string; title: string } | null {
+  const m = /^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)(\/[^\s?#]*)?\/?$/i.exec(raw.trim());
+  if (!m || !/\.[a-z]{2,}$/i.test(m[1]!)) return null;
+  const last = (m[2] ?? "").split("/").filter(Boolean).pop();
+  let words = last ?? "";
+  try {
+    words = decodeURIComponent(words);
+  } catch {
+    // a malformed %-escape: keep it as typed
+  }
+  words = words.replace(/\.\w+$/, "").replace(/[-_+]+/g, " ").trim();
+  return { domain: m[1]!.toLowerCase(), title: words ? cap(words.toLowerCase()) : m[1]!.toLowerCase() };
+}
