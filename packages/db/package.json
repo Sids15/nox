@@ -9,7 +9,8 @@
   },
   "dependencies": {
     "@nox/types": "workspace:*",
-    "zod": "^3.25.0"
+    "zod": "^3.25.0",
+    "@noble/ciphers": "2.4.0"
   },
   "peerDependencies": {
     "@react-native-async-storage/async-storage": "*",

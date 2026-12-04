@@ -1,11 +1,11 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { QueryClient } from "@tanstack/react-query";
+import { encryptedStorage } from "./encrypted-storage";
 
 /**
  * TanStack Query is the single source of server state. The client is persisted to durable
  * device storage so reads survive crashes/restarts (offline-tolerant). Cached content is stored
- * in the app sandbox; encrypting the cache at rest is a v2 hardening item (see rules.md).
+ * in the app sandbox, encrypted on phones with a key kept in the Keychain / Keystore.
  */
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,7 +26,8 @@ export const queryClient = new QueryClient({
 });
 
 export const queryPersister = createAsyncStoragePersister({
-  storage: AsyncStorage,
+  // Encrypted on phones (encrypted-storage.ts); as is on the web and desktop (.web.ts).
+  storage: encryptedStorage,
   key: "nox:query-cache",
   throttleTime: 1000,
 });
