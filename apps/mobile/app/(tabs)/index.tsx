@@ -165,7 +165,7 @@ export default function IdeasScreen() {
         </View>
         <View className="flex-row items-center gap-1.5 pt-1">
           <View ref={filterRef} collapsable={false}>
-            <Pressable
+            <Pressable hitSlop={6}
               onPress={() => setFilterOpen((v) => !v)}
               accessibilityRole="button"
               accessibilityLabel="Filters"

@@ -114,7 +114,7 @@ export function TagDialog({
               <Text className="text-ink-2 mb-2 mt-4 text-[13px] font-semibold">Colour</Text>
               <View className="flex-row flex-wrap gap-2">
                 {TAG_COLORS.map((col) => (
-                  <Pressable
+                  <Pressable hitSlop={6}
                     key={col}
                     onPress={() => setColor(col)}
                     accessibilityRole="radio"

@@ -108,7 +108,7 @@ export function AudioBlock({ block, onRemove }: { block: AudioB; onRemove: () =>
             </Text>
           </Pressable>
           <View className="flex-row items-center gap-3">
-            <Pressable
+            <Pressable hitSlop={6}
               onPress={() => p.skip(-15000)}
               disabled={!source}
               accessibilityRole="button"
@@ -134,7 +134,7 @@ export function AudioBlock({ block, onRemove }: { block: AudioB; onRemove: () =>
                 <Play size={17} color={c.onAccent} fill={c.onAccent} style={{ marginLeft: 2, opacity: source ? 1 : 0.5 }} />
               )}
             </Pressable>
-            <Pressable
+            <Pressable hitSlop={6}
               onPress={() => p.skip(15000)}
               disabled={!source}
               accessibilityRole="button"

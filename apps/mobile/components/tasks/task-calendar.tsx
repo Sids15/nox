@@ -534,10 +534,10 @@ export function TaskCalendar({
     <View ref={rootRef} collapsable={false} className="flex-1">
       {/* Toolbar */}
       <View className="px-screen flex-row items-center gap-1 pb-3">
-        <Pressable onPress={() => onFocus(addDays(focus, -step))} accessibilityRole="button" accessibilityLabel="Previous" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[9px]">
+        <Pressable hitSlop={6} onPress={() => onFocus(addDays(focus, -step))} accessibilityRole="button" accessibilityLabel="Previous" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[9px]">
           <ChevronLeft size={18} color={c.ink2} strokeWidth={2.2} />
         </Pressable>
-        <Pressable onPress={() => onFocus(addDays(focus, step))} accessibilityRole="button" accessibilityLabel="Next" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[9px]">
+        <Pressable hitSlop={6} onPress={() => onFocus(addDays(focus, step))} accessibilityRole="button" accessibilityLabel="Next" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[9px]">
           <ChevronRight size={18} color={c.ink2} strokeWidth={2.2} />
         </Pressable>
         {!days.includes(today) && (
@@ -595,7 +595,7 @@ export function TaskCalendar({
           )}
         </Pressable>
         <View ref={gearRef} collapsable={false}>
-          <Pressable
+          <Pressable hitSlop={6}
             onPress={() => setSettingsOpen(true)}
             accessibilityRole="button"
             accessibilityLabel="Calendar settings"

@@ -96,7 +96,7 @@ export function SpaceIconPicker({ value, onChange }: { value: string; onChange: 
         const Icon = SPACE_ICONS[key]!;
         const on = key === current;
         return (
-          <Pressable
+          <Pressable hitSlop={6}
             key={key}
             onPress={() => onChange(key)}
             accessibilityRole="radio"

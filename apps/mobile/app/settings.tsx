@@ -480,10 +480,10 @@ function WidgetSettings() {
         {widget.sections.map((sec, i) => (
           <Row key={sec.key} title={WIDGET_SECTION_LABEL[sec.key]} last={false}>
             <View className="flex-row items-center gap-1">
-              <Pressable onPress={() => move(i, -1)} disabled={i === 0} accessibilityLabel={`Move ${WIDGET_SECTION_LABEL[sec.key]} up`} className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]" style={{ opacity: i === 0 ? 0.3 : 1 }}>
+              <Pressable hitSlop={6} onPress={() => move(i, -1)} disabled={i === 0} accessibilityLabel={`Move ${WIDGET_SECTION_LABEL[sec.key]} up`} className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]" style={{ opacity: i === 0 ? 0.3 : 1 }}>
                 <ArrowUp size={15} color={c.ink2} strokeWidth={2} />
               </Pressable>
-              <Pressable onPress={() => move(i, 1)} disabled={i === widget.sections.length - 1} accessibilityLabel={`Move ${WIDGET_SECTION_LABEL[sec.key]} down`} className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]" style={{ opacity: i === widget.sections.length - 1 ? 0.3 : 1 }}>
+              <Pressable hitSlop={6} onPress={() => move(i, 1)} disabled={i === widget.sections.length - 1} accessibilityLabel={`Move ${WIDGET_SECTION_LABEL[sec.key]} down`} className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]" style={{ opacity: i === widget.sections.length - 1 ? 0.3 : 1 }}>
                 <ArrowDown size={15} color={c.ink2} strokeWidth={2} />
               </Pressable>
               <Toggle label={WIDGET_SECTION_LABEL[sec.key]} value={sec.on} onChange={(on) => setWidget({ sections: widget.sections.map((x) => (x.key === sec.key ? { ...x, on } : x)) })} />

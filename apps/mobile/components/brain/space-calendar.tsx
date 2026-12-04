@@ -82,10 +82,10 @@ export function SpaceCalendar({ space }: { space: Space }) {
         >
           <Text className="text-ink-2 text-[13px] font-medium">Today</Text>
         </Pressable>
-        <Pressable onPress={() => shift(-1)} accessibilityRole="button" accessibilityLabel="Previous month" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]">
+        <Pressable hitSlop={6} onPress={() => shift(-1)} accessibilityRole="button" accessibilityLabel="Previous month" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]">
           <ChevronLeft size={16} color={c.ink2} strokeWidth={2.2} />
         </Pressable>
-        <Pressable onPress={() => shift(1)} accessibilityRole="button" accessibilityLabel="Next month" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]">
+        <Pressable hitSlop={6} onPress={() => shift(1)} accessibilityRole="button" accessibilityLabel="Next month" className="hover:bg-chip h-8 w-8 items-center justify-center rounded-[8px]">
           <ChevronRight size={16} color={c.ink2} strokeWidth={2.2} />
         </Pressable>
       </View>

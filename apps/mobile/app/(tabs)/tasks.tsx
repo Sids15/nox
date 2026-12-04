@@ -384,7 +384,7 @@ export default function TasksScreen() {
         <View className={`flex-row items-center pt-1 ${isDesktop ? "gap-1.5" : "gap-0.5"}`}>
           {/* List or calendar. Phones: one button that flips between them (room for the title). */}
           {!isDesktop ? (
-            <Pressable
+            <Pressable hitSlop={6}
               onPress={() => setCalendar({ view: inCalendar ? "list" : lastCalendar.current })}
               accessibilityRole="button"
               accessibilityLabel={inCalendar ? "Show as a list" : "Show the calendar"}
@@ -419,7 +419,7 @@ export default function TasksScreen() {
           )}
           {!inCalendar && (
           <View ref={filterRef} collapsable={false}>
-            <Pressable
+            <Pressable hitSlop={6}
               onPress={() => setFiltersOpen((v) => !v)}
               accessibilityRole="button"
               accessibilityLabel="Filters"
