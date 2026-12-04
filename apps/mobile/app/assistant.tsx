@@ -2,7 +2,7 @@ import { useThemeColors } from "@nox/features";
 import { useLocalSearchParams } from "expo-router";
 import { ArrowUp, MessageCircleQuestion, Mic, Square, Undo2 } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReportAi } from "../components/ai/ai-ui";
 import { useAssistant, type AssistantResult } from "../components/assistant/use-assistant";
@@ -15,6 +15,7 @@ import { useDictation } from "../lib/dictation";
 import { useIsDesktop } from "../lib/use-responsive";
 import { SubPageHeader } from "../components/page-header";
 import { takeTrusted } from "../lib/trusted-text";
+import { goBack } from "../lib/go-back";
 
 const KIND_LABEL = { task: "Task", note: "Note", idea: "Idea", link: "Link", question: "Question" } as const;
 const REF_KIND = { task: "task", note: "note", idea: "idea", link: "resource" } as const;
@@ -55,10 +56,25 @@ export default function AssistantScreen() {
     const t = raw.trim();
     if (t && !ran.current) {
       ran.current = true;
-      if (takeTrusted(raw)) void send(t.slice(0, 2000));
-      else setDraft(t.slice(0, 2000));
+      if (takeTrusted(raw)) {
+        // Siri's "Add to Nox": save it, show what was saved for a moment, then step out of the way.
+        void send(t.slice(0, 2000)).then(() => {
+          autoClose.current = setTimeout(() => goBack("/tasks"), 1800);
+        });
+      } else setDraft(t.slice(0, 2000));
     }
   }, [params.text]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Closing after a Siri add waits for nothing else: typing or speaking keeps the screen open.
+  const autoClose = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const keepOpen = () => {
+    if (autoClose.current) clearTimeout(autoClose.current);
+    autoClose.current = null;
+  };
+  useEffect(() => keepOpen, []);
+  useEffect(() => {
+    if (draft || dictation.listening) keepOpen();
+  }, [draft, dictation.listening]);
 
   // From the widget's mic, Siri or the Control Center button: start listening straight away, once.
   const listened = useRef(false);
@@ -183,26 +199,24 @@ export default function AssistantScreen() {
               <View className="mt-4">{feed.map(card)}</View>
             )}
 
-            {/* Siri, today: a Shortcut dictates and opens this page with the words. */}
-            <View className="border-line mt-8 rounded-[14px] border px-4 py-3.5">
-              <Text className="text-ink text-[15px] font-semibold">Use it with Siri</Text>
-              <Text className="text-ink-3 mt-0.5 text-[13px] leading-[19px]">
-                On iPhone, make a Shortcut once, then say “Hey Siri, Nox” and speak.
-              </Text>
-              {[
-                "Open Shortcuts, tap +, and add the action “Dictate Text”.",
-                "Add “URL Encode” (it uses the Dictated Text).",
-                "Add “URL”: nox-app.in/assistant?text= followed by the URL Encoded Text.",
-                "Add “Open URLs”, and name the shortcut “Nox”.",
-              ].map((step, i) => (
-                <View key={i} className="mt-2 flex-row gap-2.5">
-                  <Text style={TABULAR} className="text-ink-3 w-4 text-[13px] font-semibold">
-                    {i + 1}
-                  </Text>
-                  <Text className="text-ink-2 flex-1 text-[13px] leading-[19px]">{step}</Text>
-                </View>
-              ))}
-            </View>
+            {/* Siri and the Action button: built into the iPhone app (targets/widget/_shared). */}
+            {Platform.OS === "ios" ? (
+              <View className="border-line mt-8 rounded-[14px] border px-4 py-3.5">
+                <Text className="text-ink text-[15px] font-semibold">Use it with Siri</Text>
+                {[
+                  "Say “Hey Siri, talk to Nox” — Nox opens, listening.",
+                  "Say “Hey Siri, add to Nox”, then what to save — it's saved without opening anything else.",
+                  "iPhone 15 Pro and later: Settings → Action Button → Controls → Talk to Nox.",
+                ].map((step, i) => (
+                  <View key={i} className="mt-2 flex-row gap-2.5">
+                    <Text style={TABULAR} className="text-ink-3 w-4 text-[13px] font-semibold">
+                      {i + 1}
+                    </Text>
+                    <Text className="text-ink-2 flex-1 text-[13px] leading-[19px]">{step}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
           </View>
         </ScrollView>
       </WithSidebar>
