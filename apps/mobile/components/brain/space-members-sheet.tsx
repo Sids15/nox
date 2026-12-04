@@ -97,9 +97,11 @@ export function SpaceMembersSheet({ space, visible, onClose }: { space: Space; v
                         {personName(p)}
                         {isMe ? <Text className="text-ink-3 font-normal"> (you)</Text> : null}
                       </Text>
-                      <Text numberOfLines={1} className="text-ink-3 text-[12px]">
-                        {p.email}
-                      </Text>
+                      {p.email ? (
+                        <Text numberOfLines={1} className="text-ink-3 text-[12px]">
+                          {p.email}
+                        </Text>
+                      ) : null}
                     </View>
                     {access.isOwner && p.role !== "owner" ? (
                       <View className="flex-row items-center gap-1">

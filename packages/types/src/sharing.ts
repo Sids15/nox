@@ -8,7 +8,8 @@ export type InviteRole = Exclude<SpaceRole, "owner">;
 export const spacePerson = z.object({
   user_id: z.string().uuid(),
   display_name: z.string().max(200).nullable(),
-  email: z.string().max(320),
+  /** Shown only to the space's owner and to the person themself (migration 0025); null otherwise. */
+  email: z.string().max(320).nullable(),
   role: z.enum(spaceRoles),
 });
 export type SpacePerson = z.infer<typeof spacePerson>;
@@ -42,6 +43,6 @@ export const invitePreview = z.object({
 export type InvitePreview = z.infer<typeof invitePreview>;
 
 /** A person's name to show: their display name, else the part of their email before the @. */
-export function personName(p: { display_name: string | null; email: string }): string {
-  return p.display_name?.trim() || p.email.split("@")[0] || p.email;
+export function personName(p: { display_name: string | null; email: string | null }): string {
+  return p.display_name?.trim() || p.email?.split("@")[0] || "Member";
 }
