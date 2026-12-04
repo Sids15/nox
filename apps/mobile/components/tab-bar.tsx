@@ -11,7 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withAlpha } from "../lib/color";
 import { PlanSheet, useInboxCount } from "./plan-menu";
@@ -55,6 +55,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         shadowRadius: 18,
         shadowOffset: { width: 0, height: 8 },
         elevation: 12,
+        // Android draws an elevation shadow only for a view with its own background.
+        ...(Platform.OS === "android" ? { backgroundColor: c.surface } : null),
       }}
     >
       <BlurView intensity={18} tint={theme === "dark" ? "dark" : "light"} style={{ borderRadius: 31, overflow: "hidden" }}>

@@ -86,6 +86,8 @@ export function Fab({
         shadowRadius: 14,
         shadowOffset: { width: 0, height: 6 },
         elevation: 10,
+        // Android draws an elevation shadow only for a view with its own background.
+        ...(Platform.OS === "android" ? { backgroundColor: c.accent } : null),
         transform: [{ translateY: offset }],
       }}
     >
@@ -93,7 +95,7 @@ export function Fab({
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={label}
-        hitSlop={6}
+        hitSlop={8}
         style={pressScale}
         className="bg-accent hover:opacity-90 h-[56px] w-[56px] items-center justify-center rounded-full"
       >
