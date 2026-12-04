@@ -1,42 +1,24 @@
 import { ExtensionStorage } from "@bacons/apple-targets";
-import { usePrefs, useThemeColors } from "@nox/features";
 import { router, type Href } from "expo-router";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
-import { useWidgetSnapshot } from "../components/widget/use-widget-snapshot";
 import { trustText } from "./trusted-text";
+import { useWidgetSync } from "./use-widget-sync";
 
 /** Shared with the iPhone widget, the share extension and the Siri actions (targets/). */
 const APP_GROUP = "group.in.nox.app";
 const storage = Platform.OS === "ios" ? new ExtensionStorage(APP_GROUP) : null;
 
-/**
- * Keeps the iPhone widget current: whenever what it would show changes, the new snapshot goes to
- * the App Group and the widget redraws. The same snapshot as the Android widget. Debounced, and
- * skipped when nothing changed. Mounted only while signed in.
- */
-export function useIosWidgetSync(): void {
-  const snapshot = useWidgetSnapshot();
-  const theme = usePrefs((s) => s.theme);
-  const c = useThemeColors();
-  const last = useRef<string | null>(null);
+const writeIos = storage
+  ? (json: string) => {
+      storage.set("snapshot", json);
+      ExtensionStorage.reloadWidget();
+    }
+  : null;
 
-  useEffect(() => {
-    if (!storage) return;
-    const { generatedAt: _g, ...stable } = snapshot;
-    const key = JSON.stringify({ stable, theme, ink: c.ink, ink3: c.ink3, accent: c.accent });
-    if (key === last.current) return;
-    const t = setTimeout(() => {
-      last.current = key;
-      try {
-        storage.set("snapshot", JSON.stringify({ ...snapshot, theme, colors: { ink: c.ink, ink3: c.ink3, accent: c.accent } }));
-        ExtensionStorage.reloadWidget();
-      } catch {
-        // A widget that can't update keeps its last picture; never break the app over it.
-      }
-    }, 800);
-    return () => clearTimeout(t);
-  }, [snapshot, theme, c.ink, c.ink3, c.accent]);
+/** Keeps the iPhone widget current (see useWidgetSync). Mounted only while signed in. */
+export function useIosWidgetSync(): void {
+  useWidgetSync(writeIos);
 }
 
 /** Signed out: the widget forgets the last account's tasks. */
