@@ -1,9 +1,10 @@
+import { AppleLogo, GoogleLogo } from "../../components/brand-logos";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth, useThemeColors } from "@nox/features";
 import { credentials, signInInput, signUpInput, type OAuthProvider, type SignUpInput } from "@nox/types";
 import { passwordStrength } from "@nox/utils";
 import { router, useLocalSearchParams } from "expo-router";
-import { Apple, ArrowLeft, Check, Eye, EyeOff, MailCheck } from "lucide-react-native";
+import { ArrowLeft, Check, Eye, EyeOff, MailCheck } from "lucide-react-native";
 import { useRef, useState, type ReactNode } from "react";
 import { Controller, useForm, type Control } from "react-hook-form";
 import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
@@ -233,18 +234,14 @@ export default function LoginScreen() {
       <View className="mt-7 gap-2.5">
         <SocialButton
           label="Apple"
-          icon={<Apple size={18} color={c.ink} fill={c.ink} />}
+          icon={<AppleLogo size={19} color={c.ink} />}
           busy={socialBusy === "apple"}
           dim={socialBusy !== null && socialBusy !== "apple"}
           onPress={() => void social("apple", "Apple")}
         />
         <SocialButton
           label="Google"
-          icon={
-            <Text className="text-[17px] font-bold" style={{ color: "#4285F4" }}>
-              G
-            </Text>
-          }
+          icon={<GoogleLogo size={18} />}
           busy={socialBusy === "google"}
           dim={socialBusy !== null && socialBusy !== "google"}
           onPress={() => void social("google", "Google")}
