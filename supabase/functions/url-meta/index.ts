@@ -15,7 +15,7 @@
 //
 // Deploy:  supabase functions deploy url-meta      (verify_jwt stays on — authed users only)
 
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.110.0";
 
 const VIDEO_HOSTS = ["youtube.com", "youtu.be", "vimeo.com"];
 const LINK_HOSTS = [

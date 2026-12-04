@@ -12,7 +12,7 @@
 // (verify_jwt is on by default, so unauthenticated calls are rejected before this code runs; the
 // explicit getUser() below is what tells us *which* user, and re-checks the token independently.)
 
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.110.0";
 import { importKey, open } from "../gcal/crypto.ts";
 
 /** Every private bucket that stores user media under a `{user_id}/…` prefix (0003, 0006). */

@@ -15,7 +15,7 @@
 // Google:   authorised redirect URI = https://<ref>.supabase.co/functions/v1/gcal/callback
 // Deploy:   supabase functions deploy gcal --no-verify-jwt
 
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.110.0";
 import { fallbackReturn, importKey, open, parseAllowed, pkce, safeReturn, seal } from "./crypto.ts";
 import { CLAIM_TTL_MS, PENDING, changeRecord, duplicateEvents, eventForApp, syncPlan, taskToEvent, type ChangeRecord, type GEvent, type Link, type Step, type TaskRow } from "./map.ts";
 

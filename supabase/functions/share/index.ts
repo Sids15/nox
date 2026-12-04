@@ -8,7 +8,7 @@
 //
 // Deploy:  supabase functions deploy share --no-verify-jwt     (public by design)
 
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.110.0";
 import { isToken, viewIdea, viewNote, viewSpace } from "./view.ts";
 
 const CORS = {

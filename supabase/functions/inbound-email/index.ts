@@ -12,9 +12,9 @@
 // Secrets:  INBOUND_EMAIL_SECRET, INBOUND_EMAIL_DOMAIN (e.g. in.nox.app)
 // Deploy:   supabase functions deploy inbound-email --no-verify-jwt    (it checks the secret itself)
 
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.110.0";
 import { same } from "../_shared/same.ts";
-import PostalMime from "npm:postal-mime@2";
+import PostalMime from "npm:postal-mime@2.7.6";
 import { bareAddress, cloudflareDmarc, emailToItem, tokenFrom } from "./item.ts";
 
 const MAX_BYTES = 1_000_000;

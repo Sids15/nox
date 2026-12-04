@@ -11,7 +11,7 @@
 //           VAPID_SUBJECT (e.g. mailto:you@example.com), EXPO_ACCESS_TOKEN (optional).
 // Deploy:   supabase functions deploy push --no-verify-jwt     (it checks PUSH_CRON_SECRET itself)
 
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.110.0";
 import { same } from "../_shared/same.ts";
 import webpush from "npm:web-push@3.6.7";
 import { dueKinds, localClock, messages, readPrefs, type Message } from "./plan.ts";
