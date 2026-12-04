@@ -12,19 +12,12 @@
 // Deploy:   supabase functions deploy push --no-verify-jwt     (it checks PUSH_CRON_SECRET itself)
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { same } from "../_shared/same.ts";
 import webpush from "npm:web-push@3.6.7";
 import { dueKinds, localClock, messages, readPrefs, type Message } from "./plan.ts";
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-/** Constant-time string compare, so the secret can't be guessed a character at a time. */
-function same(a: string, b: string): boolean {
-  const x = new TextEncoder().encode(a);
-  const y = new TextEncoder().encode(b);
-  let diff = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
-  return diff === 0;
-}
 
 const addDays = (day: string, n: number) => {
   const [y, m, d] = day.split("-").map(Number) as [number, number, number];
@@ -54,7 +47,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const webReady = !!(vapidPublic && vapidPrivate);
   if (webReady) webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "mailto:noreply@example.com", vapidPublic!, vapidPrivate!);
 
-  const { data: devices, error } = await db.from("push_devices").select("id, user_id, kind, token, keys, tz").limit(10_000);
+  // Oldest first, so each person's list ends with the device they registered (or refreshed) last.
+  const { data: devices, error } = await db.from("push_devices").select("id, user_id, kind, token, keys, tz").order("updated_at", { ascending: true }).limit(10_000);
   if (error) return json(500, { error: "Couldn't read devices" });
 
   const byUser = new Map<string, Device[]>();
@@ -98,8 +92,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
   }
 
-  // Keep the log short.
-  await db.from("push_log").delete().lt("day", addDays(now.toISOString().slice(0, 10), -3));
+  // Keep the log and the rate-limit counters short (both are only read for the last day or two).
+  const cutoff = addDays(now.toISOString().slice(0, 10), -3);
+  await db.from("push_log").delete().lt("day", cutoff);
+  await db.from("rate_limits").delete().lt("day", cutoff);
   return json(200, { sent, removed });
 });
 
