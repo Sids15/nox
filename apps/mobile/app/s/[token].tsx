@@ -1,3 +1,4 @@
+import { openExternal } from "../../lib/open-external";
 import { ShareRepository } from "@nox/api";
 import { useThemeColors } from "@nox/features";
 import type { SharedView } from "@nox/types";
@@ -153,7 +154,7 @@ function PageView({ view }: { view: Extract<SharedView, { kind: "note" | "idea" 
           b.type === "link" ? (
             <Pressable
               key={i}
-              onPress={() => void Linking.openURL(b.url)}
+              onPress={() => void openExternal(b.url)}
               accessibilityRole="link"
               style={pressScale}
               className="border-line bg-surface hover:bg-chip flex-row items-center gap-3 rounded-[12px] border px-4 py-3"

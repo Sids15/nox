@@ -7,7 +7,8 @@ self.addEventListener("push", (event) => {
   } catch {
     /* not JSON: show the default */
   }
-  const url = typeof msg.url === "string" && msg.url.startsWith("/") ? msg.url : "/tasks";
+  // Only a path on this site: "/tasks" yes; "//other.site" (which a browser reads as another site) no.
+  const url = typeof msg.url === "string" && /^\/(?![\/\\])/.test(msg.url) ? msg.url : "/tasks";
   event.waitUntil(self.registration.showNotification(String(msg.title).slice(0, 120), { body: String(msg.body).slice(0, 300), icon: "/apple-touch-icon.png", data: { url }, tag: msg.kind || "nox" }));
 });
 
