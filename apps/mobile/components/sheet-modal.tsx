@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 
 /**
  * A bottom sheet: the dimmed backdrop fades in place while only the panel slides up from the bottom
@@ -61,7 +61,7 @@ export function SheetModal({
     <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Body
         style={[{ flex: 1, justifyContent: "flex-end" }, style]}
-        {...(keyboard ? { behavior: Platform.OS === "ios" ? ("padding" as const) : undefined } : {})}
+        {...(keyboard ? { behavior: "padding" as const } : {})}
       >
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade }]}>
           <Pressable className={`absolute inset-0 ${backdropClassName}`} onPress={onClose} accessibilityLabel="Close" />

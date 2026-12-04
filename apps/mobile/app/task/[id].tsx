@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { KeyboardAware } from "../../components/keyboard-aware";
 import { Sidebar } from "../../components/sidebar";
 import { TaskEditor } from "../../components/tasks/task-editor";
 import { useIsDesktop } from "../../lib/use-responsive";
@@ -17,12 +18,14 @@ export default function TaskDetailScreen() {
 
   return (
     <SafeAreaView className="bg-bg flex-1">
-      <View className="flex-1 flex-row">
-        {isDesktop && <Sidebar />}
-        <View className="flex-1">
-          <TaskEditor id={id} onClose={() => goBack("/tasks")} />
+      <KeyboardAware>
+        <View className="flex-1 flex-row">
+          {isDesktop && <Sidebar />}
+          <View className="flex-1">
+            <TaskEditor id={id} onClose={() => goBack("/tasks")} />
+          </View>
         </View>
-      </View>
+      </KeyboardAware>
     </SafeAreaView>
   );
 }

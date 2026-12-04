@@ -72,7 +72,7 @@ export function NewTaskDialog({
     <SheetModal visible onClose={onClose} keyboard backdropClassName="bg-black/55" style={vars(themeVars)}>
         <View
           className="bg-sheet rounded-t-[22px]"
-          style={{ maxHeight: "88%", paddingBottom: Math.max(insets.bottom, 8), shadowColor: "#000", shadowOpacity: 0.4, shadowRadius: 30, shadowOffset: { width: 0, height: -10 }, elevation: 16 }}
+          style={{ maxHeight: win.height * 0.88, paddingBottom: Math.max(insets.bottom, 8), shadowColor: "#000", shadowOpacity: 0.4, shadowRadius: 30, shadowOffset: { width: 0, height: -10 }, elevation: 16 }}
         >
           <View className="bg-ink-3 mt-2 h-1 w-9 self-center rounded-full opacity-50" />
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>

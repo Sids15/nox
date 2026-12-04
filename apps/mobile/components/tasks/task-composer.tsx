@@ -28,12 +28,10 @@ const WEB = Platform.OS === "web";
 
 /** The same font everywhere the title is drawn, so the web highlight layer lines up glyph for glyph. */
 const TITLE_FONT: TextStyle = {
-  // The serif, like every other title in the app (task, note and idea editors, page headings).
+  // Like every other title: the user's heading typeface on the web (lib/heading-font.ts), the system
+  // font in the phone apps.
   fontFamily: Platform.select({
-    // The user's heading typeface (see lib/heading-font.ts), like every other title.
     web: 'var(--nox-display, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif)',
-    ios: "Georgia",
-    default: "serif",
   }),
   fontSize: 21,
   lineHeight: 28,

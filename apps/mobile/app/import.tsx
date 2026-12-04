@@ -13,6 +13,7 @@ import { FileUp } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { KeyboardAware } from "../components/keyboard-aware";
 import { WithSidebar } from "../components/with-sidebar";
 import { SpaceMark } from "../components/brain/space-mark";
 import { pressScale, TABULAR } from "../components/menu";
@@ -131,6 +132,7 @@ export default function ImportScreen() {
 
   return (
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
+      <KeyboardAware>
       <WithSidebar>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
         <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
@@ -240,7 +242,8 @@ export default function ImportScreen() {
           ) : null}
         </View>
       </ScrollView>
-    </WithSidebar>
+      </WithSidebar>
+      </KeyboardAware>
     </SafeAreaView>
   );
 }

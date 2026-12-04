@@ -2,6 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NoteEditor } from "../../components/notes/note-editor";
+import { KeyboardAware } from "../../components/keyboard-aware";
 import { Sidebar } from "../../components/sidebar";
 import { useIsDesktop } from "../../lib/use-responsive";
 import { goBack } from "../../lib/go-back";
@@ -16,13 +17,15 @@ export default function NoteEditorScreen() {
   const isDesktop = useIsDesktop();
 
   return (
-    <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
-      <View className="flex-1 flex-row">
-        {isDesktop && <Sidebar />}
-        <View className="flex-1">
-          <NoteEditor id={id} onClose={() => goBack("/notes")} />
+    <SafeAreaView className="bg-bg flex-1">
+      <KeyboardAware>
+        <View className="flex-1 flex-row">
+          {isDesktop && <Sidebar />}
+          <View className="flex-1">
+            <NoteEditor id={id} onClose={() => goBack("/notes")} />
+          </View>
         </View>
-      </View>
+      </KeyboardAware>
     </SafeAreaView>
   );
 }

@@ -508,7 +508,7 @@ function Onboarding() {
 
   return (
     <SafeAreaView className="bg-bg flex-1">
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         <View className="flex-1 self-center" style={{ width: "100%", maxWidth: 520 }}>
           {/* Top: progress and skip */}
           <View className="flex-row items-center justify-between px-6 pt-3">

@@ -2,6 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { IdeaEditor } from "../../components/ideas/idea-editor";
+import { KeyboardAware } from "../../components/keyboard-aware";
 import { Sidebar } from "../../components/sidebar";
 import { useIsDesktop } from "../../lib/use-responsive";
 import { goBack } from "../../lib/go-back";
@@ -17,12 +18,14 @@ export default function IdeaDetailScreen() {
 
   return (
     <SafeAreaView className="bg-bg flex-1">
-      <View className="flex-1 flex-row">
-        {isDesktop && <Sidebar />}
-        <View className="flex-1">
-          <IdeaEditor id={id} onClose={() => goBack("/(tabs)")} />
+      <KeyboardAware>
+        <View className="flex-1 flex-row">
+          {isDesktop && <Sidebar />}
+          <View className="flex-1">
+            <IdeaEditor id={id} onClose={() => goBack("/(tabs)")} />
+          </View>
         </View>
-      </View>
+      </KeyboardAware>
     </SafeAreaView>
   );
 }

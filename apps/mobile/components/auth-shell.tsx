@@ -1,7 +1,7 @@
 import { useThemeColors } from "@nox/features";
 import { Check } from "lucide-react-native";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, Easing, Image, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Image, KeyboardAvoidingView, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useIsDesktop } from "../lib/use-responsive";
 
@@ -115,7 +115,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
   const c = useThemeColors();
 
   const form = (
-    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView className="flex-1" behavior="padding">
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
