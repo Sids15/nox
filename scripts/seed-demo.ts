@@ -10,8 +10,8 @@
  *   2. In your own Terminal (the password never goes anywhere else):
  *        DEMO_EMAIL='…' DEMO_PASSWORD='…' bun run scripts/seed-demo.ts
  *
- * Safe by design: it stops without writing anything if the account already has tasks, notes or
- * ideas, so it can't pile duplicates onto the demo account or touch a real one by mistake.
+ * Safe by design: it stops without writing anything if the account has tasks, notes or ideas of its
+ * own, so it can't touch a real account by mistake; re-running it after a stop adds only what's missing.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -36,12 +36,19 @@ const { data: auth, error: signInError } = await db.auth.signInWithPassword({ em
 if (signInError || !auth.user) throw new Error(`Couldn't sign in as the demo account: ${signInError?.message ?? "no user"}`);
 const uid = auth.user.id;
 
-// Never write into an account that already has things in it.
+// Never write into an account that has its own things in it. The only things allowed are ones this
+// script adds (by title), left by a run that stopped part-way; those are kept, not added twice.
+const SEEDED: Record<"tasks" | "notes" | "ideas", string[]> = {
+  tasks: ["Morning run", "Finish the case study draft", "Team stand-up", "Call the bank about the card", "Reply to Priya about the trip dates", "Submit the internship application", "Dentist", "Buy a domain for the portfolio", "Book the Goa stay", "Publish the portfolio", "Read 20 pages"],
+  notes: ["Weekly plan", "Portfolio — case study outline", "Interview prep", "Things to buy", "Goa — packing list"],
+  ideas: ["A weekly photo journal", "Study group for the GRE", "Portfolio: add a 'now' page", "Budget tracker for the trip"],
+};
 for (const table of ["tasks", "notes", "ideas"] as const) {
-  const { count, error } = await db.from(table).select("id", { count: "exact", head: true }).eq("deleted", false);
+  const { data, error } = await db.from(table).select("title").eq("deleted", false);
   if (error) throw new Error(`Couldn't read ${table}: ${error.message}`);
-  if ((count ?? 0) > 0) {
-    console.error(`This account already has ${count} ${table}. Nothing was written. Use a fresh demo account.`);
+  const foreign = (data ?? []).filter((r) => !SEEDED[table].includes(r.title as string));
+  if (foreign.length > 0) {
+    console.error(`This account already has ${foreign.length} ${table} of its own. Nothing was written. Use a fresh demo account.`);
     process.exit(1);
   }
 }
@@ -58,39 +65,37 @@ const h = (text: string) => ({ type: "heading", level: 2, text });
 
 // One row at a time: a multi-row insert sends every column any row has, and fills the ones a row
 // leaves out with null instead of the column's default (is_pinned, status…), which the table refuses.
+// A row already there (same name or title, from a run that stopped part-way) is reused, not doubled.
 async function insert<T extends object>(table: string, rows: T[]): Promise<{ id: string }[]> {
   const out: { id: string }[] = [];
+  let added = 0;
   for (const r of rows) {
+    const key = "name" in r ? "name" : "title";
+    const { data: found, error: readError } = await db.from(table).select("id").eq(key, (r as Record<string, unknown>)[key]).eq("deleted", false).limit(1);
+    if (readError) throw new Error(`Couldn't read ${table}: ${readError.message}`);
+    if (found?.[0]) {
+      out.push(found[0] as { id: string });
+      continue;
+    }
     const { data, error } = await db.from(table).insert({ user_id: uid, ...r }).select("id").single();
     if (error) throw new Error(`Couldn't add ${table}: ${error.message}`);
     out.push(data as { id: string });
+    added++;
   }
-  console.log(`  ${table}: ${out.length}`);
-  return out;
-}
-
-// Spaces and folders come first, so a run that stopped part-way left them behind: reuse those (by
-// name) instead of adding a second "Goa trip".
-async function findOrInsert<T extends { name: string }>(table: "spaces" | "folders", rows: T[]): Promise<{ id: string }[]> {
-  const out: { id: string }[] = [];
-  for (const r of rows) {
-    const { data: found, error } = await db.from(table).select("id").eq("name", r.name).limit(1);
-    if (error) throw new Error(`Couldn't read ${table}: ${error.message}`);
-    out.push(found?.[0] ? (found[0] as { id: string }) : (await insert(table, [r]))[0]!);
-  }
+  console.log(`  ${table}: ${out.length}${added < out.length ? ` (${out.length - added} already there)` : ""}`);
   return out;
 }
 
 console.log(`Filling ${email}…`);
 
 // A space that ties a project together.
-const [launch] = await findOrInsert("spaces", [
+const [launch] = await insert("spaces", [
   { name: "Portfolio site", icon: "rocket", description: "Launch a personal portfolio before the internship applications open.", due_date: day(12) },
 ]);
-const [trip] = await findOrInsert("spaces", [{ name: "Goa trip", icon: "plane", description: "Four days in March with college friends.", position: 1 }]);
+const [trip] = await insert("spaces", [{ name: "Goa trip", icon: "plane", description: "Four days in March with college friends.", position: 1 }]);
 
 // Folders and notes.
-const [work, personal] = await findOrInsert("folders", [{ name: "Work" }, { name: "Personal" }]);
+const [work, personal] = await insert("folders", [{ name: "Work" }, { name: "Personal" }]);
 await insert("notes", [
   {
     title: "Weekly plan",
