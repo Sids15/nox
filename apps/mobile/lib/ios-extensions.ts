@@ -4,6 +4,7 @@ import { router, type Href } from "expo-router";
 import { useEffect, useRef } from "react";
 import { AppState, Platform } from "react-native";
 import { useWidgetSnapshot } from "../components/widget/use-widget-snapshot";
+import { trustText } from "./trusted-text";
 
 /** Shared with the iPhone widget, the share extension and the Siri actions (targets/). */
 const APP_GROUP = "group.in.nox.app";
@@ -77,7 +78,11 @@ export function useIosPendingRoute(signedIn: boolean): void {
     const timers: ReturnType<typeof setTimeout>[] = [];
     const check = () => {
       const path = takePendingRoute();
-      if (path) router.push(path as Href);
+      if (!path) return;
+      // Text from Siri's "Add to Nox" is saved straight away; the same text from a link is not.
+      const text = new URLSearchParams(path.split("?")[1] ?? "").get("text");
+      if (path.startsWith("/assistant") && text) trustText(text);
+      router.push(path as Href);
     };
     const soon = () => {
       for (const ms of [400, 1200]) timers.push(setTimeout(check, ms));

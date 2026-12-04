@@ -14,6 +14,7 @@ import { useDictation } from "../lib/dictation";
 
 import { useIsDesktop } from "../lib/use-responsive";
 import { SubPageHeader } from "../components/page-header";
+import { takeTrusted } from "../lib/trusted-text";
 
 const KIND_LABEL = { task: "Task", note: "Note", idea: "Idea", link: "Link", question: "Question" } as const;
 const REF_KIND = { task: "task", note: "note", idea: "idea", link: "resource" } as const;
@@ -23,8 +24,9 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 /**
  * Talk to Nox: say or type what you want — "note this…", "remind me to…", "idea: …", a link, or a
  * question — and it's saved straight away, each with Undo. Opened from the Plan sheet, the Tasks
- * shortcuts, and from outside: `/assistant?text=…` runs that text at once (Siri's "Add to Nox", or an
- * iPhone Shortcut), and `/assistant?listen=1` starts the mic (the widget, "Talk to Nox", the control).
+ * shortcuts, and from outside: `/assistant?text=…` fills in the box (Siri's "Add to Nox" saves it at
+ * once — see lib/trusted-text.ts), and `/assistant?listen=1` starts the mic (the widget, "Talk to
+ * Nox", the control).
  */
 export default function AssistantScreen() {
   const c = useThemeColors();
@@ -46,12 +48,15 @@ export default function AssistantScreen() {
   // What's heard goes straight in: speaking is the command.
   const dictation = useDictation((heard) => void send(heard));
 
-  // From a Shortcut or a link: run what was passed, once.
+  // Text passed in: from Siri's "Add to Nox" it's saved at once; from a link (which anyone can
+  // send) it only fills in the box, and you tap Send.
   useEffect(() => {
-    const t = one(params.text).trim();
+    const raw = one(params.text);
+    const t = raw.trim();
     if (t && !ran.current) {
       ran.current = true;
-      void send(t.slice(0, 2000));
+      if (takeTrusted(raw)) void send(t.slice(0, 2000));
+      else setDraft(t.slice(0, 2000));
     }
   }, [params.text]); // eslint-disable-line react-hooks/exhaustive-deps
 
