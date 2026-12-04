@@ -96,12 +96,14 @@ export function ResourceCard({
           e.stopPropagation?.();
           setMenuOpen(true);
         }}
-        hitSlop={6}
+        hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel={`Options for ${title}`}
-        className={`h-7 w-7 items-center justify-center rounded-[8px] ${onImage ? "bg-black/55" : "bg-surface border-line border"}`}
+        // A quiet ellipsis, like iOS: a box on every card was six bordered squares of noise. Over a
+        // picture it keeps a dark disc so it stays readable. Long-press opens the same menu.
+        className={`h-7 w-7 items-center justify-center rounded-full ${onImage ? "bg-black/55" : "hover:bg-chip"}`}
       >
-        <MoreHorizontal size={15} color={onImage ? "#fff" : c.ink2} strokeWidth={2.2} />
+        <MoreHorizontal size={16} color={onImage ? "#fff" : c.ink3} strokeWidth={2.2} />
       </Pressable>
     </View>
   );
@@ -262,13 +264,16 @@ export function ResourceCard({
   } else if (resource.type === "text") {
     body = (
       <View className="gap-2.5 px-3.5 pb-3 pt-3.5">
-        <View className="flex-row gap-3 pr-6">
-          <View className="bg-accent w-[3px] rounded-full" />
-          <Text numberOfLines={8} className="text-ink flex-1 font-serif text-[15px]" style={{ lineHeight: 23 }}>
+        {/* A snippet reads as a quotation: an open quote mark in the serif, not a coloured bar. */}
+        <View className="pr-6">
+          <Text accessibilityElementsHidden importantForAccessibility="no" className="text-ink-3 font-serif text-[30px]" style={{ lineHeight: 26, height: 18 }}>
+            “
+          </Text>
+          <Text numberOfLines={8} className="text-ink font-serif text-[15px]" style={{ lineHeight: 23 }}>
             {resource.body ?? title}
           </Text>
         </View>
-        {resource.title && resource.body ? <Text className="text-ink-3 pl-[15px] text-[13px]">— {resource.title}</Text> : null}
+        {resource.title && resource.body ? <Text className="text-ink-3 text-[13px]">— {resource.title}</Text> : null}
         <Footer tags={tags} resource={resource} />
       </View>
     );

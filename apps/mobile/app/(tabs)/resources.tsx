@@ -235,7 +235,7 @@ export default function ResourcesScreen() {
     onDelete: () =>
       confirmDelete({
         title: "Delete resource?",
-        message: `“${r.title ?? r.url ?? "This resource"}” will be deleted on all your devices.${r.is_archived ? "" : " Mark as used keeps it instead."}`,
+        message: `“${r.title ?? r.url ?? "This item"}” will be deleted on all your devices.${r.is_archived ? "" : " Mark as used keeps it instead."}`,
         onConfirm: () => deleteResource.mutate(r.id),
       }),
   });
@@ -335,7 +335,7 @@ export default function ResourcesScreen() {
           { key: "grid", Icon: LayoutGrid, label: "Grid" },
           { key: "list", Icon: List, label: "List" },
         ] as const).map(({ key, Icon, label }) => (
-          <Pressable
+          <Pressable hitSlop={6}
             key={key}
             onPress={() => setView(key)}
             accessibilityRole="tab"
@@ -380,9 +380,9 @@ export default function ResourcesScreen() {
       ) : (
         <EmptyState
           icon={Bookmark}
-          title="Save your first resource"
+          title="Save your first link"
           subtitle="Paste a link above, or add a video, a picture or a snippet worth keeping."
-          actionLabel="Add resource"
+          actionLabel="Save something"
           onAction={openNew}
         />
       );
@@ -505,7 +505,7 @@ export default function ResourcesScreen() {
                   {activeTag && kind !== "all" ? ` · ${KINDS.find((k) => k.key === kind)!.label.toLowerCase()}` : ""}
                 </Text>
               </View>
-              <Pressable onPress={openNew} accessibilityRole="button" accessibilityLabel="New resource" style={pressScale} className="bg-accent hover:opacity-90 mt-1 h-[36px] flex-row items-center gap-1.5 rounded-[10px] px-3.5">
+              <Pressable onPress={openNew} accessibilityRole="button" accessibilityLabel="Save something" style={pressScale} className="bg-accent hover:opacity-90 mt-1 h-[36px] flex-row items-center gap-1.5 rounded-[10px] px-3.5">
                 <Plus size={15} color={c.onAccent} strokeWidth={2.4} />
                 <Text className="text-on-accent text-[14px] font-semibold">New resource</Text>
               </Pressable>
@@ -553,7 +553,7 @@ export default function ResourcesScreen() {
             {/* Saved / Used, sort and layout live in one menu on phones — rows of controls pushed the
                 first card halfway down the screen. */}
             <View ref={phoneMenuRef} collapsable={false}>
-              <Pressable
+              <Pressable hitSlop={6}
                 onPress={() => setPhoneMenu(true)}
                 accessibilityRole="button"
                 accessibilityLabel="View options"
@@ -645,7 +645,7 @@ export default function ResourcesScreen() {
 
         <View className="px-screen mt-4">{body}</View>
       </ScrollView>
-      <Fab onPress={openNew} label="New resource" visible={fab.visible} />
+      <Fab onPress={openNew} label="Save something" visible={fab.visible} />
       {overlays}
     </SafeAreaView>
   );
