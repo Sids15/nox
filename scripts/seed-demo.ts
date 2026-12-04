@@ -56,23 +56,41 @@ const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOStri
 const p = (text: string) => ({ type: "paragraph", text });
 const h = (text: string) => ({ type: "heading", level: 2, text });
 
+// One row at a time: a multi-row insert sends every column any row has, and fills the ones a row
+// leaves out with null instead of the column's default (is_pinned, status…), which the table refuses.
 async function insert<T extends object>(table: string, rows: T[]): Promise<{ id: string }[]> {
-  const { data, error } = await db.from(table).insert(rows.map((r) => ({ user_id: uid, ...r }))).select("id");
-  if (error) throw new Error(`Couldn't add ${table}: ${error.message}`);
-  console.log(`  ${table}: ${data.length}`);
-  return data as { id: string }[];
+  const out: { id: string }[] = [];
+  for (const r of rows) {
+    const { data, error } = await db.from(table).insert({ user_id: uid, ...r }).select("id").single();
+    if (error) throw new Error(`Couldn't add ${table}: ${error.message}`);
+    out.push(data as { id: string });
+  }
+  console.log(`  ${table}: ${out.length}`);
+  return out;
+}
+
+// Spaces and folders come first, so a run that stopped part-way left them behind: reuse those (by
+// name) instead of adding a second "Goa trip".
+async function findOrInsert<T extends { name: string }>(table: "spaces" | "folders", rows: T[]): Promise<{ id: string }[]> {
+  const out: { id: string }[] = [];
+  for (const r of rows) {
+    const { data: found, error } = await db.from(table).select("id").eq("name", r.name).limit(1);
+    if (error) throw new Error(`Couldn't read ${table}: ${error.message}`);
+    out.push(found?.[0] ? (found[0] as { id: string }) : (await insert(table, [r]))[0]!);
+  }
+  return out;
 }
 
 console.log(`Filling ${email}…`);
 
 // A space that ties a project together.
-const [launch] = await insert("spaces", [
+const [launch] = await findOrInsert("spaces", [
   { name: "Portfolio site", icon: "rocket", description: "Launch a personal portfolio before the internship applications open.", due_date: day(12) },
 ]);
-const [trip] = await insert("spaces", [{ name: "Goa trip", icon: "plane", description: "Four days in March with college friends.", position: 1 }]);
+const [trip] = await findOrInsert("spaces", [{ name: "Goa trip", icon: "plane", description: "Four days in March with college friends.", position: 1 }]);
 
 // Folders and notes.
-const [work, personal] = await insert("folders", [{ name: "Work" }, { name: "Personal" }]);
+const [work, personal] = await findOrInsert("folders", [{ name: "Work" }, { name: "Personal" }]);
 await insert("notes", [
   {
     title: "Weekly plan",
