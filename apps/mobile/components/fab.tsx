@@ -1,7 +1,10 @@
 import { useThemeColors } from "@nox/features";
 import { Plus } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Platform, Pressable, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { Animated, Easing, Platform, Pressable, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { pressScale } from "./menu";
+import { TAB_BAR, tabBarTop } from "./tab-bar-geometry";
 
 /** How far the list must move in one direction before the button reacts — ignores jitter. */
 const SCROLL_SLOP = 8;
@@ -33,26 +36,38 @@ export function useHideOnScroll() {
   return { visible, onScroll };
 }
 
-/** The accent + button floating over a list (phones). `bottom` clears the tab bar where there is one. */
+/** Size of the button, and the gap it keeps above the tab bar (or the screen's bottom edge). */
+const SIZE = 56;
+const GAP = 14;
+
+/**
+ * The accent + floating over a list (phones). A circle, like the pill tab bar it sits above and like
+ * iOS's own floating controls; its right edge lines up with the bar's, and it keeps the same gap above
+ * the bar on every iPhone (the bar's position follows the home-indicator area, so a fixed offset
+ * left it almost touching on some phones). `aboveTabBar={false}` on pages without a tab bar.
+ */
 export function Fab({
   onPress,
   label,
-  bottom = 112,
+  aboveTabBar = true,
   visible = true,
 }: {
   onPress: () => void;
   label: string;
-  bottom?: number;
+  aboveTabBar?: boolean;
   visible?: boolean;
 }) {
   const c = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const bottom = aboveTabBar ? tabBarTop(insets.bottom) + GAP : Math.max(insets.bottom, 16) + GAP;
   const offset = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.timing(offset, {
       // Slide fully below the screen edge, past the shadow.
-      toValue: visible ? 0 : bottom + 80,
-      duration: 200,
+      toValue: visible ? 0 : bottom + SIZE + 24,
+      duration: 220,
+      easing: Easing.bezier(0.23, 1, 0.32, 1),
       useNativeDriver: Platform.OS !== "web",
     }).start();
   }, [visible, bottom, offset]);
@@ -60,22 +75,30 @@ export function Fab({
   return (
     <Animated.View
       pointerEvents={visible ? "box-none" : "none"}
-      style={{ position: "absolute", right: 20, bottom, transform: [{ translateY: offset }] }}
+      style={{ position: "absolute", right: TAB_BAR.side, bottom, transform: [{ translateY: offset }] }}
     >
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={label}
-        className="bg-accent rounded-fab h-[54px] w-[54px] items-center justify-center"
-        style={{
-          shadowColor: c.accent,
-          shadowOpacity: 0.4,
-          shadowRadius: 13,
-          shadowOffset: { width: 0, height: 10 },
-          elevation: 8,
-        }}
+        hitSlop={6}
+        className="bg-accent items-center justify-center"
+        style={(state) => [
+          pressScale(state),
+          {
+            width: SIZE,
+            height: SIZE,
+            borderRadius: SIZE / 2,
+            // The same soft ink shadow as the tab bar: it floats on the same layer, no colored glow.
+            shadowColor: "#1B2131",
+            shadowOpacity: 0.22,
+            shadowRadius: 14,
+            shadowOffset: { width: 0, height: 6 },
+            elevation: 10,
+          },
+        ]}
       >
-        <Plus size={22} color={c.onAccent} strokeWidth={2.2} />
+        <Plus size={24} color={c.onAccent} strokeWidth={2.4} />
       </Pressable>
     </Animated.View>
   );

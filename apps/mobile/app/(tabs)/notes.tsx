@@ -592,7 +592,7 @@ export default function NotesScreen() {
       </ScrollView>
 
       {/* FAB */}
-      <Fab onPress={createAndOpen} label="New note" bottom={112} visible={fab.visible} />
+      <Fab onPress={createAndOpen} label="New note" visible={fab.visible} />
 
       {/* New folder modal */}
       <FolderNameModal

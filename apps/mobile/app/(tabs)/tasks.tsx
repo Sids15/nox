@@ -639,7 +639,7 @@ export default function TasksScreen() {
         ) : (
           calendar
         )}
-        {!isDesktop && <Fab onPress={createAndOpen} label="Add task" bottom={112} visible />}
+        {!isDesktop && <Fab onPress={createAndOpen} label="Add task" visible />}
         {newTaskDialog}
       </SafeAreaView>
     );
@@ -665,7 +665,7 @@ export default function TasksScreen() {
   return (
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
       {list}
-      {!isDesktop && <Fab onPress={createAndOpen} label="Add task" bottom={112} visible={fab.visible} />}
+      {!isDesktop && <Fab onPress={createAndOpen} label="Add task" visible={fab.visible} />}
       {newTaskDialog}
     </SafeAreaView>
   );

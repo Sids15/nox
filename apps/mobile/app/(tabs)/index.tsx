@@ -449,7 +449,7 @@ export default function IdeasScreen() {
   return (
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
       {list}
-      {!isDesktop && <Fab onPress={() => onCreate()} label="New idea" bottom={112} visible={fab.visible} />}
+      {!isDesktop && <Fab onPress={() => onCreate()} label="New idea" visible={fab.visible} />}
       {drag && (
         <View
           pointerEvents="none"

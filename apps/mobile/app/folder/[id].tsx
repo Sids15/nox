@@ -114,7 +114,7 @@ export default function FolderScreen() {
       </ScrollView>
 
       {/* FAB */}
-      <Fab onPress={createInFolder} label="New note in folder" bottom={40} visible={fab.visible} />
+      <Fab onPress={createInFolder} label="New note in folder" aboveTabBar={false} visible={fab.visible} />
 
       {/* Overflow menu */}
       <Modal transparent visible={menuOpen} animationType="fade" onRequestClose={() => setMenuOpen(false)}>

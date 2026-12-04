@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withAlpha } from "../lib/color";
 import { PlanSheet, useInboxCount } from "./plan-menu";
 import { TABULAR } from "./menu";
+import { TAB_BAR, tabBarBottom } from "./tab-bar-geometry";
 
 /** Route name → icon + label. Order here is cosmetic; the actual order comes from Tabs.Screen. */
 const TAB_META: Record<string, { label: string; Icon: LucideIcon }> = {
@@ -44,9 +45,9 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
       pointerEvents="box-none"
       style={{
         position: "absolute",
-        left: 20,
-        right: 20,
-        bottom: Math.max(insets.bottom, 20) + 12,
+        left: TAB_BAR.side,
+        right: TAB_BAR.side,
+        bottom: tabBarBottom(insets.bottom),
         // Rounded like the bar itself, or the web draws the shadow as a square behind it.
         borderRadius: 31,
         shadowColor: "#1B2131",
@@ -60,7 +61,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         <View
           className="border-line flex-row border"
           // Nearly opaque: at 86% the list underneath showed through and collided with the labels.
-          style={{ height: 62, borderRadius: 31, backgroundColor: withAlpha(c.surface, 0.97) }}
+          style={{ height: TAB_BAR.height, borderRadius: TAB_BAR.height / 2, backgroundColor: withAlpha(c.surface, 0.97) }}
         >
           {state.routes.map((route, index) => {
             const meta = TAB_META[route.name];

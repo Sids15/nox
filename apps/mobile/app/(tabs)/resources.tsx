@@ -645,7 +645,7 @@ export default function ResourcesScreen() {
 
         <View className="px-screen mt-4">{body}</View>
       </ScrollView>
-      <Fab onPress={openNew} label="New resource" bottom={112} visible={fab.visible} />
+      <Fab onPress={openNew} label="New resource" visible={fab.visible} />
       {overlays}
     </SafeAreaView>
   );
