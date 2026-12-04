@@ -1,7 +1,7 @@
-import { router } from "expo-router";
 import { useEffect } from "react";
 import { Platform } from "react-native";
 import { NoxWidget } from "../modules/nox-widget";
+import { useOpenFromOutside } from "./open-from-outside";
 import { useWidgetSync } from "./use-widget-sync";
 
 const writeAndroid = Platform.OS === "android" && NoxWidget ? (json: string) => void NoxWidget?.setSnapshot(json) : null;
@@ -26,9 +26,10 @@ export function clearAndroidWidget(): void {
  * filled in — on a cold start (once signed in) and while the app is already open.
  */
 export function useAndroidShare(signedIn: boolean): void {
+  const openScreen = useOpenFromOutside();
   useEffect(() => {
     if (Platform.OS !== "android" || !signedIn || !NoxWidget?.takeSharedText) return;
-    const open = (text: string) => router.push({ pathname: "/add", params: { text } });
+    const open = (text: string) => openScreen(`/add?text=${encodeURIComponent(text)}`);
     // Let the first screen settle before opening the sheet over it.
     const t = setTimeout(() => {
       const text = NoxWidget?.takeSharedText?.();

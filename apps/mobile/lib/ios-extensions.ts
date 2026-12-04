@@ -1,5 +1,5 @@
 import { ExtensionStorage } from "@bacons/apple-targets";
-import { router, type Href } from "expo-router";
+import { useOpenFromOutside } from "./open-from-outside";
 import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
 import { trustText } from "./trusted-text";
@@ -55,6 +55,7 @@ function takePendingRoute(): string | null {
  * a moment after the app opens, so it looks again shortly after.
  */
 export function useIosPendingRoute(signedIn: boolean): void {
+  const open = useOpenFromOutside();
   useEffect(() => {
     if (!storage || !signedIn) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -64,7 +65,7 @@ export function useIosPendingRoute(signedIn: boolean): void {
       // Text from Siri's "Add to Nox" is saved straight away; the same text from a link is not.
       const text = new URLSearchParams(path.split("?")[1] ?? "").get("text");
       if (path.startsWith("/assistant") && text) trustText(text);
-      router.push(path as Href);
+      open(path);
     };
     const soon = () => {
       for (const ms of [400, 1200]) timers.push(setTimeout(check, ms));
