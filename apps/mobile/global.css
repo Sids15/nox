@@ -51,8 +51,15 @@ body {
  * Titles and headings (`font-serif` in the code) follow the user's "Headings" setting: the root
  * layout sets --nox-display / --nox-display-tracking (lib/heading-font.ts). The fallback is the
  * default choice, the system sans, so there is no flash of another face before it loads.
+ *
+ * `html` keeps that rule off the phone apps: there a font list in var() stays a list, and Android
+ * closes the app when a text field gets one. The phone apps use the plain rule.
  */
 .font-serif {
+  font-family: System !important;
+  letter-spacing: -0.022em !important;
+}
+html .font-serif {
   font-family: var(
     --nox-display,
     -apple-system,
