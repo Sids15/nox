@@ -63,7 +63,7 @@
           "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
         }
       ],
-      ["expo-notifications", { "color": "#D9472B" }],
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#D9472B" }],
       [
         "expo-splash-screen",
         {
