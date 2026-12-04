@@ -13,7 +13,7 @@ let granted = false;
 export async function ensureAiConsent(): Promise<boolean> {
   if (granted) return true;
   const session = useSessionStore.getState().session;
-  if (session?.user.user_metadata?.ai_consent_at) {
+  if (session?.user.user_metadata?.ai_consent_free_tier_at) {
     granted = true;
     return true;
   }
@@ -30,12 +30,12 @@ export async function ensureAiConsent(): Promise<boolean> {
   if (!ok) return false;
   granted = true;
   // Recorded on the account (best-effort: the choice already counts for this session).
-  void supabase.auth.updateUser({ data: { ai_consent_at: new Date().toISOString() } }).catch(() => {});
+  void supabase.auth.updateUser({ data: { ai_consent_free_tier_at: new Date().toISOString() } }).catch(() => {});
   return true;
 }
 
 /** Forget the consent (Nox AI switched off): the next use asks again. */
 export function resetAiConsent(): void {
   granted = false;
-  void supabase.auth.updateUser({ data: { ai_consent_at: null } }).catch(() => {});
+  void supabase.auth.updateUser({ data: { ai_consent_at: null, ai_consent_free_tier_at: null } }).catch(() => {});
 }

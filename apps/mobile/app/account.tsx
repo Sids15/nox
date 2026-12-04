@@ -99,7 +99,7 @@ export default function AccountScreen() {
         consents: {
           terms_accepted_at: me?.user_metadata?.terms_accepted_at ?? null,
           terms_version: me?.user_metadata?.terms_version ?? null,
-          ai_consent_at: me?.user_metadata?.ai_consent_at ?? null,
+          ai_consent_at: me?.user_metadata?.ai_consent_free_tier_at ?? me?.user_metadata?.ai_consent_at ?? null,
         },
       },
       spaces: own(spaces),
