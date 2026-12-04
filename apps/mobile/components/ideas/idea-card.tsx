@@ -36,15 +36,22 @@ export function IdeaCard({
       onPress={onPress}
       className={`rounded-card gap-2 border p-[14px] ${selected ? "border-accent/[0.6] bg-elev" : "border-line bg-surface hover:border-accent/[0.4]"}`}
     >
-      <View className="flex-row items-center justify-between">
-        <View className="flex-row items-center gap-1.5">
-          <Flag size={12} color={priorityColor} strokeWidth={2.2} fill={idea.priority === "low" ? "transparent" : priorityColor} />
-          <Text style={{ color: priorityColor }} className="text-[12px] font-semibold">
-            {PRIORITY_LABEL[idea.priority]}
-          </Text>
+      {/* Priority shows only when it isn't the default: "Medium" on every card was just noise. */}
+      {idea.priority !== "medium" || showStatus ? (
+        <View className="flex-row items-center justify-between">
+          {idea.priority !== "medium" ? (
+            <View className="flex-row items-center gap-1.5">
+              <Flag size={12} color={priorityColor} strokeWidth={2.2} fill={idea.priority === "low" ? "transparent" : priorityColor} />
+              <Text style={{ color: priorityColor }} className="text-[12px] font-semibold">
+                {PRIORITY_LABEL[idea.priority]}
+              </Text>
+            </View>
+          ) : (
+            <View />
+          )}
+          {showStatus && <StatusPill status={idea.status} />}
         </View>
-        {showStatus && <StatusPill status={idea.status} />}
-      </View>
+      ) : null}
 
       <Text
         className="text-ink font-serif text-[17px] font-bold"
