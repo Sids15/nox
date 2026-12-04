@@ -1,6 +1,8 @@
+import { supabase } from "@nox/db";
 import { useAuth, useThemeColors } from "@nox/features";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
 
 import { authErrorCopy, initialAuthErrorCode } from "../lib/auth-url-error";
 
@@ -20,6 +22,31 @@ export default function AuthCallback() {
   const { error_code } = useLocalSearchParams<{ error_code?: string }>();
   const authError = authErrorCopy(error_code ?? initialAuthErrorCode);
 
+  // A link that verified the email but couldn't sign in here. The usual case: signing up in one
+  // browser (or a private window) and opening the email in another — the sign-in code needs a key
+  // only the first browser holds, so supabase-js gives up quietly and this screen would spin for
+  // ever. The email IS confirmed by then; say so and offer sign-in. On the web, getSession() waits
+  // for supabase-js to finish with the link, so a missing session afterwards is the answer; the
+  // timer is the catch-all for everything else.
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    if (authError || isAuthenticated) return;
+    let live = true;
+    const timers = [setTimeout(() => live && setStuck(true), 10_000)];
+    if (Platform.OS === "web") {
+      void supabase.auth
+        .getSession()
+        .then(({ data }) => {
+          if (live && !data.session) timers.push(setTimeout(() => live && setStuck(true), 1500));
+        })
+        .catch(() => live && setStuck(true));
+    }
+    return () => {
+      live = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [authError, isAuthenticated]);
+
   // Errors are checked FIRST. `recovery` is sticky session state from an earlier link, so a stale
   // flag would otherwise send a user whose link just failed to the new-password screen, where they
   // would type a password that cannot possibly save.
@@ -38,6 +65,27 @@ export default function AuthCallback() {
           <Text className="text-[15px] font-semibold" style={{ color: c.accent }}>
             Back to sign in
           </Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (stuck) {
+    return (
+      <View className="bg-bg flex-1 items-center justify-center px-8">
+        <Text accessibilityRole="header" className="text-ink text-center text-[17px] font-bold">
+          Sign in to finish
+        </Text>
+        <Text className="text-ink-2 mt-2 max-w-[360px] text-center text-[14px] leading-[21px]">
+          If you just confirmed your email, it's confirmed. This browser couldn't sign you in on its own — that happens when the email
+          opens in a different browser or window from the one you signed up in. Sign in with your email and password to carry on.
+        </Text>
+        <Pressable
+          onPress={() => router.replace("/(auth)/login")}
+          accessibilityRole="button"
+          className="bg-accent mt-6 h-[44px] items-center justify-center rounded-[12px] px-6"
+        >
+          <Text className="text-on-accent text-[15px] font-semibold">Sign in</Text>
         </Pressable>
       </View>
     );
