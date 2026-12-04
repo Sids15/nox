@@ -125,3 +125,4 @@ export { sharingKeys, useMemberships, useSharingActions, useSpaceAccess, useSpac
 export { routeUtterance, type AssistantKind, type Routed, type RoutedItem } from "./assistant/route";
 export { canUsePro, PAYWALL_ON, planOf, PRO_FEATURES, proPrice, type Plan, type ProFeature, type ProPrice } from "./plan/plan";
 export { usePlan } from "./plan/use-plan";
+export { useRecentlyDeleted, useRestore } from "./trash/use-trash";

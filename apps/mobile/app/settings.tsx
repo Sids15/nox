@@ -793,6 +793,9 @@ export default function SettingsScreen() {
           <Row title="Import tasks" detail="From Todoist, TickTick, Notion, or any list (Apple Reminders, Markdown)." onPress={() => router.push("/import")}>
             <ChevronRight size={16} color={c.ink3} strokeWidth={2} />
           </Row>
+          <Row title="Recently deleted" detail="Restore anything deleted in the last 30 days, including in your shared spaces." onPress={() => router.push("/recently-deleted")}>
+            <ChevronRight size={16} color={c.ink3} strokeWidth={2} />
+          </Row>
           <Row
             title="Save from your browser"
             detail={

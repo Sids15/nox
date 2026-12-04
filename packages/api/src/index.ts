@@ -13,3 +13,4 @@ export { PushRepository } from "./push-repository";
 export { InboundEmailRepository, type InboundAddress } from "./inbound-email-repository";
 export { GcalRepository } from "./gcal-repository";
 export { SharingRepository } from "./sharing-repository";
+export { TrashRepository, TRASH_DAYS, type DeletedItem } from "./trash-repository";
