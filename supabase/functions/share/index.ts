@@ -67,7 +67,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (share.kind === "space") {
     const { data: space } = await db.from("spaces").select("*").eq("id", id).eq("user_id", owner).eq("deleted", false).maybeSingle();
     if (!space) return NOT_FOUND();
-    const scoped = (table: string, cols: string) => db.from(table).select(cols).eq("space_id", id).eq("user_id", owner).eq("deleted", false).limit(500);
+    // Everything in the space, whoever added it: only the owner and editors can put rows in a space
+    // (0022's triggers), so the space is the boundary, not who made each row.
+    const scoped = (table: string, cols: string) => db.from(table).select(cols).eq("space_id", id).eq("deleted", false).limit(500);
     const [tasks, notes, ideas] = await Promise.all([
       scoped("tasks", "title, status, due_date, repeat, origin_task_id, deleted"),
       scoped("notes", "title, content, is_archived, deleted"),
