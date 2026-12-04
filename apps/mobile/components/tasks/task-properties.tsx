@@ -201,9 +201,10 @@ function PropButton({
     <View
       ref={anchorRef}
       collapsable={false}
-      className={`h-[32px] flex-row items-center rounded-[9px] ${
-        open ? "bg-accent/[0.16]" : set ? "bg-accent/[0.09]" : ""
-      }`}
+      // A set value reads in ink on the chip fill with only its icon tinted (as in Reminders), so a
+      // task's page isn't a row of red; the accent stays for the chip being edited. Priority keeps
+      // its own colour, since that colour is the information.
+      className={`h-[32px] flex-row items-center rounded-[9px] ${open ? "bg-accent/[0.16]" : set ? "bg-chip" : ""}`}
       style={color && set ? { backgroundColor: withAlpha(color, 0.1) } : undefined}
     >
       <Pressable
@@ -217,7 +218,7 @@ function PropButton({
         }`}
       >
         <Icon size={14} color={active ? tint : c.ink3} strokeWidth={2} />
-        <Text style={{ color: active ? tint : c.ink2 }} className={`text-[13px] ${active ? "font-semibold" : "font-medium"}`}>
+        <Text style={{ color: open || (set && color) ? tint : set ? c.ink : c.ink2 }} className={`text-[13px] ${active ? "font-semibold" : "font-medium"}`}>
           {label}
         </Text>
         {auto && <Sparkles size={11} color={tint} strokeWidth={2.2} />}
@@ -231,7 +232,7 @@ function PropButton({
           style={pressScale}
           className="h-full w-[26px] items-center justify-center rounded-[9px] hover:bg-black/10"
         >
-          <X size={12} color={tint} strokeWidth={2.4} />
+          <X size={12} color={color ? tint : c.ink3} strokeWidth={2.4} />
         </Pressable>
       )}
     </View>
@@ -562,7 +563,7 @@ export function PropertyBar({
             {WEEKDAY_LETTERS.map((letter, d) => {
               const on = repeat.weekdays.includes(d);
               return (
-                <Pressable
+                <Pressable hitSlop={6}
                   key={d}
                   onPress={() =>
                     setRepeat({
