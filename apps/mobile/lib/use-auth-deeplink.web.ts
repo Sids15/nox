@@ -18,7 +18,7 @@ import { looksLikeAuthCallback, parseAuthCallbackUrl } from "./auth-callback-url
  * Mount once at the root, inside the navigation tree.
  */
 export function useAuthDeepLink(): void {
-  const { exchangeCodeForSession, setSessionFromTokens, setRecovery } = useAuth();
+  const { exchangeCodeForSession } = useAuth();
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -53,19 +53,6 @@ export function useAuthDeepLink(): void {
           }
           return;
 
-        case "tokens":
-          if (seen.has(result.accessToken)) return;
-          seen.add(result.accessToken);
-          try {
-            await setSessionFromTokens(result.accessToken, result.refreshToken);
-            // setSession emits SIGNED_IN, never PASSWORD_RECOVERY, so raise the flag ourselves or
-            // a reset link lands the user in the app instead of on the new-password screen.
-            if (result.recovery && !cancelled) setRecovery(true);
-          } catch (e) {
-            fail("exchange_failed", e);
-          }
-          return;
-
         case "none":
           // Only noteworthy if the link claimed to be an auth callback; a plain launch URL lands
           // here on every cold start and must not cry wolf.
@@ -87,5 +74,5 @@ export function useAuthDeepLink(): void {
       cancelled = true;
       void unlisten.then((fn) => fn());
     };
-  }, [exchangeCodeForSession, setSessionFromTokens, setRecovery]);
+  }, [exchangeCodeForSession]);
 }

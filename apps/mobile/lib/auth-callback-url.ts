@@ -1,11 +1,9 @@
 /**
  * Parses an auth redirect URL into the one thing the app should do with it.
  *
- * Supabase hands back a session in two different shapes depending on the link and the project's
- * flow settings, and a deep link can carry either:
- *
- * - **PKCE** — `?code=…` in the query, exchanged for a session on the device that started the flow.
- * - **Implicit** — `#access_token=…&refresh_token=…&type=…` in the fragment, already a session.
+ * Nox uses PKCE everywhere: a link carries `?code=…`, exchanged for a session only on the device
+ * that started the flow (a password reset comes back the same way and supabase-js flags it).
+ * Tokens in a link (`#access_token=…`, the old implicit flow) are deliberately ignored.
  *
  * Errors arrive in the fragment (`#error=…&error_code=…`) regardless. Handling only one shape means
  * the other is silently ignored: the app sits on whatever screen it was on, with no error and no
@@ -17,7 +15,6 @@
  */
 export type AuthCallback =
   | { kind: "code"; code: string }
-  | { kind: "tokens"; accessToken: string; refreshToken: string; recovery: boolean }
   | { kind: "error"; errorCode: string }
   /** Nothing actionable. `keys` is the parameter NAMES only — never values, which are secrets. */
   | { kind: "none"; keys: string[] };
@@ -43,19 +40,10 @@ export function parseAuthCallbackUrl(url: string): AuthCallback {
   const code = params.get("code");
   if (code) return { kind: "code", code };
 
-  const accessToken = params.get("access_token");
-  const refreshToken = params.get("refresh_token");
-  if (accessToken && refreshToken) {
-    return {
-      kind: "tokens",
-      accessToken,
-      refreshToken,
-      // setSession() emits SIGNED_IN, not PASSWORD_RECOVERY, so the recovery gate would never fire
-      // and a reset link would drop the user into the app instead of the new-password screen.
-      recovery: params.get("type") === "recovery",
-    };
-  }
-
+  // Session tokens in a link are never used, only the one-time code above. Every real Nox link
+  // (sign-up, password reset, Google / Apple) carries a code that works only on the device that
+  // asked for it; tokens in a link could be anyone's, and signing in with them would put this
+  // device into someone else's account without a word.
   return { kind: "none", keys: [...params.keys()] };
 }
 

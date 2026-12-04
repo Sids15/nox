@@ -10,23 +10,16 @@ describe("parseAuthCallbackUrl", () => {
     });
   });
 
-  test("reads implicit tokens from the fragment", () => {
-    const result = parseAuthCallbackUrl(
+  test("session tokens in a link are ignored, so a link can't sign this device into someone else's account", () => {
+    for (const url of [
       "nox://auth-callback#access_token=at&refresh_token=rt&token_type=bearer",
-    );
-    expect(result).toEqual({
-      kind: "tokens",
-      accessToken: "at",
-      refreshToken: "rt",
-      recovery: false,
-    });
-  });
-
-  test("flags a recovery link so the reset screen is reachable", () => {
-    const result = parseAuthCallbackUrl(
       "nox://auth-callback#access_token=at&refresh_token=rt&type=recovery",
-    );
-    expect(result).toMatchObject({ kind: "tokens", recovery: true });
+      "nox://assistant?access_token=at&refresh_token=rt",
+    ]) {
+      const result = parseAuthCallbackUrl(url);
+      expect(result.kind).toBe("none");
+      expect(JSON.stringify(result)).not.toContain('"at"');
+    }
   });
 
   test("errors in the fragment win over everything else", () => {
@@ -60,12 +53,6 @@ describe("parseAuthCallbackUrl", () => {
     expect(
       parseAuthCallbackUrl("nox://auth-callback?code=abc#type=recovery"),
     ).toEqual({ kind: "code", code: "abc" });
-  });
-
-  test("tokens need BOTH halves — a lone access_token is not a session", () => {
-    expect(parseAuthCallbackUrl("nox://auth-callback#access_token=at")).toMatchObject({
-      kind: "none",
-    });
   });
 
   test("reports parameter NAMES only when nothing is actionable, never values", () => {
