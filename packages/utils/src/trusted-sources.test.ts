@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { classifySource, hostOf, isTrustedSource } from "./trusted-sources";
+import { classifySource, hostOf, isTrustedImageUrl, isTrustedSource } from "./trusted-sources";
 
 describe("classifySource", () => {
   test("YouTube watch URL → video with deterministic embed + thumbnail", () => {
@@ -56,5 +56,20 @@ describe("classifySource", () => {
   test("garbage input never throws", () => {
     expect(classifySource("not a url")).toBeNull();
     expect(hostOf("::::")).toBe("");
+  });
+});
+
+describe("isTrustedImageUrl", () => {
+  test("pictures from the trusted sites' image servers load", () => {
+    expect(isTrustedImageUrl("https://i.ytimg.com/vi/abc/hqdefault.jpg")).toBe(true);
+    expect(isTrustedImageUrl("https://opengraph.githubassets.com/1/a/b")).toBe(true);
+    expect(isTrustedImageUrl("https://pbs.twimg.com/media/x.jpg")).toBe(true);
+  });
+  test("anything else doesn't: other hosts, look-alikes, plain http, other schemes", () => {
+    expect(isTrustedImageUrl("https://tracker.example.com/pixel.png")).toBe(false);
+    expect(isTrustedImageUrl("https://ytimg.com.evil.example/x.png")).toBe(false);
+    expect(isTrustedImageUrl("http://i.ytimg.com/vi/abc/hqdefault.jpg")).toBe(false);
+    expect(isTrustedImageUrl("data:image/png;base64,AAAA")).toBe(false);
+    expect(isTrustedImageUrl("not a url")).toBe(false);
   });
 });

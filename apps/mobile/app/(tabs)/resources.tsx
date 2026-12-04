@@ -11,7 +11,7 @@ import {
   useUpdateTag,
 } from "@nox/features";
 import type { Resource, Tag } from "@nox/types";
-import { classifySource, domainFrom } from "@nox/utils";
+import { classifySource, domainFrom, isTrustedImageUrl } from "@nox/utils";
 import type { LucideIcon } from "lucide-react-native";
 import {
   ArrowDownUp,
@@ -85,7 +85,7 @@ function estimateCardHeight(r: Resource): number {
     }
     default: {
       const lines = Math.min(4, Math.ceil(((r.title ?? r.url ?? "").length || 10) / 26));
-      const thumb = r.thumbnail_url && /^https?:/.test(r.thumbnail_url) ? 150 : 0;
+      const thumb = r.thumbnail_url && isTrustedImageUrl(r.thumbnail_url) ? 150 : 0;
       return 80 + lines * 20 + thumb + tagsH;
     }
   }

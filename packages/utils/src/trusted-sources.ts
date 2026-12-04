@@ -109,3 +109,23 @@ export function classifySource(url: string): TrustedSource | null {
 export function isTrustedSource(url: string): boolean {
   return classifySource(url) !== null;
 }
+
+/**
+ * Where a link's picture may load from: the image servers of the trusted sources above. A picture
+ * address is stored text anyone can set on their own saved link, so in a shared space a teammate
+ * could otherwise point it at their own server and learn each member's IP address and when they
+ * looked. Anything else simply isn't shown (the card falls back to its plain style).
+ */
+const IMAGE_HOSTS = [
+  "ytimg.com", "youtube.com", "vimeocdn.com",
+  "githubassets.com", "githubusercontent.com", "github.com",
+  "licdn.com", "cdninstagram.com", "fbcdn.net", "twimg.com",
+  "medium.com", "dribbble.com", "behance.net", "figma.com",
+  "redditmedia.com", "redd.it", "redditstatic.com",
+];
+
+export function isTrustedImageUrl(url: string): boolean {
+  if (!/^https:\/\//i.test(url.trim())) return false;
+  const host = hostOf(url.trim());
+  return !!host && IMAGE_HOSTS.some((d) => matches(host, d));
+}

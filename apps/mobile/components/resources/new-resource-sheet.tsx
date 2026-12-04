@@ -1,7 +1,7 @@
 import { newId } from "@nox/db";
 import { useCreateResource, useCreateTag, useSessionStore, useThemeColors, useThemeVars, useUpdateResource } from "@nox/features";
 import { resourceTypes, type Resource, type ResourceInput, type Tag } from "@nox/types";
-import { capitalize as cap, domainFrom } from "@nox/utils";
+import { capitalize as cap, domainFrom, isTrustedImageUrl } from "@nox/utils";
 import { Check, Image as ImageIcon, ImagePlus, Link2, PlayCircle, Plus, Quote, X } from "lucide-react-native";
 import { vars } from "nativewind";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -26,7 +26,7 @@ const IMAGE_MIME_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png
 function ImagePreview({ localUri, path }: { localUri: string | null; path: string | null }) {
   const isRemote = path ? /^(https?:|data:)/.test(path) : false;
   const { data: signed } = useSignedUrl("images", localUri || isRemote ? null : path);
-  const uri = localUri ?? (isRemote ? path : signed ?? null);
+  const uri = localUri ?? (isRemote ? (path && isTrustedImageUrl(path) ? path : null) : signed ?? null);
   if (!uri) return <View className="bg-chip h-[150px]" />;
   return <Image source={{ uri }} style={{ width: "100%", height: 150 }} resizeMode="cover" />;
 }
@@ -415,7 +415,7 @@ export function NewResourceSheet({
               {/* Preview: what the card will look like, with an editable title. */}
               {!!domain && (
                 <View className="border-line bg-surface flex-row overflow-hidden rounded-[12px] border">
-                  {thumbnail && /^https?:/.test(thumbnail) ? (
+                  {thumbnail && isTrustedImageUrl(thumbnail) ? (
                     <Image source={{ uri: thumbnail }} style={{ width: 96, alignSelf: "stretch", minHeight: 72 }} resizeMode="cover" />
                   ) : (
                     <View className="w-[64px] items-center justify-center" style={{ backgroundColor: `${letterColor(domain)}1f` }}>

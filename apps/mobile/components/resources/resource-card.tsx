@@ -1,6 +1,6 @@
 import { useSpaces, useThemeColors, useUpdateResource } from "@nox/features";
 import type { Resource, Tag } from "@nox/types";
-import { relativeAge } from "@nox/utils";
+import { isTrustedImageUrl, relativeAge } from "@nox/utils";
 import { Archive, ArchiveRestore, Copy, ExternalLink, Image as ImageIcon, Layers, Link2, MoreHorizontal, Pencil, Play, Quote, Trash2 } from "lucide-react-native";
 import { useRef, useState, type ReactNode } from "react";
 import { Image, type ImageStyle, Platform, Pressable, type StyleProp, Text, View } from "react-native";
@@ -21,7 +21,9 @@ function hashColor(seed: string): string {
 function Thumb({ value, style }: { value: string; style: StyleProp<ImageStyle> }) {
   const isRemote = /^(https?:|file:|data:)/.test(value);
   const { data: signed } = useSignedUrl("images", isRemote ? null : value);
-  const uri = isRemote ? value : signed ?? null;
+  // A web picture shows only from a trusted site's image server (isTrustedImageUrl): elsewhere it
+  // could be a teammate's tracking pixel. A stored picture comes from Nox's own storage.
+  const uri = isRemote ? (isTrustedImageUrl(value) ? value : null) : signed ?? null;
   if (!uri) return null;
   return <Image source={{ uri }} style={style} resizeMode="cover" />;
 }
@@ -274,7 +276,7 @@ export function ResourceCard({
     // link
     const domain = resource.domain ?? title;
     const color = hashColor(domain);
-    const thumb = resource.thumbnail_url && /^https?:/.test(resource.thumbnail_url) ? resource.thumbnail_url : null;
+    const thumb = resource.thumbnail_url && isTrustedImageUrl(resource.thumbnail_url) ? resource.thumbnail_url : null;
     media = !!thumb;
     body = (
       <>
