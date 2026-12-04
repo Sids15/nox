@@ -7,7 +7,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeft, Check, Eye, EyeOff, MailCheck } from "lucide-react-native";
 import { useRef, useState, type ReactNode } from "react";
 import { Controller, useForm, type Control } from "react-hook-form";
-import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { AuthShell } from "../../components/auth-shell";
 import { pressScale } from "../../components/menu";
 import { Alert } from "../../lib/alert";
@@ -98,6 +98,9 @@ function SocialButton({ label, icon, busy, dim, onPress }: { label: string; icon
     </Pressable>
   );
 }
+
+// shortcut: hidden on Android while Apple sign-in isn't set up, show it once the Apple developer account is approved.
+const APPLE_SIGN_IN = Platform.OS !== "android";
 
 /**
  * Sign in / create an account. Social sign-in leads (one tap), email below the divider. Logic is
@@ -232,13 +235,15 @@ export default function LoginScreen() {
 
       {/* Social first: one tap. */}
       <View className="mt-7 gap-2.5">
-        <SocialButton
-          label="Apple"
-          icon={<AppleLogo size={19} color={c.ink} />}
-          busy={socialBusy === "apple"}
-          dim={socialBusy !== null && socialBusy !== "apple"}
-          onPress={() => void social("apple", "Apple")}
-        />
+        {APPLE_SIGN_IN && (
+          <SocialButton
+            label="Apple"
+            icon={<AppleLogo size={19} color={c.ink} />}
+            busy={socialBusy === "apple"}
+            dim={socialBusy !== null && socialBusy !== "apple"}
+            onPress={() => void social("apple", "Apple")}
+          />
+        )}
         <SocialButton
           label="Google"
           icon={<GoogleLogo size={18} />}
@@ -249,7 +254,7 @@ export default function LoginScreen() {
       </View>
 
       <Text className="text-ink-3 mt-2.5 text-[12px] leading-[17px]">
-        By continuing with Apple or Google you confirm you're 18 or older and agree to the{" "}
+        By continuing with {APPLE_SIGN_IN ? "Apple or Google" : "Google"} you confirm you're 18 or older and agree to the{" "}
         <Text onPress={() => router.push("/terms")} accessibilityRole="link" className="text-ink-2 underline">
           Terms
         </Text>{" "}
