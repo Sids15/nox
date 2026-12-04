@@ -1,7 +1,27 @@
-import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-speech-recognition";
 import { useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 import type { Dictation } from "./dictation-types";
+
+/** The parts of expo-speech-recognition's native module this file uses. */
+interface SpeechModule {
+  isRecognitionAvailable(): boolean;
+  supportsOnDeviceRecognition(): boolean;
+  requestPermissionsAsync(): Promise<{ granted: boolean }>;
+  start(options: Record<string, unknown>): void;
+  stop(): void;
+  abort(): void;
+  addListener(event: string, listener: (e: never) => void): { remove(): void };
+}
+
+// Loaded defensively: if a build ever ships without the native module, the package throws on import
+// and — imported at the top — that took the whole app down on launch. Now the mic just reports
+// "not available" and everything else works.
+let speech: SpeechModule | null = null;
+try {
+  speech = (require("expo-speech-recognition") as { ExpoSpeechRecognitionModule: SpeechModule }).ExpoSpeechRecognitionModule;
+} catch {
+  speech = null;
+}
 
 export type { Dictation } from "./dictation-types";
 
@@ -46,7 +66,7 @@ export function useDictation(onFinal: (text: string) => void): Dictation {
 
   useEffect(() => {
     try {
-      setSupported(ExpoSpeechRecognitionModule.isRecognitionAvailable());
+      setSupported(!!speech?.isRecognitionAvailable());
     } catch {
       setSupported(false);
     }
@@ -54,7 +74,7 @@ export function useDictation(onFinal: (text: string) => void): Dictation {
       if (owner === id.current) {
         owner = 0;
         try {
-          ExpoSpeechRecognitionModule.abort();
+          speech?.abort();
         } catch {
           // already stopped
         }
@@ -64,47 +84,57 @@ export function useDictation(onFinal: (text: string) => void): Dictation {
 
   const mine = () => owner === id.current;
 
-  useSpeechRecognitionEvent("result", (e) => {
-    if (!mine()) return;
-    const text = (e.results[0]?.transcript ?? "").trim();
-    if (e.isFinal) {
-      pending.current = "";
-      setInterim("");
-      if (text) onFinalRef.current(text);
-    } else {
-      pending.current = text;
-      setInterim(text);
-    }
-  });
-
-  useSpeechRecognitionEvent("error", (e) => {
-    if (!mine() || e.error === "aborted") return;
-    setError(MESSAGES[e.error] ?? "Dictation stopped unexpectedly.");
-  });
-
-  useSpeechRecognitionEvent("end", () => {
-    if (!mine()) return;
-    if (pending.current) {
-      onFinalRef.current(pending.current);
-      pending.current = "";
-    }
-    owner = 0;
-    setListening(false);
-    setInterim("");
-  });
+  // The recogniser's events, for as long as this hook is mounted.
+  useEffect(() => {
+    if (!speech) return;
+    const subs = [
+      speech.addListener("result", ((e: { isFinal: boolean; results: { transcript: string }[] }) => {
+        if (!mine()) return;
+        const text = (e.results[0]?.transcript ?? "").trim();
+        if (e.isFinal) {
+          pending.current = "";
+          setInterim("");
+          if (text) onFinalRef.current(text);
+        } else {
+          pending.current = text;
+          setInterim(text);
+        }
+      }) as (e: never) => void),
+      speech.addListener("error", ((e: { error: string }) => {
+        if (!mine() || e.error === "aborted") return;
+        setError(MESSAGES[e.error] ?? "Dictation stopped unexpectedly.");
+      }) as (e: never) => void),
+      speech.addListener("end", (() => {
+        if (!mine()) return;
+        if (pending.current) {
+          onFinalRef.current(pending.current);
+          pending.current = "";
+        }
+        owner = 0;
+        setListening(false);
+        setInterim("");
+      }) as (e: never) => void),
+    ];
+    return () => subs.forEach((s) => s.remove());
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const start = () => {
     if (listening) return;
     setError(null);
+    const sr = speech;
+    if (!sr) {
+      setError("Dictation isn't available in this version of the app.");
+      return;
+    }
     void (async () => {
-      const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      const perm = await sr.requestPermissionsAsync();
       if (!perm.granted) {
         setError(MESSAGES["not-allowed"]!);
         return;
       }
       let onDevice = false;
       try {
-        onDevice = ExpoSpeechRecognitionModule.supportsOnDeviceRecognition();
+        onDevice = sr.supportsOnDeviceRecognition();
       } catch {
         onDevice = false;
       }
@@ -112,7 +142,7 @@ export function useDictation(onFinal: (text: string) => void): Dictation {
       pending.current = "";
       setListening(true);
       try {
-        ExpoSpeechRecognitionModule.start({
+        sr.start({
           lang: Intl.DateTimeFormat().resolvedOptions().locale || "en-US",
           interimResults: true,
           // Native recognisers keep listening through pauses; the person taps Stop.
@@ -131,7 +161,7 @@ export function useDictation(onFinal: (text: string) => void): Dictation {
   const stop = () => {
     if (!mine()) return;
     try {
-      ExpoSpeechRecognitionModule.stop();
+      speech?.stop();
     } catch {
       setListening(false);
     }
