@@ -226,16 +226,16 @@ export function HeroMock({ wide }: { wide: boolean }) {
       <View className="flex-row items-center gap-3">
         <View className="border-line bg-elev w-[44px] overflow-hidden rounded-[10px] border" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <View className="items-center py-[2px]" style={{ backgroundColor: c.accent }}>
-            <Text className="text-[10px] font-bold tracking-[0.06em]" style={{ color: c.onAccent }}>
+            <Text className="text-[11px] font-bold tracking-[0.06em]" style={{ color: c.onAccent }}>
               {monthShort(today)}
             </Text>
           </View>
-          <Text className="text-ink py-[2px] text-center text-[21px] font-bold" style={TAB}>
+          <Text className="text-ink py-[2px] text-center text-[20px] font-bold" style={TAB}>
             {dayOfMonth(today)}
           </Text>
         </View>
         <View>
-          <Text className="text-ink text-[26px] font-bold leading-[30px] tracking-[-0.02em]">Today</Text>
+          <Text className="text-ink text-[24px] font-bold leading-[30px] tracking-[-0.02em]">Today</Text>
           <Text className="text-ink-3 text-[13px]" style={TAB}>
             {weekdayShort(today).charAt(0) + weekdayShort(today).slice(1).toLowerCase()} · {doneCount} of {tasks.length} done
           </Text>
@@ -467,7 +467,7 @@ export function NotesMock({ wide }: { wide: boolean }) {
   return (
     <Picture style={{ flexDirection: wide ? "row" : "column", gap: 14, alignItems: wide ? "flex-start" : "stretch" }}>
       <Frame style={{ flex: wide ? 1.1 : undefined, padding: 20 }}>
-        <Text className="text-ink text-[19px] font-bold tracking-[-0.01em]">Goa — packing list</Text>
+        <Text className="text-ink text-[20px] font-bold tracking-[-0.01em]">Goa — packing list</Text>
         <Text className="text-ink-3 mb-2 mt-0.5 text-[12px]">Personal · edited yesterday</Text>
         {item("Sunscreen", true)}
         {item("Power bank", true)}
@@ -489,7 +489,7 @@ export function SavedMock() {
   const source = (letter: string, tint: string, domain: string) => (
     <View className="flex-row items-center gap-1.5">
       <View className="h-[16px] w-[16px] items-center justify-center rounded-[4px]" style={{ backgroundColor: `${tint}26` }}>
-        <Text className="text-[10px] font-bold" style={{ color: tint }}>
+        <Text className="text-[11px] font-bold" style={{ color: tint }}>
           {letter}
         </Text>
       </View>
@@ -530,7 +530,7 @@ export function SavedMock() {
       <View style={{ flex: 1, gap: 12 }}>
         {card(
           <>
-            <Text className="font-serif text-[28px] leading-[24px]" style={{ color: c.accent }}>
+            <Text className="font-serif text-[30px] leading-[24px]" style={{ color: c.accent }}>
               “
             </Text>
             <Text className="text-ink text-[15px] leading-[22px]">I build small, fast apps that people actually keep using.</Text>
@@ -569,7 +569,7 @@ export function SpaceMock() {
           <Plane size={20} color={c.ink2} />
         </View>
         <View className="flex-1">
-          <Text className="text-ink text-[18px] font-bold">Goa trip</Text>
+          <Text className="text-ink text-[17px] font-bold">Goa trip</Text>
           <Text className="text-ink-3 text-[13px]">Four days in March with college friends</Text>
         </View>
         <View className="flex-row">
