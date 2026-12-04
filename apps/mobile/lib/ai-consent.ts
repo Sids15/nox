@@ -20,7 +20,7 @@ export async function ensureAiConsent(): Promise<boolean> {
   const ok = await new Promise<boolean>((resolve) => {
     Alert.alert(
       "Use Nox AI?",
-      "To answer, Nox sends only what this feature needs — for example the note you're working on, or your tasks' titles, times and priorities — to Google's Gemini AI. Your account details are never sent, and it isn't used to identify you or to train ads.\n\nYou can switch Nox AI off any time in Settings.",
+      "To answer, Nox sends only what this feature needs — for example the note you're working on, or your tasks' titles, times and priorities — to Google's Gemini AI. Your account details are never sent.\n\nDuring the beta, Nox uses Gemini's free service: Google may use what's sent to improve its products, and people at Google may read it. Don't use AI on anything private or sensitive.\n\nYou can switch Nox AI off any time in Settings.",
       [
         { text: "Not now", style: "cancel", onPress: () => resolve(false) },
         { text: "Allow", onPress: () => resolve(true) },

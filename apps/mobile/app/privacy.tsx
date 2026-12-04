@@ -47,7 +47,7 @@ export default function PrivacyScreen() {
         {
           heading: "Nox AI",
           body: [
-            "AI features are optional. Before the first one sends anything, Nox asks your permission; you can switch Nox AI off any time in Settings, which withdraws it. When you use a feature — planning your day, the brain dump, note help, Ask Nox — only what that feature needs is sent to the AI model (Google's Gemini), and only at the moment you tap it. Nothing from Google Calendar is ever sent to the AI: Nox fits your plan around your events on your own device. Your account details are never sent.",
+            "AI features are optional. Before the first one sends anything, Nox asks your permission; you can switch Nox AI off any time in Settings, which withdraws it. When you use a feature — planning your day, the brain dump, note help, Ask Nox — only what that feature needs is sent to the AI model (Google's Gemini), and only at the moment you tap it. During the beta, Nox uses Gemini's free service, under which Google may use what's sent to improve its products and people at Google may review it, so don't use AI features on anything private or sensitive; Nox will move to Gemini's paid service, where that doesn't happen, before it leaves beta. Notes from a shared space that you ask about are sent the same way, so ask only about what your teammates would be happy for an AI to read. Nothing from Google Calendar is ever sent to the AI: Nox fits your plan around your events on your own device. Your account details are never sent.",
           ],
         },
         {
