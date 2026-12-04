@@ -36,6 +36,7 @@ import { useWebViewport } from "../lib/web-viewport";
 import { useAiAccountSync } from "../lib/use-ai";
 import { isWidgetWindow, useOpenFromWidget } from "../lib/desktop-widget";
 import { clearAndroidWidget, useAndroidShare, useAndroidWidgetSync } from "../lib/android-widget";
+import { clearIosWidget, useIosPendingRoute, useIosWidgetSync } from "../lib/ios-extensions";
 import { useFocusAlert } from "../lib/use-focus-alert";
 import { usePushSync } from "../lib/use-push-sync";
 import { DesktopWidget } from "../components/widget/desktop-widget";
@@ -89,6 +90,7 @@ function ThemeProvider({ children }: { children: ReactNode }) {
 function NotificationsBridge() {
   useNotifications();
   useAndroidWidgetSync();
+  useIosWidgetSync();
   return null;
 }
 
@@ -102,6 +104,7 @@ function RootNavigator() {
   useOpenFromWidget();
   const status = useSessionStore((s) => s.status);
   useAndroidShare(status === "authenticated");
+  useIosPendingRoute(status === "authenticated");
   useFocusAlert(status === "authenticated");
   usePushSync(status === "authenticated");
   const prefsHydrated = usePrefs((s) => s.hydrated);
@@ -115,7 +118,10 @@ function RootNavigator() {
   const segments = useSegments();
   const area = segments[0] as string | undefined;
   useEffect(() => {
-    if (status === "unauthenticated") clearAndroidWidget();
+    if (status === "unauthenticated") {
+      clearAndroidWidget();
+      clearIosWidget();
+    }
     if (status !== "unauthenticated" || WIDGET_WINDOW) return;
     // Shared links (/s/…) are public: no sign-in needed to read one.
     if (area === undefined || area === "(auth)" || area === "auth-callback" || area === "s" || area === "connected" || area === "privacy" || area === "terms" || area === "join" || area === "delete-account") return;
