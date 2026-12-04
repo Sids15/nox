@@ -237,7 +237,7 @@ export default function AccountScreen() {
               {stat(notes.filter((n) => !n.deleted).length, "notes")}
               {stat(ideas.filter((i) => !i.deleted).length, "ideas")}
               {stat(tasks.filter((t) => !t.deleted).length, "tasks")}
-              {stat(resources.filter((r) => !r.deleted).length, "resources")}
+              {stat(resources.filter((r) => !r.deleted).length, "saved")}
             </View>,
           )}
           <View className="mt-3">
@@ -667,7 +667,7 @@ function DeleteAccountModal({
         >
           <AlertCircle size={15} color={c.high} strokeWidth={2} style={{ marginTop: 1 }} />
           <Text className="text-ink-2 flex-1 text-[12px] leading-[17px]">
-            This deletes your tasks, ideas, notes, resources and uploaded media on every device.
+            This deletes your tasks, ideas, notes, saved links and uploaded media on every device.
             It cannot be undone.
           </Text>
         </View>
