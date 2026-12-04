@@ -52,6 +52,7 @@ export function useAuth() {
     sendPasswordReset: AuthRepository.sendPasswordReset,
     exchangeCodeForSession: AuthRepository.exchangeCodeForSession,
     updatePassword: AuthRepository.updatePassword,
+    sendReauthCode: AuthRepository.sendReauthCode,
     updateEmail: AuthRepository.updateEmail,
     updateProfile: AuthRepository.updateProfile,
     signOut: AuthRepository.signOut,

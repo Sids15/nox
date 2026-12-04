@@ -103,6 +103,36 @@ Deno.serve(async (req: Request): Promise<Response> => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  // Prove it's really the person, not just someone holding their session (a borrowed laptop, an
+  // unlocked phone, a stolen token). An account with a password must type it; one that signs in only
+  // with Google or Apple must have signed in within the last REAUTH_WINDOW_MS. Password tries are
+  // rate-limited so this can't be used to guess passwords.
+  let body: { password?: unknown } = {};
+  try {
+    const raw = await req.text();
+    if (raw.length > 2000) return json(413, { error: "request too large" });
+    body = raw ? (JSON.parse(raw) as { password?: unknown }) : {};
+  } catch {
+    return json(400, { error: "invalid body" });
+  }
+  const providers = ((user.app_metadata as { providers?: unknown } | undefined)?.providers ?? []) as unknown[];
+  if (providers.includes("email") && user.email) {
+    const { data: verdict, error: limitError } = await admin.rpc("hit_rate_limit", {
+      p_uid: user.id,
+      p_bucket: "reauth",
+      p_per_minute: 5,
+      p_per_day: 20,
+    });
+    if (limitError || verdict !== "ok") return json(429, { error: "Too many tries. Wait a few minutes and try again." });
+    if (typeof body.password !== "string" || !body.password) return json(401, { error: "Enter your password to delete your account." });
+    const check = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: proof, error: proofError } = await check.auth.signInWithPassword({ email: user.email, password: body.password.slice(0, 128) });
+    if (proofError || proof.user?.id !== user.id) return json(401, { error: "That password isn't right." });
+    await check.auth.signOut({ scope: "local" });
+  } else if (!signedInRecently(authorization)) {
+    return json(401, { error: "For your safety, sign out and sign in again, then delete your account within 10 minutes." });
+  }
+
   // Storage BEFORE the user row, deliberately. Deleting the auth user cascades every table
   // (public.users → tasks/ideas/notes/folders/resources/tags, 0001) but Storage objects are not
   // foreign-keyed to it, so a user-first order that then failed would leave private files with no
@@ -134,6 +164,20 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   return json(200, { deleted: true });
 });
+
+const REAUTH_WINDOW_MS = 10 * 60 * 1000;
+
+/** Whether the session's latest sign-in (the token's `amr` timestamps) was within the window. */
+function signedInRecently(authorization: string): boolean {
+  try {
+    const part = authorization.slice("Bearer ".length).split(".")[1] ?? "";
+    const claims = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))) as { amr?: { timestamp?: number }[] };
+    const latest = Math.max(0, ...(claims.amr ?? []).map((a) => Number(a.timestamp) || 0));
+    return latest > 0 && Date.now() - latest * 1000 < REAUTH_WINDOW_MS;
+  } catch {
+    return false;
+  }
+}
 
 /** Revoke a connected Google Calendar's refresh token at Google (migration 0021). Never throws. */
 async function revokeGoogle(admin: ReturnType<typeof createClient>, userId: string): Promise<void> {

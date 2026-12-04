@@ -1,4 +1,4 @@
-export { AuthRepository } from "./auth-repository";
+export { AuthRepository, hasPassword } from "./auth-repository";
 export { TaskRepository, type ToggleableStatus } from "./task-repository";
 export { IdeaRepository, type IdeaStatus } from "./idea-repository";
 export { NoteRepository } from "./note-repository";

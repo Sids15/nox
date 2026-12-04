@@ -1,3 +1,4 @@
+import { hasPassword } from "@nox/api";
 import { useAuth, useFocusSessions, useFolders, useIdeas, useNotes, useResources, useSpaces, useTags, useTasks, useThemeColors, useThemeVars } from "@nox/features";
 import { credentials } from "@nox/types";
 import { monthShort, toDateKey } from "@nox/utils";
@@ -31,7 +32,8 @@ export default function AccountScreen() {
   const c = useThemeColors();
   const themeVars = useThemeVars();
   const isDesktop = useIsDesktop();
-  const { session, updatePassword, updateEmail, signOut, deleteAccount, updateProfile } = useAuth();
+  const { session, updatePassword, sendReauthCode, updateEmail, signOut, deleteAccount, updateProfile } = useAuth();
+  const withPassword = hasPassword(session?.user);
 
   // Mirrors reset-password.tsx: end the session and send the user back to sign in with the new
   // credential. `finally` so a failed sign-out still leaves them on the login screen rather than
@@ -294,9 +296,9 @@ export default function AccountScreen() {
         <View className="flex-1">{body}</View>
       </View>
 
-      <ChangePasswordModal visible={pwOpen} desktop={isDesktop} onClose={() => setPwOpen(false)} onSubmit={updatePassword} onChanged={() => void afterPasswordChange()} themeVars={themeVars} />
+      <ChangePasswordModal visible={pwOpen} desktop={isDesktop} needsCurrent={withPassword} onClose={() => setPwOpen(false)} onSubmit={updatePassword} onSendCode={sendReauthCode} onChanged={() => void afterPasswordChange()} themeVars={themeVars} />
       <ChangeEmailModal visible={emailOpen} desktop={isDesktop} currentEmail={email} onClose={() => setEmailOpen(false)} onSubmit={updateEmail} themeVars={themeVars} />
-      <DeleteAccountModal visible={deleteOpen} desktop={isDesktop} email={email} onClose={() => setDeleteOpen(false)} onSubmit={deleteAccount} onDeleted={afterDelete} themeVars={themeVars} />
+      <DeleteAccountModal visible={deleteOpen} desktop={isDesktop} email={email} needsPassword={withPassword} onClose={() => setDeleteOpen(false)} onSubmit={deleteAccount} onDeleted={afterDelete} themeVars={themeVars} />
     </SafeAreaView>
   );
 }
@@ -439,29 +441,41 @@ function ModalButtons({
 function ChangePasswordModal({
   visible,
   desktop,
+  needsCurrent,
   onClose,
   onSubmit,
+  onSendCode,
   onChanged,
   themeVars,
 }: {
   visible: boolean;
   desktop: boolean;
+  /** The account already has a password, so the current one must be given. */
+  needsCurrent: boolean;
   onClose: () => void;
-  onSubmit: (pw: string) => Promise<void>;
+  onSubmit: (pw: string, opts: { current?: string; nonce?: string }) => Promise<void>;
+  /** Emails a one-time code, for accounts without a password when the server asks for proof. */
+  onSendCode: () => Promise<void>;
   /** Runs after a successful change: signs the user out and returns them to the login screen. */
   onChanged: () => void;
   themeVars: Record<string, string>;
 }) {
   const c = useThemeColors();
+  const [current, setCurrent] = useState("");
   const [pw, setPw] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [code, setCode] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
   const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const close = () => {
+    setCurrent("");
     setPw("");
     setConfirm("");
+    setCode("");
+    setCodeSent(false);
     setShow(false);
     setError(null);
     setBusy(false);
@@ -470,21 +484,32 @@ function ChangePasswordModal({
 
   const longEnough = pw.length >= 8;
   const mismatch = confirm.length > 0 && pw !== confirm;
-  const valid = longEnough && confirm.length > 0 && pw === confirm;
+  const valid = longEnough && confirm.length > 0 && pw === confirm && (!needsCurrent || current.length > 0) && (!codeSent || code.trim().length > 0);
 
   const save = async () => {
     if (!valid) return;
     setError(null);
     setBusy(true);
     try {
-      await onSubmit(pw);
+      await onSubmit(pw, { current: needsCurrent ? current : undefined, nonce: codeSent ? code.trim() : undefined });
       close();
       Alert.alert("Password updated", "Sign in again with your new password.");
       // Changing the password invalidates nothing on other devices by itself, so end this session
       // explicitly and make the user re-authenticate with the new credential.
       onChanged();
     } catch (e) {
-      setError(authErrorMessage(e));
+      // No password yet and the server wants proof: email a code and ask for it.
+      if ((e as { code?: string }).code === "reauthentication_needed" && !codeSent) {
+        try {
+          await onSendCode();
+          setCodeSent(true);
+          setError("We emailed you a code. Enter it below, then Save again.");
+        } catch (sendError) {
+          setError(authErrorMessage(sendError));
+        }
+      } else {
+        setError(authErrorMessage(e));
+      }
       setBusy(false);
     }
   };
@@ -501,10 +526,27 @@ function ChangePasswordModal({
     <Modal transparent visible={visible} animationType="fade" onRequestClose={close}>
 <KeyboardAware>
       <ModalCard desktop={desktop} themeVars={themeVars} onClose={close} title="Change password">
+        {needsCurrent ? (
+          <>
+            <FieldLabel desktop={desktop}>CURRENT PASSWORD</FieldLabel>
+            <ModalField
+              {...fieldProps}
+              autoFocus
+              icon={<Lock size={16} color={c.ink3} strokeWidth={2} />}
+              right={eye}
+              value={current}
+              onChangeText={setCurrent}
+              placeholder="••••••••"
+              secureTextEntry={!show}
+              autoCapitalize="none"
+            />
+            <View className="h-3.5" />
+          </>
+        ) : null}
         <FieldLabel desktop={desktop}>NEW PASSWORD</FieldLabel>
         <ModalField
           {...fieldProps}
-          autoFocus
+          autoFocus={!needsCurrent}
           icon={<Lock size={16} color={c.ink3} strokeWidth={2} />}
           right={eye}
           value={pw}
@@ -530,6 +572,21 @@ function ChangePasswordModal({
           secureTextEntry={!show}
           autoCapitalize="none"
         />
+        {codeSent ? (
+          <>
+            <View className="h-3.5" />
+            <FieldLabel desktop={desktop}>CODE FROM EMAIL</FieldLabel>
+            <ModalField
+              {...fieldProps}
+              icon={<Mail size={16} color={c.ink3} strokeWidth={2} />}
+              value={code}
+              onChangeText={setCode}
+              placeholder="123456"
+              autoCapitalize="none"
+              keyboardType="number-pad"
+            />
+          </>
+        ) : null}
         {error ? (
           <Text className="text-high mt-2 text-[12px] font-semibold">{error}</Text>
         ) : mismatch ? (
@@ -553,6 +610,7 @@ function DeleteAccountModal({
   visible,
   desktop,
   email,
+  needsPassword,
   onClose,
   onSubmit,
   onDeleted,
@@ -561,31 +619,35 @@ function DeleteAccountModal({
   visible: boolean;
   desktop: boolean;
   email: string;
+  /** The account has a password: the server asks for it before deleting. */
+  needsPassword: boolean;
   onClose: () => void;
-  onSubmit: () => Promise<void>;
+  onSubmit: (password?: string) => Promise<void>;
   onDeleted: () => void;
   themeVars: Record<string, string>;
 }) {
   const c = useThemeColors();
   const [typed, setTyped] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const close = () => {
     setTyped("");
+    setPassword("");
     setError(null);
     setBusy(false);
     onClose();
   };
 
-  const valid = typed.trim().toLowerCase() === email.toLowerCase() && email.length > 0;
+  const valid = typed.trim().toLowerCase() === email.toLowerCase() && email.length > 0 && (!needsPassword || password.length > 0);
 
   const destroy = async () => {
     if (!valid) return;
     setError(null);
     setBusy(true);
     try {
-      await onSubmit();
+      await onSubmit(needsPassword ? password : undefined);
       // The session is already gone; don't reset state through `close()` on a screen that is
       // about to unmount — just hand control back to the caller, which navigates to sign-in.
       onDeleted();
@@ -626,6 +688,25 @@ function DeleteAccountModal({
           autoCorrect={false}
           keyboardType="email-address"
         />
+        {needsPassword ? (
+          <>
+            <View className="h-3.5" />
+            <FieldLabel desktop={desktop}>YOUR PASSWORD</FieldLabel>
+            <ModalField
+              desktop={desktop}
+              inkColor={c.ink}
+              placeholderColor={c.ink3}
+              lineColor={c.line}
+              accentColor={c.high}
+              icon={<Lock size={16} color={c.ink3} strokeWidth={2} />}
+              value={password}
+              onChangeText={setPassword}
+              placeholder="••••••••"
+              secureTextEntry
+              autoCapitalize="none"
+            />
+          </>
+        ) : null}
         {error ? <Text style={{ color: c.high }} className="mt-2 text-[12px] font-semibold">{error}</Text> : null}
 
         <ModalButtons

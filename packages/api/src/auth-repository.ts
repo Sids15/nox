@@ -1,4 +1,5 @@
-import { supabase } from "@nox/db";
+import { env, supabase } from "@nox/db";
+import { createClient } from "@supabase/supabase-js";
 import {
   credentials,
   signInInput,
@@ -17,6 +18,12 @@ import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
  * "non-2xx status code" message and hides the real body on `error.context`. Dig it out so the UI
  * can say what actually went wrong, falling back to the generic message if the shape is unfamiliar.
  */
+/** Whether an account signs in with a password (as opposed to Google or Apple only). */
+export function hasPassword(user: { app_metadata?: { providers?: unknown } } | null | undefined): boolean {
+  const providers = user?.app_metadata?.providers;
+  return Array.isArray(providers) && providers.includes("email");
+}
+
 async function functionErrorMessage(error: unknown): Promise<string> {
   const fallback = error instanceof Error ? error.message : "Could not delete your account.";
   const context = (error as { context?: unknown }).context;
@@ -114,10 +121,35 @@ export const AuthRepository = {
     return data.session;
   },
 
-  /** Update the signed-in user's password (validated min length before the call). */
-  async updatePassword(newPassword: string): Promise<void> {
+  /**
+   * Change the signed-in user's password. An account that already has a password must give the
+   * current one, checked by signing in with it, so someone holding an open session can't lock the
+   * owner out. An account without one (Google / Apple only) may need a code from email: with
+   * Supabase's "Secure password change" on, the server refuses until `nonce` (from
+   * sendReauthCode) is given, and the error says `reauthentication_needed`.
+   */
+  async updatePassword(newPassword: string, opts: { current?: string; nonce?: string } = {}): Promise<void> {
     const password = credentials.shape.password.parse(newPassword);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { data } = await supabase.auth.getUser();
+    const user = data.user;
+    if (!user) throw new Error("Not authenticated");
+    if (hasPassword(user) && user.email) {
+      if (!opts.current) throw new Error("Enter your current password.");
+      // Checked on a throwaway client, so this device's own session isn't replaced in the process.
+      const check = createClient(env.supabaseUrl, env.supabaseAnonKey, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      });
+      const { data: proof, error: wrong } = await check.auth.signInWithPassword({ email: user.email, password: opts.current });
+      if (wrong || proof.user?.id !== user.id) throw new Error("Your current password isn't right.");
+      void check.auth.signOut({ scope: "local" });
+    }
+    const { error } = await supabase.auth.updateUser(opts.nonce ? { password, nonce: opts.nonce } : { password });
+    if (error) throw error;
+  },
+
+  /** Email a one-time code that proves it's really the person (for a password change). */
+  async sendReauthCode(): Promise<void> {
+    const { error } = await supabase.auth.reauthenticate();
     if (error) throw error;
   },
 
@@ -163,8 +195,8 @@ export const AuthRepository = {
    * in an authed shell for an account that no longer exists. Local scope still emits SIGNED_OUT,
    * which clears the query cache and the persisted snapshot.
    */
-  async deleteAccount(): Promise<void> {
-    const { error } = await supabase.functions.invoke("delete-account", { method: "POST" });
+  async deleteAccount(password?: string): Promise<void> {
+    const { error } = await supabase.functions.invoke("delete-account", { method: "POST", body: password ? { password } : {} });
     if (error) throw new Error(await functionErrorMessage(error));
     await supabase.auth.signOut({ scope: "local" });
   },
