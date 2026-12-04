@@ -155,6 +155,8 @@ describe("parseQuickAdd — the way people say it", () => {
     expect(at("Dinner tonight at 8")).toEqual(["Dinner", "2026-12-04", "20:00"]);
     // 9 AM has gone by: "at 9" today means tonight.
     expect(at("Call Sam today at 9")).toEqual(["Call Sam", "2026-12-04", "21:00"]);
+    // With no day in the words it may be for another day (a calendar's), so it stays 9 AM.
+    expect(at("Standup at 9")).toEqual(["Standup", undefined, "09:00"]);
   });
 
   test("in N minutes or hours, past midnight too", () => {

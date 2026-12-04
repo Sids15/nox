@@ -374,7 +374,7 @@ export function parseQuickAdd(input: string, today: string, now: string = clock(
   if (spans.length === 0) return plain;
   const { now: _now, part, loose, tonight, ...out } = draft;
   if (out.time === undefined && (part || tonight)) out.time = PART_TIME[part ?? "night"];
-  if (loose && out.time && out.time <= now && (out.date ?? today) === today) out.time = `${Number(out.time.slice(0, 2)) + 12}:${out.time.slice(3)}`;
+  if (loose && out.time && out.time <= now && out.date === today) out.time = `${Number(out.time.slice(0, 2)) + 12}:${out.time.slice(3)}`;
 
   const title = rest.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim().replace(/^[,;:\-–—]+\s*|\s*[,;:\-–—]+$/g, "")
     // "on 8th dec to pay rent" → "pay rent"
