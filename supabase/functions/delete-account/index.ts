@@ -13,6 +13,7 @@
 // explicit getUser() below is what tells us *which* user, and re-checks the token independently.)
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { importKey, open } from "../gcal/crypto.ts";
 
 /** Every private bucket that stores user media under a `{user_id}/…` prefix (0003, 0006). */
 const BUCKETS = ["audio", "images", "sketches"] as const;
@@ -142,11 +143,7 @@ async function revokeGoogle(admin: ReturnType<typeof createClient>, userId: stri
     const { data } = await admin.from("gcal_accounts").select("refresh_token_enc").eq("user_id", userId).maybeSingle();
     const sealed = (data as { refresh_token_enc?: string } | null)?.refresh_token_enc;
     if (!sealed) return;
-    const [v, iv, ct] = sealed.split(".");
-    if (v !== "v1" || !iv || !ct) return;
-    const bytes = (b: string) => Uint8Array.from(atob(b), (ch) => ch.charCodeAt(0));
-    const key = await crypto.subtle.importKey("raw", bytes(keyB64), "AES-GCM", false, ["decrypt"]);
-    const token = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(iv) }, key, bytes(ct)));
+    const token = await open(await importKey(keyB64), sealed);
     await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(token)}`, { method: "POST" });
   } catch {
     /* already gone, or Calendar was never set up */

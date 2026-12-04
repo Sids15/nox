@@ -13,19 +13,13 @@
 // Deploy:   supabase functions deploy inbound-email --no-verify-jwt    (it checks the secret itself)
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { same } from "../_shared/same.ts";
 import PostalMime from "npm:postal-mime@2";
 import { bareAddress, cloudflareDmarc, emailToItem, tokenFrom } from "./item.ts";
 
 const MAX_BYTES = 1_000_000;
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-function same(a: string, b: string): boolean {
-  const x = new TextEncoder().encode(a);
-  const y = new TextEncoder().encode(b);
-  let diff = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
-  return diff === 0;
-}
 
 const domainOf = (url: string) => {
   try {
