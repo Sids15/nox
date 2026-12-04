@@ -1,6 +1,6 @@
 import { useThemeColors, useUpdateSpace } from "@nox/features";
 import type { Space } from "@nox/types";
-import { todayKey } from "@nox/utils";
+import { capitalize, dayOfMonth, monthShort, todayKey } from "@nox/utils";
 import { Flag, Plus } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
@@ -16,7 +16,8 @@ const dayNumber = (key: string) => {
 /** "Dec 15 · 17 days left", "Due today", "3 days late" — and whether it's late. */
 export function deadlineLabel(due: string, today: string = todayKey()): { text: string; late: boolean } {
   const left = dayNumber(due) - dayNumber(today);
-  const date = new Date(`${due}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  // Not toLocaleDateString: Android's version depends on the phone's regional settings.
+  const date = `${capitalize(monthShort(due).toLowerCase())} ${dayOfMonth(due)}`;
   if (left === 0) return { text: `${date} · due today`, late: false };
   if (left < 0) return { text: `${date} · ${-left} ${left === -1 ? "day" : "days"} late`, late: true };
   return { text: `${date} · ${left} ${left === 1 ? "day" : "days"} left`, late: false };

@@ -1,6 +1,6 @@
 import { useThemeColors, useToggleTask } from "@nox/features";
 import type { Space, Task } from "@nox/types";
-import { capitalize, formatTime12, relativeDayLabel, toDateKey, todayKey } from "@nox/utils";
+import { capitalize, formatTime12, monthShort, relativeDayLabel, toDateKey, todayKey } from "@nox/utils";
 import { router } from "expo-router";
 import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Circle, Clock } from "lucide-react-native";
 import { useMemo, useRef, useState } from "react";
@@ -64,7 +64,7 @@ export function SpaceCalendar({ space }: { space: Space }) {
   const weeks = Math.ceil((first.getDay() + daysInMonth) / 7);
   const cells = Array.from({ length: weeks * 7 }, (_, i) => toDateKey(new Date(y, mo - 1, 1 - first.getDay() + i)));
   const shift = (n: number) => setMonth(toDateKey(new Date(y, mo - 1 + n, 1)).slice(0, 7));
-  const label = first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const label = `${capitalize(monthShort(`${month}-01`).toLowerCase())} ${y}`;
   const dayTasks = byDay.get(picked) ?? [];
   const cellH = isDesktop ? 92 : 50;
 

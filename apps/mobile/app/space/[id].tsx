@@ -8,6 +8,8 @@ import { Sidebar } from "../../components/sidebar";
 import { goBack } from "../../lib/go-back";
 import { useIsDesktop } from "../../lib/use-responsive";
 
+export { CrashScreen as ErrorBoundary } from "../../components/crash-screen";
+
 /** A space's page. Keeps the sidebar frame on desktop, like the editor routes. */
 export default function SpaceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

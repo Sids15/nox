@@ -27,6 +27,7 @@ import { ActivityIndicator, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+export { CrashScreen as ErrorBoundary } from "../components/crash-screen";
 import { DialogHost } from "../components/dialog-host";
 import { SyncChrome } from "../components/sync-banner";
 import { useAuthDeepLink } from "../lib/use-auth-deeplink";

@@ -19,6 +19,8 @@ import { PAGE_TITLE } from "../../components/page-header";
 import { Fab, useHideOnScroll } from "../../components/fab";
 import { EmptyState } from "../../components/empty-state";
 
+export { CrashScreen as ErrorBoundary } from "../../components/crash-screen";
+
 interface SpaceStats {
   pages: number;
   tasks: number;
