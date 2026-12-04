@@ -20,7 +20,13 @@
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Nox uses the microphone only when you record a voice note or dictate.",
         "NSPhotoLibraryUsageDescription": "Nox opens your photos only when you choose a picture to attach to a note or idea.",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ]
       },
       "entitlements": {
         "com.apple.security.application-groups": ["group.in.nox.app"]
@@ -39,9 +45,16 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Nox opens your photos only when you choose a picture to attach to a note or idea.",
+          "cameraPermission": false
+        }
+      ],
       "@react-native-community/datetimepicker",
-      ["expo-audio", { "microphonePermission": "Allow Nox to record voice notes." }],
+      ["expo-audio", { "microphonePermission": "Nox uses the microphone only when you record a voice note or dictate." }],
       [
         "expo-speech-recognition",
         {
