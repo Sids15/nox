@@ -1,10 +1,11 @@
 import { useThemeVars } from "@nox/features";
 import { vars } from "nativewind";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Modal, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useIsDesktop } from "../../lib/use-responsive";
 import { TaskComposer } from "./task-composer";
+import { SheetModal } from "../sheet-modal";
 
 /**
  * Fades the dialog in from 96% scale on a strong ease-out (Emil Kowalski's modal entrance: never from
@@ -68,12 +69,7 @@ export function NewTaskDialog({
   }
 
   return (
-    <Modal transparent visible animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        style={[{ flex: 1, justifyContent: "flex-end" }, vars(themeVars)]}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <Pressable className="absolute inset-0 bg-black/55" onPress={onClose} accessibilityLabel="Close" />
+    <SheetModal visible onClose={onClose} keyboard backdropClassName="bg-black/55" style={vars(themeVars)}>
         <View
           className="bg-sheet rounded-t-[22px]"
           style={{ maxHeight: "88%", paddingBottom: Math.max(insets.bottom, 8), shadowColor: "#000", shadowOpacity: 0.4, shadowRadius: 30, shadowOffset: { width: 0, height: -10 }, elevation: 16 }}
@@ -83,7 +79,6 @@ export function NewTaskDialog({
             <TaskComposer initialDate={initialDate} initialTime={initialTime} initialTitle={initialTitle ?? ""} spaceId={spaceId ?? null} onClose={onClose} compact />
           </ScrollView>
         </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    </SheetModal>
   );
 }

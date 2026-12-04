@@ -1,9 +1,10 @@
+import { SheetModal } from "./sheet-modal";
 import { inboxItems, useThemeColors, useThemeVars } from "@nox/features";
 import { router } from "expo-router";
 import { AudioLines, CalendarClock, ChevronRight, Inbox, Mic, Timer, type LucideIcon } from "lucide-react-native";
 import { vars } from "nativewind";
 import { useMemo, useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePages } from "./brain/pages";
 import { pressScale, TABULAR } from "./menu";
@@ -61,10 +62,7 @@ export function PlanSheet({ visible, onClose }: { visible: boolean; onClose: () 
 
   return (
     <>
-      <Modal transparent visible={visible} animationType="slide" onRequestClose={onClose}>
-        <View style={[{ flex: 1 }, vars(themeVars)]}>
-          <Pressable className="absolute inset-0 bg-black/40" onPress={onClose} accessibilityLabel="Close" />
-          <View className="flex-1" pointerEvents="none" />
+      <SheetModal visible={visible} onClose={onClose} style={vars(themeVars)}>
           <View
             className="bg-sheet rounded-t-[24px] px-4 pt-2.5"
             style={{ paddingBottom: Math.max(insets.bottom, 16) + 8, shadowColor: "#1B2131", shadowOpacity: 0.2, shadowRadius: 30, shadowOffset: { width: 0, height: -10 } }}
@@ -104,8 +102,7 @@ export function PlanSheet({ visible, onClose }: { visible: boolean; onClose: () 
               </View>
             </View>
           </View>
-        </View>
-      </Modal>
+      </SheetModal>
       <PlanWeekSheet visible={planning} onClose={() => setPlanning(false)} />
     </>
   );
