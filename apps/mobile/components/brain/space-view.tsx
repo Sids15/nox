@@ -502,7 +502,7 @@ export function SpaceView({ space }: { space: Space }) {
               </Pressable>
             ) : null}
             <View ref={menuRef} collapsable={false}>
-              <Pressable
+              <Pressable hitSlop={6}
                 onPress={() => setMenu(true)}
                 accessibilityRole="button"
                 accessibilityLabel="Space options"
@@ -756,12 +756,12 @@ export function SpaceView({ space }: { space: Space }) {
                   if (kind === "task") group.sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999"));
                   return (
                     <View key={kind} className={index === 0 ? "mt-2" : "mt-6"}>
-                      <View className="mb-1 flex-row items-center gap-2 px-1">
-                        <Text className="text-ink-3 text-[12px] font-semibold uppercase tracking-[0.06em]">{label}</Text>
-                        <Text style={TABULAR} className="text-ink-3 text-[12px]">
-                          {group.length}
+                      {/* The same section header as Tasks: sentence case in ink, count beside it. */}
+                      <View className="border-line mb-0.5 border-b pb-2 pl-1">
+                        <Text className="text-ink text-[14px] font-bold tracking-[-0.01em]">
+                          {label}
+                          <Text style={TABULAR} className="text-ink-3 font-semibold">{`  ${group.length}`}</Text>
                         </Text>
-                        <View className="bg-line h-px flex-1" />
                       </View>
                       {group.map(row)}
                     </View>
