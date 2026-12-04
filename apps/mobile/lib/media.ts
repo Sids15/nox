@@ -8,11 +8,9 @@ export interface PickedImage {
   fileSize: number | null;
 }
 
-/** Prompt for library permission and pick a single photo. Returns null if denied/cancelled. */
+/** Pick a single photo. Returns null if cancelled. The system picker needs no permission, and asking
+ *  for one is refused outright on some Android versions, so the picker never opened. */
 export async function pickImage(): Promise<PickedImage | null> {
-  const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!perm.granted) return null;
-
   const res = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],
     quality: 0.8,
