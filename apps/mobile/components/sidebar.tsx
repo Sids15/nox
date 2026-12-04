@@ -115,7 +115,7 @@ export function Sidebar() {
     { label: "Ideas", icon: Lightbulb, path: "/", count: ideas.filter((i) => !i.is_archived && i.status !== "dropped").length },
     { label: "Notes", icon: FileText, path: "/notes", count: notes.filter((n) => !n.is_archived).length },
     { label: "Tasks", icon: SquareCheckBig, path: "/tasks", count: tasks.filter((t) => t.status !== "complete").length },
-    { label: "Resources", icon: Bookmark, path: "/resources", count: resources.filter((r) => !r.is_archived).length },
+    { label: "Saved", icon: Bookmark, path: "/resources", count: resources.filter((r) => !r.is_archived).length },
     { label: "Spaces", icon: Layers, path: "/spaces", count: spaces.length },
   ];
 

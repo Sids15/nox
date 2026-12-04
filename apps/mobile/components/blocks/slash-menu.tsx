@@ -7,7 +7,7 @@ export type SlashCommand = "heading" | "text" | "page" | "image" | "link";
 const COMMANDS: { key: SlashCommand; label: string; hint: string; Icon: LucideIcon; words: string }[] = [
   { key: "heading", label: "Heading", hint: "A section title", Icon: Heading, words: "heading title h2 section" },
   { key: "text", label: "Text", hint: "A new paragraph", Icon: Pilcrow, words: "text paragraph plain" },
-  { key: "page", label: "Link to page", hint: "Another note, idea, task or resource", Icon: FileSymlink, words: "page link mention ref wiki" },
+  { key: "page", label: "Link to page", hint: "Another note, idea, task or saved item", Icon: FileSymlink, words: "page link mention ref wiki" },
   { key: "link", label: "Web link", hint: "A saved URL card", Icon: Link2, words: "web url bookmark link" },
   { key: "image", label: "Image", hint: "A photo or picture", Icon: ImageIcon, words: "image photo picture img" },
 ];

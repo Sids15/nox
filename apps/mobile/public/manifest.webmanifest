@@ -1,7 +1,7 @@
 {
   "name": "Nox",
   "short_name": "Nox",
-  "description": "Tasks, ideas, notes and resources in one place.",
+  "description": "Tasks, ideas, notes and saved links in one place.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

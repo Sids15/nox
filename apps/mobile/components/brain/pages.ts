@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { openExternal } from "../../lib/open-external";
 import { noteTitle } from "../notes/note-utils";
 
-export const resourceTitle = (r: Resource) => r.title?.trim() || r.domain || r.url || "Untitled resource";
+export const resourceTitle = (r: Resource) => r.title?.trim() || r.domain || r.url || "Untitled";
 export const ideaTitle = (i: Idea) => i.title.trim() || "Untitled idea";
 
 /** Any page in the second brain, with what lists and links need to show it. */

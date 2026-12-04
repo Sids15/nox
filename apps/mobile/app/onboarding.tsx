@@ -195,7 +195,7 @@ function Onboarding() {
     { icon: SquareCheckBig, name: "Tasks", line: "Plan each day, with times, reminders and repeats." },
     { icon: Lightbulb, name: "Ideas", line: "Catch a spark and grow it from raw to done." },
     { icon: FileText, name: "Notes", line: "Write freely, with photos, links and voice notes." },
-    { icon: Bookmark, name: "Resources", line: "Keep the links, clips and snippets worth saving." },
+    { icon: Bookmark, name: "Saved", line: "Keep the links, clips and snippets worth saving." },
   ];
 
   const body = [

@@ -8,7 +8,7 @@ export interface Ref {
   id: string;
 }
 
-const KIND_LABEL: Record<RefKind, string> = { note: "Note", idea: "Idea", task: "Task", resource: "Resource" };
+const KIND_LABEL: Record<RefKind, string> = { note: "Note", idea: "Idea", task: "Task", resource: "Saved item" };
 export const refKindLabel = (kind: RefKind) => KIND_LABEL[kind];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

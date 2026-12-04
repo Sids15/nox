@@ -268,7 +268,7 @@ export function NewResourceSheet({
           >
           {/* Header */}
           <View className="flex-row items-center justify-between">
-            <Text className="text-ink font-serif text-[20px] font-bold">{resource ? "Edit resource" : "Save something"}</Text>
+            <Text className="text-ink font-serif text-[20px] font-bold">{resource ? "Edit saved item" : "Save something"}</Text>
             <Pressable
               onPress={onClose}
               hitSlop={8}

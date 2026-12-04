@@ -271,7 +271,7 @@ export default function ResourcesScreen() {
     else createTag.create({ name, color });
   };
 
-  const scopeTitle = activeTag ? activeTag.name : kind === "all" ? "Resources" : KINDS.find((k) => k.key === kind)!.label;
+  const scopeTitle = activeTag ? activeTag.name : kind === "all" ? "Saved" : KINDS.find((k) => k.key === kind)!.label;
 
   // ── Pieces ──────────────────────────────────────────────────────────────────────────────────────
   const quickBar = (
@@ -543,7 +543,7 @@ export default function ResourcesScreen() {
         <View className="px-screen bg-bg flex-row items-start justify-between pb-2 pt-2">
           <View className="flex-1 pr-3">
             <Text className={PAGE_TITLE}>
-              {showUsed ? "Used" : "Resources"}
+              {showUsed ? "Used" : "Saved"}
             </Text>
             <Text style={TABULAR} className="text-ink-3 mt-0.5 text-[14px] font-medium">
               {showUsed ? plural(usedCount, "resource") : `${savedCount} saved · ${plural(tags.length, "tag")}`}

@@ -22,7 +22,7 @@ const TAB_META: Record<string, { label: string; Icon: LucideIcon }> = {
   index: { label: "Ideas", Icon: Lightbulb },
   notes: { label: "Notes", Icon: FileText },
   tasks: { label: "Tasks", Icon: SquareCheckBig },
-  resources: { label: "Resources", Icon: Bookmark },
+  resources: { label: "Saved", Icon: Bookmark },
   spaces: { label: "Spaces", Icon: Layers },
 };
 

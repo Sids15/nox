@@ -99,7 +99,7 @@ function CoverPanel() {
       </View>
 
       <Text className="text-[13px]" style={{ color: COVER_DIM }}>
-        Tasks · Ideas · Notes · Resources — on your phone and your computer.
+        Tasks · Ideas · Notes · Saved links — on your phone and your computer.
       </Text>
     </View>
   );

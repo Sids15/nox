@@ -105,7 +105,7 @@ export function ResourceCard({
   );
 
   const menu = (
-      <Popover anchorRef={anchor} open={menuOpen} onClose={() => { setMenuOpen(false); setSpacesView(false); }} width={220} accessibilityLabel="Resource options">
+      <Popover anchorRef={anchor} open={menuOpen} onClose={() => { setMenuOpen(false); setSpacesView(false); }} width={220} accessibilityLabel="Saved item options">
       {spacesView ? (
         <View className="p-1.5">
           <MenuRow label="No space" selected={!resource.space_id} icon={<Layers size={15} color={c.ink2} strokeWidth={2} />} onPress={run(() => resource.space_id && updateResource.mutate({ id: resource.id, patch: { space_id: null } }))} />

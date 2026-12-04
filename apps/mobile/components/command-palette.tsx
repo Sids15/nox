@@ -38,7 +38,7 @@ const PAGES: Hit[] = [
   { key: "go:tasks", title: "Tasks", detail: "Today and your calendar", type: "Go to", icon: SquareCheckBig, route: "/(tabs)/tasks" },
   { key: "go:notes", title: "Notes", detail: "Folders and tags", type: "Go to", icon: FileText, route: "/(tabs)/notes" },
   { key: "go:ideas", title: "Ideas", detail: "The board, raw to complete", type: "Go to", icon: Lightbulb, route: "/(tabs)" },
-  { key: "go:resources", title: "Resources", detail: "Links, videos, pictures, snippets", type: "Go to", icon: Bookmark, route: "/(tabs)/resources" },
+  { key: "go:resources", title: "Saved", detail: "Links, videos, pictures, snippets", type: "Go to", icon: Bookmark, route: "/(tabs)/resources" },
   { key: "go:inbox", title: "Inbox", detail: "What you captured, to sort", type: "Go to", icon: Inbox, route: "/inbox" },
   { key: "go:assistant", title: "Talk to Nox", detail: "Say it; it's saved as a task, note, idea or link", type: "Go to", icon: AudioLines, route: "/assistant" },
   { key: "go:pro", title: "Nox Pro", detail: "What's free, what Pro adds", type: "Go to", icon: Gem, route: "/pro" },
@@ -95,7 +95,7 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
     for (const r of resources)
       if (!r.deleted && !r.is_archived) {
         const title = r.title ?? r.body?.slice(0, 80) ?? r.url ?? "Untitled";
-        out.push({ id: r.id, kind: "resource", title, text: [r.domain, r.url, r.body].filter(Boolean).join("\n"), hit: { key: `res:${r.id}`, title, type: "Resource", icon: Bookmark, route: "/(tabs)/resources", url: r.url } });
+        out.push({ id: r.id, kind: "resource", title, text: [r.domain, r.url, r.body].filter(Boolean).join("\n"), hit: { key: `res:${r.id}`, title, type: "Saved", icon: Bookmark, route: "/(tabs)/resources", url: r.url } });
       }
     for (const t of tasks)
       if (!t.deleted)
@@ -170,7 +170,7 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
         key: `res:${r.id}`,
         title: r.title ?? r.body?.slice(0, 80) ?? r.url ?? "Untitled",
         detail: [r.domain ?? (r.type === "text" ? "Snippet" : capitalize(r.type)), snippet(r.body, needle)].filter(Boolean).join(" · "),
-        type: "Resource",
+        type: "Saved",
         icon: Bookmark,
         route: "/(tabs)/resources",
         url: r.url,
@@ -193,7 +193,7 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
     }
     onClose();
     // A resource with a link opens it (what tapping its card does); text resources fall back to the list.
-    if (hit.type === "Resource" && hit.url) {
+    if (hit.type === "Saved" && hit.url) {
       void openExternal(hit.url);
       return;
     }
@@ -236,7 +236,7 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
               autoFocus
               value={q}
               onChangeText={setQ}
-              placeholder={aiOn ? "Search, or ask Nox a question…" : "Search tasks, notes, ideas, resources…"}
+              placeholder={aiOn ? "Search, or ask Nox a question…" : "Search tasks, notes, ideas, saved links…"}
               placeholderTextColor={c.ink3}
               accessibilityLabel="Search everything"
               onSubmitEditing={() => hits[index] && open(hits[index])}
