@@ -110,7 +110,7 @@ function FolderNavRow({
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       // Same row as the Resources library rail and the sidebar: medium weight, semibold when current.
-      className={`h-[36px] flex-row items-center gap-2.5 rounded-[10px] px-[11px] ${active ? "bg-accent/[0.12]" : "hover:bg-chip"}`}
+      className={`h-[36px] flex-row items-center gap-2.5 rounded-[10px] px-[11px] ${active ? "bg-accent/[0.12]" : "hover:bg-chip active:bg-chip"}`}
     >
       <Icon size={15} color={active ? c.accent : c.ink2} strokeWidth={2} />
       <Text numberOfLines={1} className={`flex-1 text-[14px] ${active ? "text-accent font-semibold" : "text-ink-2 font-medium"}`}>
@@ -257,7 +257,7 @@ export default function NotesScreen() {
                   onPress={() => setNewFolderOpen(true)}
                   accessibilityRole="button"
                   accessibilityLabel="New folder"
-                  className="hover:bg-chip h-[36px] flex-row items-center gap-2.5 rounded-[10px] px-[11px]"
+                  className="hover:bg-chip active:bg-chip h-[36px] flex-row items-center gap-2.5 rounded-[10px] px-[11px]"
                 >
                   <Plus size={15} color={c.ink3} strokeWidth={2} />
                   <Text className="text-ink-3 text-[14px] font-medium">New folder</Text>
@@ -275,7 +275,7 @@ export default function NotesScreen() {
                           onPress={() => setSelectedTag(on ? null : tag)}
                           accessibilityRole="button"
                           accessibilityState={{ selected: on }}
-                          className={`flex-row items-center gap-2.5 rounded-[10px] px-[11px] py-[7px] ${on ? "bg-accent/[0.12]" : "hover:bg-chip"}`}
+                          className={`flex-row items-center gap-2.5 rounded-[10px] px-[11px] py-[7px] ${on ? "bg-accent/[0.12]" : "hover:bg-chip active:bg-chip"}`}
                         >
                           <Hash size={14} color={tagColor(tag)} strokeWidth={2.4} />
                           <Text numberOfLines={1} className={`flex-1 text-[14px] ${on ? "text-accent font-semibold" : "text-ink-2 font-medium"}`}>
@@ -310,7 +310,7 @@ export default function NotesScreen() {
                   <Pressable
                     onPress={() => setFolderMenuOpen((v) => !v)}
                     accessibilityLabel="Folder options"
-                    className="hover:bg-chip ml-1 h-[30px] w-[30px] items-center justify-center rounded-[9px]"
+                    className="hover:bg-chip active:bg-chip ml-1 h-[30px] w-[30px] items-center justify-center rounded-[9px]"
                   >
                     <MoreHorizontal size={16} color={c.ink2} strokeWidth={2} />
                   </Pressable>
@@ -384,7 +384,7 @@ export default function NotesScreen() {
                       setRenameValue(selectedFolder?.name ?? "");
                       setRenameId(selectedFolderId);
                     }}
-                    className="hover:bg-chip px-4 py-2.5"
+                    className="hover:bg-chip active:bg-chip px-4 py-2.5"
                   >
                     <Text className="text-ink text-[14px]">Rename folder</Text>
                   </Pressable>
@@ -393,7 +393,7 @@ export default function NotesScreen() {
                       setFolderMenuOpen(false);
                       if (selectedFolderId) removeFolder(selectedFolderId);
                     }}
-                    className="hover:bg-chip border-line border-t px-4 py-2.5"
+                    className="hover:bg-chip active:bg-chip border-line border-t px-4 py-2.5"
                   >
                     <Text className="text-high text-[14px]">Delete folder</Text>
                   </Pressable>
@@ -629,7 +629,7 @@ function FolderNameModal({
   const c = useThemeColors();
   const themeVars = useThemeVars();
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={onCancel}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent visible={visible} animationType="fade" onRequestClose={onCancel}>
 <KeyboardAware>
       <Pressable onPress={onCancel} style={vars(themeVars)} className="flex-1 items-center justify-center bg-black/60 px-8">
         <Pressable onPress={() => {}} className="border-line bg-elev rounded-card w-full max-w-[380px] border p-4">

@@ -149,7 +149,7 @@ export default function AccountScreen() {
     );
     const cls = `min-h-[58px] flex-row items-center gap-3.5 px-4 py-3 ${opts.last ? "" : "border-line border-b"}`;
     return opts.onPress ? (
-      <Pressable onPress={opts.onPress} accessibilityRole="button" className={`${cls} hover:bg-chip`}>
+      <Pressable onPress={opts.onPress} accessibilityRole="button" className={`${cls} hover:bg-chip active:bg-chip`}>
         {inner}
       </Pressable>
     ) : (
@@ -207,7 +207,7 @@ export default function AccountScreen() {
                 style={{ height: 36, outlineWidth: 0 } as object}
               />
             ) : (
-              <Pressable onPress={() => setNameDraft(currentName || name)} accessibilityRole="button" accessibilityLabel={`Name: ${name}. Edit`} className="group -ml-2 flex-row items-center gap-2 self-start rounded-[9px] px-2 py-1 hover:bg-chip">
+              <Pressable onPress={() => setNameDraft(currentName || name)} accessibilityRole="button" accessibilityLabel={`Name: ${name}. Edit`} className="group -ml-2 flex-row items-center gap-2 self-start rounded-[9px] px-2 py-1 hover:bg-chip active:bg-chip">
                 <Text numberOfLines={1} className="text-ink text-[20px] font-semibold">
                   {name}
                 </Text>
@@ -523,7 +523,7 @@ function ChangePasswordModal({
   const fieldProps = { desktop, inkColor: c.ink, placeholderColor: c.ink3, lineColor: c.line, accentColor: c.accent };
 
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={close}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent visible={visible} animationType="fade" onRequestClose={close}>
 <KeyboardAware>
       <ModalCard desktop={desktop} themeVars={themeVars} onClose={close} title="Change password">
         {needsCurrent ? (
@@ -658,7 +658,7 @@ function DeleteAccountModal({
   };
 
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={close}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent visible={visible} animationType="fade" onRequestClose={close}>
 <KeyboardAware>
       <ModalCard desktop={desktop} themeVars={themeVars} onClose={close} title="Delete account">
         <View
@@ -775,7 +775,7 @@ function ChangeEmailModal({
   const noteBorder = desktop ? `${c.accent}38` : "transparent";
 
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={close}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent visible={visible} animationType="fade" onRequestClose={close}>
 <KeyboardAware>
       <ModalCard desktop={desktop} themeVars={themeVars} onClose={close} title="Change email">
         <View className="bg-chip mb-3.5 h-[42px] flex-row items-center gap-2.5 rounded-[11px] px-3.5">

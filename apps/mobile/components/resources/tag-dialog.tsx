@@ -59,7 +59,7 @@ export function TagDialog({
   };
 
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+    <Modal transparent statusBarTranslucent visible={visible} animationType="fade" onRequestClose={onClose}>
 <KeyboardAware>
       <View style={vars(themeVars)} className="flex-1 items-center justify-center px-6">
         <Pressable className="absolute inset-0 bg-black/40" onPress={onClose} accessibilityLabel="Close" />
@@ -77,7 +77,7 @@ export function TagDialog({
                   : `“${tag?.name}” isn't on any resources.`}
               </Text>
               <View className="mt-5 flex-row justify-end gap-2">
-                <Pressable onPress={() => setConfirming(false)} style={pressScale} className="hover:bg-chip h-[44px] justify-center rounded-[12px] px-4">
+                <Pressable onPress={() => setConfirming(false)} style={pressScale} className="hover:bg-chip active:bg-chip h-[44px] justify-center rounded-[12px] px-4">
                   <Text className="text-ink-2 text-[14px] font-semibold">Keep it</Text>
                 </Pressable>
                 <Pressable
@@ -114,7 +114,7 @@ export function TagDialog({
               <Text className="text-ink-2 mb-2 mt-4 text-[13px] font-semibold">Colour</Text>
               <View className="flex-row flex-wrap gap-2">
                 {TAG_COLORS.map((col) => (
-                  <Pressable hitSlop={6}
+                  <Pressable hitSlop={8}
                     key={col}
                     onPress={() => setColor(col)}
                     accessibilityRole="radio"
@@ -139,13 +139,13 @@ export function TagDialog({
 
               <View className="mt-5 flex-row items-center gap-2">
                 {tag && onDelete && (
-                  <Pressable onPress={() => setConfirming(true)} accessibilityRole="button" className="hover:bg-chip -ml-2 h-[44px] flex-row items-center gap-1.5 rounded-[12px] px-2.5">
+                  <Pressable onPress={() => setConfirming(true)} accessibilityRole="button" className="hover:bg-chip active:bg-chip -ml-2 h-[44px] flex-row items-center gap-1.5 rounded-[12px] px-2.5">
                     <Trash2 size={14} color={c.high} strokeWidth={2} />
                     <Text className="text-high text-[14px] font-semibold">Delete</Text>
                   </Pressable>
                 )}
                 <View className="flex-1" />
-                <Pressable onPress={onClose} style={pressScale} className="hover:bg-chip h-[44px] justify-center rounded-[12px] px-4">
+                <Pressable onPress={onClose} style={pressScale} className="hover:bg-chip active:bg-chip h-[44px] justify-center rounded-[12px] px-4">
                   <Text className="text-ink-2 text-[14px] font-semibold">Cancel</Text>
                 </Pressable>
                 <Pressable

@@ -96,7 +96,7 @@ export function Popover({
   const ready = anchor !== null && height !== null;
 
   return (
-    <Modal transparent visible animationType="none" onRequestClose={onClose}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent visible animationType="none" onRequestClose={onClose}>
       <View style={[{ flex: 1 }, vars(themeVars)]}>
         <Pressable style={{ position: "absolute", inset: 0 }} onPress={onClose} accessibilityLabel="Close menu" />
         <Animated.View

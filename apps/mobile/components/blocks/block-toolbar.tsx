@@ -99,7 +99,7 @@ export function BlockToolbar({
                 <Text className="text-ink-3 text-[13px]">Recording…</Text>
               </View>
               <View className="flex-row items-center gap-1.5">
-                <Pressable onPress={() => void cancelRec()} accessibilityRole="button" className="hover:bg-chip rounded-[9px] px-3 py-1.5">
+                <Pressable onPress={() => void cancelRec()} accessibilityRole="button" className="hover:bg-chip active:bg-chip rounded-[9px] px-3 py-1.5">
                   <Text className="text-ink-2 text-[13px] font-semibold">Cancel</Text>
                 </Pressable>
                 <Pressable onPress={stopRec} accessibilityRole="button" accessibilityLabel="Stop and save the voice note" className="bg-high flex-row items-center gap-1.5 rounded-[9px] px-3.5 py-1.5">
@@ -141,7 +141,7 @@ export function BlockToolbar({
                   accessibilityLabel={key === "d" ? "Dictate" : key === "r" ? "Link to another page" : `Add ${label.toLowerCase()}`}
                   // Hover tooltip where the label is hidden.
                   {...({ title: labelled ? undefined : label } as object)}
-                  className="hover:bg-chip h-[34px] flex-row items-center gap-1.5 rounded-[9px] px-2.5"
+                  className="hover:bg-chip active:bg-chip h-[34px] flex-row items-center gap-1.5 rounded-[9px] px-2.5"
                   style={{ opacity: on ? 1 : 0.4 }}
                 >
                   <Icon size={labelled ? 15 : 18} color={c.ink2} strokeWidth={2} />
@@ -153,7 +153,7 @@ export function BlockToolbar({
         </View>
       </View>
 
-      <Modal transparent visible={linkOpen} animationType="fade" onRequestClose={() => setLinkOpen(false)}>
+      <Modal transparent statusBarTranslucent visible={linkOpen} animationType="fade" onRequestClose={() => setLinkOpen(false)}>
 <KeyboardAware>
         <Pressable onPress={() => setLinkOpen(false)} style={vars(themeVars)} className="flex-1 items-center justify-center bg-black/60 px-8">
           <Pressable onPress={() => {}} className="border-line bg-elev rounded-card w-full max-w-[380px] border p-4">

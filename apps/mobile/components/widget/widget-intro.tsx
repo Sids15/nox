@@ -69,12 +69,12 @@ export function WidgetIntro({ visible, onClose }: { visible: boolean; onClose: (
   const last = step === STEPS.length - 1;
   const s = STEPS[step]!;
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent visible={visible} animationType="fade" onRequestClose={onClose}>
       <Pressable onPress={onClose} style={vars(themeVars)} className="flex-1 items-center justify-center bg-black/60 px-5">
         <Pressable onPress={() => {}} className="border-line bg-elev rounded-card w-full max-w-[440px] border p-5" accessibilityViewIsModal>
           <View className="mb-3 flex-row items-center justify-between">
             <Text className="text-ink-3 text-[12px] font-semibold tracking-[0.04em]">THE NOX WIDGET</Text>
-            <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" className="hover:bg-chip -mr-1 h-7 w-7 items-center justify-center rounded-[8px]">
+            <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" className="hover:bg-chip active:bg-chip -mr-1 h-7 w-7 items-center justify-center rounded-[8px]">
               <X size={16} color={c.ink3} strokeWidth={2.2} />
             </Pressable>
           </View>
@@ -91,7 +91,7 @@ export function WidgetIntro({ visible, onClose }: { visible: boolean; onClose: (
             </View>
             <View className="flex-row items-center gap-1.5">
               {step > 0 ? (
-                <Pressable onPress={() => setStep(step - 1)} accessibilityRole="button" className="hover:bg-chip rounded-[10px] px-3 py-2">
+                <Pressable onPress={() => setStep(step - 1)} accessibilityRole="button" className="hover:bg-chip active:bg-chip rounded-[10px] px-3 py-2">
                   <Text className="text-ink-2 text-[14px] font-medium">Back</Text>
                 </Pressable>
               ) : null}

@@ -51,7 +51,7 @@ export function DropdownChip<T extends string>({
   return (
     <>
       {minimal ? (
-        <Pressable ref={ref} onPress={openMenu} hitSlop={6} className="flex-row items-center gap-1">
+        <Pressable ref={ref} onPress={openMenu} hitSlop={8} className="flex-row items-center gap-1">
           <Text className="text-ink text-[15px] font-semibold">{label}</Text>
           <ChevronDown size={14} color={c.ink3} strokeWidth={2} />
         </Pressable>
@@ -70,7 +70,7 @@ export function DropdownChip<T extends string>({
         </Pressable>
       )}
 
-      <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
+      <Modal transparent statusBarTranslucent navigationBarTranslucent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable className="flex-1" onPress={() => setOpen(false)}>
           <View
             style={[

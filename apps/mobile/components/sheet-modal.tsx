@@ -58,7 +58,7 @@ export function SheetModal({
   if (!mounted) return null;
   const Body = keyboard ? KeyboardAvoidingView : View;
   return (
-    <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
+    <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Body
         style={[{ flex: 1, justifyContent: "flex-end" }, style]}
         {...(keyboard ? { behavior: Platform.OS === "ios" ? ("padding" as const) : undefined } : {})}

@@ -67,7 +67,7 @@ export function SpaceMembersSheet({ space, visible, onClose }: { space: Space; v
 
   if (!visible) return null;
   return (
-    <Modal transparent visible animationType="fade" onRequestClose={onClose}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent visible animationType="fade" onRequestClose={onClose}>
       <Pressable onPress={onClose} style={vars(themeVars)} className="flex-1 items-center justify-center bg-black/50 px-5">
         <Pressable onPress={() => {}} className="border-line bg-elev rounded-card w-full max-w-[500px] border p-4" style={{ maxHeight: "85%" }}>
           <View className="flex-row items-center gap-2">
@@ -75,7 +75,7 @@ export function SpaceMembersSheet({ space, visible, onClose }: { space: Space; v
             <Text numberOfLines={1} className="text-ink flex-1 text-[17px] font-semibold">
               People in “{space.name}”
             </Text>
-            <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" className="hover:bg-chip h-[30px] w-[30px] items-center justify-center rounded-[8px]">
+            <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" className="hover:bg-chip active:bg-chip h-[30px] w-[30px] items-center justify-center rounded-[8px]">
               <X size={16} color={c.ink3} strokeWidth={2} />
             </Pressable>
           </View>
@@ -109,7 +109,7 @@ export function SpaceMembersSheet({ space, visible, onClose }: { space: Space; v
                           onPress={() => void run(() => act.setRole.mutateAsync({ userId: p.user_id, role: p.role === "editor" ? "viewer" : "editor" }))}
                           accessibilityRole="button"
                           accessibilityLabel={`${personName(p)}: ${ROLE_LABEL[p.role]}. Tap to change.`}
-                          hitSlop={6}
+                          hitSlop={8}
                           className="bg-chip hover:opacity-80 h-[30px] justify-center rounded-[8px] px-2.5"
                         >
                           <Text className="text-ink-2 text-[12px] font-semibold">{ROLE_LABEL[p.role]} ⇄</Text>
@@ -121,10 +121,10 @@ export function SpaceMembersSheet({ space, visible, onClose }: { space: Space; v
                               { text: "Remove", style: "destructive", onPress: () => void run(() => act.remove.mutateAsync(p.user_id)) },
                             ])
                           }
-                          hitSlop={6}
+                          hitSlop={8}
                           accessibilityRole="button"
                           accessibilityLabel={`Remove ${personName(p)}`}
-                          className="hover:bg-chip h-[30px] w-[30px] items-center justify-center rounded-[8px]"
+                          className="hover:bg-chip active:bg-chip h-[30px] w-[30px] items-center justify-center rounded-[8px]"
                         >
                           <X size={14} color={c.ink3} strokeWidth={2.2} />
                         </Pressable>
@@ -151,10 +151,10 @@ export function SpaceMembersSheet({ space, visible, onClose }: { space: Space; v
                         {linkFor(inv) ?? "—"}
                       </Text>
                     </View>
-                    <Pressable onPress={() => void copy(inv)} hitSlop={6} accessibilityRole="button" className="bg-accent h-[30px] justify-center rounded-[8px] px-3">
+                    <Pressable onPress={() => void copy(inv)} hitSlop={8} accessibilityRole="button" className="bg-accent h-[30px] justify-center rounded-[8px] px-3">
                       <Text className="text-on-accent text-[12px] font-semibold">{copied === inv.id ? "Copied" : Platform.OS === "web" ? "Copy" : "Share"}</Text>
                     </Pressable>
-                    <Pressable onPress={() => void run(() => act.revokeInvite.mutateAsync(inv.id))} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Turn off the ${ROLE_LABEL[inv.role].toLowerCase()} link`} className="h-[30px] justify-center rounded-[8px] px-2">
+                    <Pressable onPress={() => void run(() => act.revokeInvite.mutateAsync(inv.id))} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Turn off the ${ROLE_LABEL[inv.role].toLowerCase()} link`} className="h-[30px] justify-center rounded-[8px] px-2">
                       <Text className="text-high text-[12px] font-semibold">Turn off</Text>
                     </Pressable>
                   </View>
@@ -167,7 +167,7 @@ export function SpaceMembersSheet({ space, visible, onClose }: { space: Space; v
                       disabled={act.createInvite.isPending || !base}
                       accessibilityRole="button"
                       style={pressScale}
-                      className="border-line hover:bg-chip flex-1 rounded-[10px] border px-3 py-2"
+                      className="border-line hover:bg-chip active:bg-chip flex-1 rounded-[10px] border px-3 py-2"
                     >
                       <Text className="text-ink text-[13px] font-semibold">+ {role === "editor" ? "Editor" : "Viewer"} link</Text>
                       <Text className="text-ink-3 mt-0.5 text-[11px]">{ROLE_HINT[role]}</Text>

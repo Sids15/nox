@@ -30,7 +30,7 @@ export function NewSpaceDialog({ visible, onClose }: { visible: boolean; onClose
   };
 
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent visible={visible} animationType="fade" onRequestClose={onClose}>
 <KeyboardAware>
       <Pressable onPress={onClose} style={vars(themeVars)} className="flex-1 items-center justify-center bg-black/60 px-6">
         <Pressable onPress={() => {}} className="border-line bg-elev rounded-card w-full max-w-[400px] border p-4">

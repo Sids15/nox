@@ -223,7 +223,7 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
   const typed = q.trim() !== "";
 
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent visible={visible} animationType="fade" onRequestClose={onClose}>
       <View style={vars(themeVars)} className="flex-1 items-center px-6 pt-[12vh]">
         <Pressable className="absolute inset-0 bg-black/40" onPress={onClose} accessibilityLabel="Close search" />
         <View
@@ -282,7 +282,7 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
                           .map((id) => library.find((l) => l.id === id)?.hit)
                           .filter((h): h is Hit => !!h)
                           .map((h) => (
-                            <Pressable key={h.key} onPress={() => open(h)} accessibilityRole="button" className="border-line bg-surface hover:bg-chip flex-row items-center gap-1.5 rounded-[8px] border px-2 py-1">
+                            <Pressable key={h.key} onPress={() => open(h)} accessibilityRole="button" className="border-line bg-surface hover:bg-chip active:bg-chip flex-row items-center gap-1.5 rounded-[8px] border px-2 py-1">
                               <h.icon size={12} color={c.ink2} strokeWidth={2} />
                               <Text numberOfLines={1} className="text-ink max-w-[200px] text-[12px] font-medium">
                                 {h.title}

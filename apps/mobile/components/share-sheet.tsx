@@ -66,7 +66,7 @@ export function ShareSheet({ kind, targetId, title, visible, onClose }: { kind: 
 
   if (!visible) return null;
   return (
-    <Modal transparent visible animationType="fade" onRequestClose={onClose}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent visible animationType="fade" onRequestClose={onClose}>
       <Pressable onPress={onClose} style={vars(themeVars)} className="flex-1 items-center justify-center bg-black/50 px-6">
         <Pressable onPress={() => {}} className="border-line bg-elev rounded-card w-full max-w-[460px] border p-4">
           <View className="flex-row items-center gap-2">
@@ -74,7 +74,7 @@ export function ShareSheet({ kind, targetId, title, visible, onClose }: { kind: 
             <Text numberOfLines={1} className="text-ink flex-1 text-[16px] font-semibold">
               Share “{title}”
             </Text>
-            <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" className="hover:bg-chip h-7 w-7 items-center justify-center rounded-[8px]">
+            <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-[8px]">
               <X size={16} color={c.ink3} strokeWidth={2} />
             </Pressable>
           </View>
@@ -105,7 +105,7 @@ export function ShareSheet({ kind, targetId, title, visible, onClose }: { kind: 
                   })}
                   disabled={busy}
                   accessibilityRole="button"
-                  className="hover:bg-chip h-[44px] items-center justify-center rounded-[12px] px-3"
+                  className="hover:bg-chip active:bg-chip h-[44px] items-center justify-center rounded-[12px] px-3"
                 >
                   <Text className="text-high text-[14px] font-semibold">Stop sharing</Text>
                 </Pressable>

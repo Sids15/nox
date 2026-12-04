@@ -229,7 +229,7 @@ export function NewResourceSheet({
   return (
     // Mobile: a bottom sheet. Desktop: a centered dialog — a window-wide sheet is a phone gesture
     // that reads broken on a 1900px window.
-    <Modal transparent visible={visible} animationType={isDesktop ? "fade" : "slide"} onRequestClose={onClose}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent visible={visible} animationType={isDesktop ? "fade" : "slide"} onRequestClose={onClose}>
       <KeyboardAvoidingView
         style={[{ flex: 1 }, isDesktop ? { justifyContent: "center", alignItems: "center", padding: 24 } : null, vars(themeVars)]}
         // Android too: a Modal window doesn't resize for the keyboard by itself, so the sheet would
@@ -274,7 +274,7 @@ export function NewResourceSheet({
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Close"
-              className="hover:bg-chip -mr-1.5 h-8 w-8 items-center justify-center rounded-[9px]"
+              className="hover:bg-chip active:bg-chip -mr-1.5 h-8 w-8 items-center justify-center rounded-[9px]"
             >
               <X size={18} color={c.ink2} strokeWidth={2.2} />
             </Pressable>
@@ -339,7 +339,7 @@ export function NewResourceSheet({
                 onPress={pickAndUpload}
                 accessibilityRole="button"
                 accessibilityLabel={localImage || thumbnail ? "Change picture" : "Choose a picture"}
-                className="border-line bg-surface hover:bg-chip overflow-hidden rounded-[12px] border"
+                className="border-line bg-surface hover:bg-chip active:bg-chip overflow-hidden rounded-[12px] border"
                 style={localImage || thumbnail ? undefined : { borderStyle: "dashed" }}
               >
                 {localImage || thumbnail ? (
@@ -486,7 +486,7 @@ export function NewResourceSheet({
                           onPress={() => addTagNamed(n)}
                           accessibilityRole="button"
                           accessibilityLabel={`Add tag ${n}`}
-                          className="border-line hover:bg-chip rounded-pill flex-row items-center gap-1 border px-2.5 py-[4px]"
+                          className="border-line hover:bg-chip active:bg-chip rounded-pill flex-row items-center gap-1 border px-2.5 py-[4px]"
                         >
                           <Plus size={11} color={c.accent} strokeWidth={2.6} />
                           <Text className="text-ink text-[13px] font-semibold">{n}</Text>
@@ -534,7 +534,7 @@ export function NewResourceSheet({
               </View>
             </View>
             {!!q && !exact && (
-              <Pressable onPress={createAndAdd} accessibilityRole="button" className="hover:bg-chip flex-row items-center gap-2 self-start rounded-[8px] px-2 py-1.5">
+              <Pressable onPress={createAndAdd} accessibilityRole="button" className="hover:bg-chip active:bg-chip flex-row items-center gap-2 self-start rounded-[8px] px-2 py-1.5">
                 <Plus size={13} color={c.accent} strokeWidth={2.4} />
                 <Text className="text-accent text-[13px] font-semibold">Create tag “{tagQuery.trim()}”</Text>
               </Pressable>
@@ -549,7 +549,7 @@ export function NewResourceSheet({
             style={isDesktop ? undefined : { paddingBottom: Math.max(insets.bottom, 12) + 4 }}
           >
             {isDesktop && (
-              <Pressable onPress={onClose} accessibilityRole="button" style={pressScale} className="hover:bg-chip h-[44px] justify-center rounded-[12px] px-4">
+              <Pressable onPress={onClose} accessibilityRole="button" style={pressScale} className="hover:bg-chip active:bg-chip h-[44px] justify-center rounded-[12px] px-4">
                 <Text className="text-ink-2 text-[14px] font-semibold">Cancel</Text>
               </Pressable>
             )}

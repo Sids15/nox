@@ -50,7 +50,7 @@ export function NewTaskDialog({
 
   if (isDesktop) {
     return (
-      <Modal transparent visible animationType="fade" onRequestClose={onClose}>
+      <Modal transparent statusBarTranslucent navigationBarTranslucent visible animationType="fade" onRequestClose={onClose}>
         <View style={vars(themeVars)} className="flex-1 items-center px-6 pt-[10vh]">
           <Pressable className="absolute inset-0 bg-black/40" onPress={onClose} accessibilityLabel="Close" />
           <DialogIn>

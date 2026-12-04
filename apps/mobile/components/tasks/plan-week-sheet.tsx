@@ -68,13 +68,13 @@ export function PlanWeekSheet({ visible, onClose }: { visible: boolean; onClose:
 
   if (!visible) return null;
   return (
-    <Modal transparent visible animationType="fade" onRequestClose={onClose}>
+    <Modal transparent statusBarTranslucent visible animationType="fade" onRequestClose={onClose}>
       <Pressable onPress={onClose} style={vars(themeVars)} className="flex-1 items-center justify-center bg-black/50 px-5">
         <Pressable onPress={() => {}} className="border-line bg-elev rounded-card w-full max-w-[520px] border p-4" style={{ maxHeight: "85%" }}>
           <View className="flex-row items-center gap-2">
             <CalendarClock size={17} color={c.accent} strokeWidth={2} />
             <Text className="text-ink flex-1 text-[17px] font-semibold">Plan my week</Text>
-            <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" className="hover:bg-chip h-7 w-7 items-center justify-center rounded-[8px]">
+            <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-[8px]">
               <X size={16} color={c.ink3} strokeWidth={2} />
             </Pressable>
           </View>
@@ -120,7 +120,7 @@ export function PlanWeekSheet({ visible, onClose }: { visible: boolean; onClose:
           ) : null}
 
           <View className="mt-4 flex-row justify-end gap-2">
-            <Pressable onPress={onClose} accessibilityRole="button" className="hover:bg-chip h-[44px] justify-center rounded-[12px] px-4">
+            <Pressable onPress={onClose} accessibilityRole="button" className="hover:bg-chip active:bg-chip h-[44px] justify-center rounded-[12px] px-4">
               <Text className="text-ink-2 text-[14px] font-semibold">Cancel</Text>
             </Pressable>
             <Pressable
