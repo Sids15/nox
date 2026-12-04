@@ -173,7 +173,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     if (!access) return json(502, { error: "Couldn't reach Google. Try again in a minute." });
 
-    const synced = await syncTasks(admin, user.id, access, account.time_zone, account.push_tasks, today);
+    // The two-way task sync makes up to ~50 Google calls, and the app asks on every week it shows and
+    // after every edit. Past GCAL_SYNC_PER_MINUTE (6) / GCAL_SYNC_DAILY_LIMIT (600) a person still gets
+    // their events, but tasks wait for the next allowed sync — so fast scrolling can't run into
+    // Google's per-user limit. Without migration 0010 the check can't run, and sync just goes ahead.
+    const num = (name: string, fallback: number) => Math.max(1, Number(Deno.env.get(name)) || fallback);
+    const { data: verdict, error: limitError } = await admin.rpc("hit_rate_limit", {
+      p_uid: user.id,
+      p_bucket: "gcal",
+      p_per_minute: num("GCAL_SYNC_PER_MINUTE", 6),
+      p_per_day: num("GCAL_SYNC_DAILY_LIMIT", 600),
+    });
+    const synced = limitError || verdict === "ok" ? await syncTasks(admin, user.id, access, account.time_zone, account.push_tasks, today) : 0;
     const list = await google(access, `?${new URLSearchParams({ timeMin: `${addDays(from, -1)}T00:00:00Z`, timeMax: `${addDays(to, 1)}T23:59:59Z`, singleEvents: "true", orderBy: "startTime", maxResults: "250" })}`);
     if (!list.ok) await logRefusal("list", list);
     const items = list.ok ? (((await list.json()) as { items?: GEvent[] }).items ?? []) : [];
