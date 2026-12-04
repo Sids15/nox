@@ -75,28 +75,27 @@ export function Fab({
   return (
     <Animated.View
       pointerEvents={visible ? "box-none" : "none"}
-      style={{ position: "absolute", right: TAB_BAR.side, bottom, transform: [{ translateY: offset }] }}
+      style={{
+        position: "absolute",
+        right: TAB_BAR.side,
+        bottom,
+        borderRadius: SIZE / 2,
+        // The same soft ink shadow as the tab bar: it floats on the same layer, no colored glow.
+        shadowColor: "#1B2131",
+        shadowOpacity: 0.22,
+        shadowRadius: 14,
+        shadowOffset: { width: 0, height: 6 },
+        elevation: 10,
+        transform: [{ translateY: offset }],
+      }}
     >
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={label}
         hitSlop={6}
-        className="bg-accent items-center justify-center"
-        style={(state) => [
-          pressScale(state),
-          {
-            width: SIZE,
-            height: SIZE,
-            borderRadius: SIZE / 2,
-            // The same soft ink shadow as the tab bar: it floats on the same layer, no colored glow.
-            shadowColor: "#1B2131",
-            shadowOpacity: 0.22,
-            shadowRadius: 14,
-            shadowOffset: { width: 0, height: 6 },
-            elevation: 10,
-          },
-        ]}
+        style={pressScale}
+        className="bg-accent hover:opacity-90 h-[56px] w-[56px] items-center justify-center rounded-full"
       >
         <Plus size={24} color={c.onAccent} strokeWidth={2.4} />
       </Pressable>
