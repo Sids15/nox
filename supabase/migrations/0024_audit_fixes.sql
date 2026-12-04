@@ -20,8 +20,9 @@ update public.tasks
 -- ── 2. Shared-space media ────────────────────────────────────────────────────────────────────────
 -- Files are stored as {uploader}/{note or idea id}/{file}, and a saved link's picture as
 -- {uploader}/resources/{file} (its path is the link's thumbnail_url). A member may read a file when
--- the note, idea or link it belongs to is in a space they're in. Ids are unique, so nobody can point
--- a row of theirs at someone else's file; writing files stays owner-only (0003, 0006).
+-- the note, idea or link it belongs to is in a space they're in. Note and idea ids are unique and
+-- can't be chosen to match someone else's; a link's picture is also checked against its uploader.
+-- Writing files stays owner-only (0003, 0006).
 drop policy if exists space_media_read on storage.objects;
 create policy space_media_read on storage.objects for select
   using (
@@ -36,10 +37,17 @@ create policy space_media_read on storage.objects for select
                   where i.id::text = (storage.foldername(name))[2]
                     and i.space_id is not null and not i.deleted
                     and public.is_space_member(i.space_id, auth.uid()))
+      -- A link's picture path is text anyone can write on a link of their own, so the file must also
+      -- have been uploaded by someone in that space (the first folder is the uploader). Pointing a
+      -- link in your own space at someone else's path gets nothing.
       or exists (select 1 from public.resources r
                   where r.thumbnail_url = name
                     and r.space_id is not null and not r.deleted
-                    and public.is_space_member(r.space_id, auth.uid()))
+                    and public.is_space_member(r.space_id, auth.uid())
+                    and (exists (select 1 from public.spaces s
+                                  where s.id = r.space_id and s.user_id::text = (storage.foldername(name))[1])
+                         or exists (select 1 from public.space_members m
+                                     where m.space_id = r.space_id and m.user_id::text = (storage.foldername(name))[1])))
     )
   );
 
