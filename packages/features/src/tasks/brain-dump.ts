@@ -37,7 +37,7 @@ export function brainDumpTasks(text: string, today: string): DumpTask[] {
     return {
       title: (title.charAt(0).toUpperCase() + title.slice(1)).slice(0, 200),
       date: p.date ?? null,
-      time: p.time ?? (p.tonight ? "20:00" : null),
+      time: p.time ?? null,
       minutes: p.duration ?? null,
       priority: p.priority ?? "medium",
     };

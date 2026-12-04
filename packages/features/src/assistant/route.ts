@@ -28,7 +28,7 @@ const TRIGGERS: { kind: Exclude<AssistantKind, "link" | "question">; phrases: st
   },
   {
     kind: "task",
-    phrases: ["remind me to", "remind me that", "remind me", "don't forget to", "dont forget to", "i need to", "i have to", "i've got to", "i got to", "i gotta", "i must", "i should", "add a task to", "add a task", "add task", "new task", "task", "to-do", "todo", "to do"],
+    phrases: ["remind me to", "remind me that", "remind me about", "remind me", "set a reminder to", "set a reminder for", "set a reminder", "set reminder", "add a reminder", "don't forget to", "dont forget to", "i need to", "i have to", "i've got to", "i got to", "i gotta", "i must", "i should", "add a task to", "add a task", "add task", "new task", "task", "to-do", "todo", "to do"],
   },
   {
     kind: "idea",
@@ -37,7 +37,7 @@ const TRIGGERS: { kind: Exclude<AssistantKind, "link" | "question">; phrases: st
 ];
 
 /** Joining words that can sit before a command phrase ("…, and also remind me to…"). */
-const JOIN = String.raw`(?:^|[.!?;,\n]\s*|\s+)(?:(?:and|also|then|plus|oh|ok|okay|please|hey nox|nox)[,]?\s+)*`;
+const JOIN = String.raw`(?:^|[.!?;,\n]\s*|\s+)(?:(?:and|also|then|plus|oh|ok|okay|please|hey nox|nox|can you|could you|would you)[,]?\s+)*`;
 const QUESTION = /^(what|what's|whats|when|which|where|who|how|do i|did i|have i|am i|is there|are there|any|show me|tell me|list)\b/i;
 const URL = /\bhttps?:\/\/[^\s<>"]+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|in|org|net|io|dev|app|co|ai|me|ly|be)(?:\/[^\s<>"]*)?/i;
 

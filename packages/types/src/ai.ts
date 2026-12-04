@@ -16,7 +16,7 @@ const optText = (max: number) =>
 /** A field that falls back to undefined instead of rejecting the reply. */
 const lenient = <T extends z.ZodTypeAny>(schema: T) => schema.optional().catch(undefined);
 
-const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const dateKey = z.string().date(); // a real day: "2026-02-31" is dropped
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
 export const aiTaskDraft = z.object({

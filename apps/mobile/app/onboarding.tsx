@@ -1,4 +1,4 @@
-import { parseQuickAdd, useAuth, useCreateTask, usePrefs, useThemeColors } from "@nox/features";
+import { parseQuickAdd, quickAddRepeat, useAuth, useCreateTask, usePrefs, useThemeColors } from "@nox/features";
 import type { TaskInput } from "@nox/types";
 import { accents, type AccentName, type ThemeName } from "@nox/ui";
 import { capitalize, formatTime12, relativeDayLabel, todayKey } from "@nox/utils";
@@ -172,7 +172,6 @@ function Onboarding() {
   const addTask = () => {
     const title = parsed.title.trim();
     if (!title) return;
-    const repeat = parsed.repeat;
     const input: TaskInput = {
       title: title.slice(0, 200),
       notes: null,
@@ -180,8 +179,7 @@ function Onboarding() {
       due_time: parsed.time ?? null,
       reminder_times: [],
       priority: parsed.priority ?? "medium",
-      repeat: repeat?.kind ?? "none",
-      repeat_config: repeat?.kind === "custom" ? { weekdays: repeat.weekdays ?? [] } : null,
+      ...quickAddRepeat(parsed),
     };
     createTask.create(input);
     const when = [capitalize(relativeDayLabel(input.due_date!, today)), input.due_time ? formatTime12(input.due_time) : null]

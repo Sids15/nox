@@ -8,9 +8,11 @@ import { addDays, dayOfWeek } from "@nox/utils";
  * tested and runs on every keystroke.
  *
  * Recognised:
- * - dates: today, tonight, tomorrow/tmr/tmrw, weekday names (next occurrence; today counts),
- *   "next week" (next Monday), "in N days|weeks", "Nov 21" / "21 Nov" / "November 21st"
- * - times: 6pm, 6:30pm, 6.30 pm, 18:00, noon, optionally preceded by "at"
+ * - dates: today, tonight, tomorrow/tmr/tmrw, the day after tomorrow, weekday names (next occurrence;
+ *   today counts), this/next weekend, "next week" (next Monday), "in N days|weeks|hours|minutes",
+ *   "Nov 21" / "21 Nov" / "the 21st of November", "on the 21st", "on 21/11" (day first)
+ * - times: 6pm, 6:30pm, 6.30 pm, 18:00, noon, "at 6" (the likelier half of the day), "tomorrow
+ *   morning", "7 in the evening"
  * - priority: !high/!h/!1/p1, !medium/!med/!m/!2/p2, !low/!l/!3/p3
  * - repeat: daily / every day, weekdays / every weekday, weekly / every week,
  *   every <weekday>[, <weekday>…]
@@ -32,8 +34,6 @@ export interface QuickAddResult {
   repeat?: { kind: Exclude<Task["repeat"], "none">; weekdays?: number[] };
   /** How long it takes, in minutes. */
   duration?: number;
-  /** Internal: "tonight" was typed — resolved to 20:00 unless a time was typed too. */
-  tonight?: boolean;
   /** The phrases that were recognised, in the order they appear, with their [start, end) offsets in
    *  the input — so the UI can highlight them in place. */
   matched: { field: QuickAddField; text: string; start: number; end: number }[];
@@ -67,17 +67,43 @@ function nextWeekday(today: string, dow: number): string {
   return addDays(today, (dow - dayOfWeek(today) + 7) % 7);
 }
 
-/** Month+day → the next such date on/after today (rolls into next year when already past). */
-function monthDay(today: string, month: number, day: number): string | null {
-  if (day < 1 || day > 31) return null;
+/** Month+day → that date in `inYear`, or the next one on/after today (rolling into next year). */
+function monthDay(today: string, month: number, day: number, inYear?: string): string | null {
+  if (day < 1 || day > 31 || month < 1 || month > 12) return null;
   const year = Number(today.slice(0, 4));
-  for (const y of [year, year + 1]) {
+  for (const y of inYear ? [Number(inYear.length === 2 ? `20${inYear}` : inYear)] : [year, year + 1]) {
     const d = new Date(y, month - 1, day);
     if (d.getMonth() !== month - 1) return null; // e.g. Feb 30
     const key = `${y}-${pad(month)}-${pad(day)}`;
     if (key >= today) return key;
   }
   return null;
+}
+
+/** "the 8th" → the next 8th on/after today, skipping months too short to have one. */
+function nextDayOfMonth(today: string, day: number): string | null {
+  const [y, m] = today.split("-").map(Number) as [number, number];
+  for (let i = 0; i < 3; i++) {
+    const d = new Date(y, m - 1 + i, day);
+    const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    if (d.getDate() === day && key >= today) return key;
+  }
+  return null;
+}
+
+const COUNT: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, "half an": 0.5 };
+const N = `\\d{1,3}|half an|${Object.keys(COUNT).filter((w) => w !== "half an").sort((a, b) => b.length - a.length).join("|")}`;
+const count = (w: string) => COUNT[w.toLowerCase()] ?? Number(w);
+
+type Part = "morning" | "afternoon" | "evening" | "night";
+const PART = "morning|afternoon|evening|night";
+const PART_TIME: Record<Part, string> = { morning: "09:00", afternoon: "14:00", evening: "18:00", night: "20:00" };
+
+/** An hour with no am/pm: the part of the day decides, else 1–6 is the afternoon. */
+function looseHour(h: number, m: number, part: Part | undefined): string | null {
+  if (h < 1 || h > 12) return to24(h, m, undefined);
+  const pm = part ? part !== "morning" && !(part === "night" && h === 12) : h <= 6 || h === 12;
+  return to24(h, m, pm ? "pm" : "am");
 }
 
 function to24(h: number, m: number, ampm: string | undefined): string | null {
@@ -92,10 +118,21 @@ function to24(h: number, m: number, ampm: string | undefined): string | null {
   return `${pad(h)}:${pad(m)}`;
 }
 
+/** What's read so far, with notes the rules leave each other. */
+interface Draft extends QuickAddResult {
+  now: string;
+  part?: Part;
+  tonight?: boolean;
+  /** The time was a bare hour in the morning: "at 9" said at 3 PM means 9 PM. */
+  loose?: boolean;
+}
+
 interface Rule {
   field: QuickAddField;
+  /** Rules with the same key exclude each other; the field unless set. */
+  key?: string;
   re: RegExp;
-  apply: (m: RegExpExecArray, today: string, out: QuickAddResult) => boolean;
+  apply: (m: RegExpExecArray, today: string, out: Draft) => boolean;
 }
 
 // Ordered most-specific first; each rule claims its text, so later rules can't double-match it.
@@ -131,12 +168,34 @@ const RULES: Rule[] = [
     },
   },
 
+  // ── part of the day ── (before dates: "tomorrow morning" needs its "tomorrow" still there)
+  {
+    field: "time",
+    re: new RegExp(`(?<![\\w:.])(?:at\\s+)?(\\d{1,2})(?:[:.](\\d{2}))?\\s+(?:in\\s+the|at)\\s+(${PART})${E}`, "i"),
+    apply: (m, _t, out) => {
+      const t = looseHour(Number(m[1]), Number(m[2] ?? 0), m[3]!.toLowerCase() as Part);
+      if (!t) return false;
+      out.time = t;
+      return true;
+    },
+  },
+  {
+    field: "time",
+    key: "part",
+    re: new RegExp(`(?:(?<=(?:tomorrow|tmrw?|today|${WD_FULL})\\s+)|(?<![\\w])(?:in\\s+the|(this))\\s+)(${PART})${E}`, "i"),
+    apply: (m, today, out) => {
+      out.part = m[2]!.toLowerCase() as Part;
+      if (m[1]) out.date = today; // "this evening"
+      return true;
+    },
+  },
+
   // ── dates ──
   {
     field: "date",
-    re: new RegExp(`${B}(?:on\\s+)?(${MO})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?${E}`, "i"),
+    re: new RegExp(`${B}(?:on\\s+)?(${MO})\\.?\\s+(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?${E}`, "i"),
     apply: (m, today, out) => {
-      const d = monthDay(today, MONTHS[m[1]!.toLowerCase()]!, Number(m[2]));
+      const d = monthDay(today, MONTHS[m[1]!.toLowerCase()]!, Number(m[2]), m[3]);
       if (!d) return false;
       out.date = d;
       return true;
@@ -144,9 +203,31 @@ const RULES: Rule[] = [
   },
   {
     field: "date",
-    re: new RegExp(`${B}(?:on\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MO})${E}`, "i"),
+    re: new RegExp(`${B}(?:on\\s+)?(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${MO})(?:,?\\s+(20\\d\\d))?${E}`, "i"),
     apply: (m, today, out) => {
-      const d = monthDay(today, MONTHS[m[2]!.toLowerCase()]!, Number(m[1]));
+      const d = monthDay(today, MONTHS[m[2]!.toLowerCase()]!, Number(m[1]), m[3]);
+      if (!d) return false;
+      out.date = d;
+      return true;
+    },
+  },
+  {
+    // "on 8/12", day first; only after on/for/by/due, so "1/2 cup" and "24/7" stay text.
+    field: "date",
+    re: /(?<![\w])(?:on|for|by|due)\s+(\d{1,2})([/-])(\d{1,2})(?:\2(20\d\d|\d\d))?(?![\w/-])/i,
+    apply: (m, today, out) => {
+      const d = monthDay(today, Number(m[3]), Number(m[1]), m[4]);
+      if (!d) return false;
+      out.date = d;
+      return true;
+    },
+  },
+  {
+    // "on the 8th", but not "on the 2nd floor": what follows must not be the thing it counts.
+    field: "date",
+    re: /(?<![\w])(?:on|for|by|due)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)(?=\s*(?:$|[,.;!?]|(?:at|to|for|in the|around)\b|\d))/i,
+    apply: (m, today, out) => {
+      const d = nextDayOfMonth(today, Number(m[1]));
       if (!d) return false;
       out.date = d;
       return true;
@@ -154,9 +235,20 @@ const RULES: Rule[] = [
   },
   {
     field: "date",
-    re: /(?<![\w])in\s+(\d{1,3})\s+(days?|weeks?)(?![\w'’])/i,
+    re: new RegExp(`(?<![\\w])in\\s+(${N})\\s*(minutes?|mins?|hours?|hrs?)(?![\\w'’])`, "i"),
     apply: (m, today, out) => {
-      const n = Number(m[1]) * (m[2]!.toLowerCase().startsWith("w") ? 7 : 1);
+      const [h, min] = out.now.split(":").map(Number) as [number, number];
+      const total = h * 60 + min + Math.round(count(m[1]!) * (m[2]!.toLowerCase().startsWith("h") ? 60 : 1));
+      out.date = addDays(today, Math.floor(total / 1440));
+      out.time = `${pad(Math.floor((total % 1440) / 60))}:${pad(total % 60)}`;
+      return true;
+    },
+  },
+  {
+    field: "date",
+    re: new RegExp(`(?<![\\w])in\\s+(${N})\\s+(days?|weeks?)(?![\\w'’])`, "i"),
+    apply: (m, today, out) => {
+      const n = count(m[1]!) * (m[2]!.toLowerCase().startsWith("w") ? 7 : 1);
       if (n < 1) return false;
       out.date = addDays(today, n);
       return true;
@@ -176,11 +268,17 @@ const RULES: Rule[] = [
       return true;
     },
   },
+  {
+    field: "date",
+    re: /(?<![\w])(this|next)\s+weekend(?![\w'’])/i,
+    apply: (m, today, out) => ((out.date = addDays(nextWeekday(today, 6), m[1]!.toLowerCase() === "next" ? 7 : 0)), true),
+  },
+  { field: "date", re: /(?<![\w])(?:the\s+)?day\s+after\s+tomorrow(?![\w'’])/i, apply: (_m, today, out) => ((out.date = addDays(today, 2)), true) },
   { field: "date", re: /(?<![\w])today(?![\w'’])/i, apply: (_m, today, out) => ((out.date = today), true) },
   { field: "date", re: /(?<![\w])(?:tomorrow|tmrw?)(?![\w'’])/i, apply: (_m, today, out) => ((out.date = addDays(today, 1)), true) },
   {
     field: "date",
-    re: new RegExp(`${B}(?:(?:on|next)\\s+(${WD})|(${WD_FULL}))${E}`, "i"),
+    re: new RegExp(`${B}(?:(?:on|next|this)\\s+(${WD})|(${WD_FULL}))${E}`, "i"),
     apply: (m, today, out) => ((out.date = nextWeekday(today, WEEKDAYS[(m[1] ?? m[2])!.toLowerCase()]!)), true),
   },
 
@@ -219,34 +317,70 @@ const RULES: Rule[] = [
     re: /(?<![\w:.])(?:at\s+)?([01]?\d|2[0-3]):([0-5]\d)(?![\w:])/i,
     apply: (m, _t, out) => ((out.time = `${pad(Number(m[1]))}:${m[2]}`), true),
   },
+  {
+    // "at 6": only where a time would end, so "look at 3 flats" stays text.
+    field: "time",
+    re: /(?<![\w])at\s+(\d{1,2})(?:\s*o['’]?clock)?(?=\s*(?:$|[,;!?]|\.(?!\d)|(?:on|to|for|with|and)\b))/i,
+    apply: (m, _t, out) => {
+      const h = Number(m[1]);
+      const part = out.part ?? (out.tonight ? "night" : undefined);
+      const t = h >= 1 ? looseHour(h, 0, part) : null;
+      if (!t) return false;
+      out.time = t;
+      out.loose = !part && h >= 7 && h <= 11;
+      return true;
+    },
+  },
 ];
 
-export function parseQuickAdd(input: string, today: string): QuickAddResult {
-  const out: QuickAddResult = { title: input.trim(), matched: [] };
+/** Words that lead into a date ("for the 8th", "by friday") and mean nothing once it's taken out. */
+const LEAD_IN = /(?<![\w])(?:on|for|by|due|until|till|before)\s+(?:the\s+)?$/i;
+
+const clock = () => {
+  const d = new Date();
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+/** A recognised repeat, in the shape a task stores it. */
+export function quickAddRepeat(p: QuickAddResult): Pick<Task, "repeat" | "repeat_config"> {
+  return { repeat: p.repeat?.kind ?? "none", repeat_config: p.repeat?.kind === "custom" ? { weekdays: p.repeat.weekdays ?? [] } : null };
+}
+
+/** `now` ("HH:MM") is what "in 20 minutes" counts from. */
+export function parseQuickAdd(input: string, today: string, now: string = clock()): QuickAddResult {
+  const plain: QuickAddResult = { title: input.trim(), matched: [] };
+  let draft: Draft = { ...plain, now };
   let rest = input;
   const spans: { start: number; end: number; field: QuickAddField; text: string }[] = [];
-  const claimed = new Set<QuickAddField>();
+  const claimed = new Set<string>();
 
   for (const rule of RULES) {
-    if (claimed.has(rule.field)) continue; // one value per field: the most specific rule wins
+    const key = rule.key ?? rule.field;
+    if (claimed.has(key)) continue; // one value per field: the most specific rule wins
     const m = rule.re.exec(rest);
     if (!m) continue;
-    const trial: QuickAddResult = { ...out, matched: [] };
+    const trial: Draft = { ...draft };
     if (!rule.apply(m, today, trial)) continue;
-    Object.assign(out, { date: trial.date, time: trial.time, priority: trial.priority, repeat: trial.repeat, duration: trial.duration, tonight: trial.tonight });
-    claimed.add(rule.field);
-    spans.push({ start: m.index, end: m.index + m[0].length, field: rule.field, text: m[0].trim() });
+    draft = trial;
+    claimed.add(key);
+    const lead = rule.field === "date" ? (LEAD_IN.exec(rest.slice(0, m.index))?.[0].length ?? 0) : 0;
+    const start = m.index - lead;
+    const end = m.index + m[0].length;
+    spans.push({ start, end, field: rule.field, text: rest.slice(start, end).trim() });
     // Blank the claimed text (same length) so indices stay valid and nothing re-matches it.
-    rest = rest.slice(0, m.index) + " ".repeat(m[0].length) + rest.slice(m.index + m[0].length);
+    rest = rest.slice(0, start) + " ".repeat(end - start) + rest.slice(end);
   }
 
-  if (spans.length === 0) return { title: out.title, matched: [] };
-  if (out.tonight && out.time === undefined) out.time = "20:00";
-  delete out.tonight;
+  if (spans.length === 0) return plain;
+  const { now: _now, part, loose, tonight, ...out } = draft;
+  if (out.time === undefined && (part || tonight)) out.time = PART_TIME[part ?? "night"];
+  if (loose && out.time && out.time <= now && (out.date ?? today) === today) out.time = `${Number(out.time.slice(0, 2)) + 12}:${out.time.slice(3)}`;
 
-  const title = rest.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim().replace(/^[,;:\-–—]+\s*|\s*[,;:\-–—]+$/g, "");
+  const title = rest.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim().replace(/^[,;:\-–—]+\s*|\s*[,;:\-–—]+$/g, "")
+    // "on 8th dec to pay rent" → "pay rent"
+    .replace(spans.some((x) => !input.slice(0, x.start).trim()) ? /^to\s+/i : /^$/, "");
   // Never parse a title down to nothing.
-  if (!title) return { title: input.trim(), matched: [] };
+  if (!title) return plain;
 
   // A repeat with no date anchors on the first day the rule hits (today counts).
   if (out.repeat && out.date === undefined) {

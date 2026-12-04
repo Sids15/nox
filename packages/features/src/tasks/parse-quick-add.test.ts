@@ -123,3 +123,48 @@ describe("parseQuickAdd — length", () => {
     expect(p("Gym for an hour").matched).toEqual([{ field: "duration", text: "for an hour", start: 4, end: 15 }]);
   });
 });
+
+describe("parseQuickAdd — the way people say it", () => {
+  // Friday, 4 Dec 2026, 3:30 in the afternoon.
+  const at = (s: string, now = "15:30") => {
+    const { title, date, time } = parseQuickAdd(s, "2026-12-04", now);
+    return [title, date, time];
+  };
+
+  test("a date in any order, with 'the', 'of', 'for' or 'by'", () => {
+    for (const d of ["8 dec", "dec 8", "8th dec", "on 8th dec", "for the 8th dec", "on the 8th of december", "by december 8th", "for 8th of Dec", "on the 8th", "on 8/12", "by 08-12-2026"])
+      expect([d, ...at(`Pay rent ${d}`)]).toEqual([d, "Pay rent", "2026-12-08", undefined]);
+    expect(at("on 8th dec to pay rent")).toEqual(["pay rent", "2026-12-08", undefined]);
+    expect(at("Renew visa 3 march 2028")).toEqual(["Renew visa", "2028-03-03", undefined]);
+    expect(at("Pay rent on the 2nd")[1]).toBe("2027-01-02");
+  });
+
+  test("relative days", () => {
+    expect(at("Pay rent the day after tomorrow")).toEqual(["Pay rent", "2026-12-06", undefined]);
+    expect(at("Send report by monday")).toEqual(["Send report", "2026-12-07", undefined]);
+    expect(at("Clean the house this weekend")).toEqual(["Clean the house", "2026-12-05", undefined]);
+  });
+
+  test("a bare hour, and parts of the day", () => {
+    expect(at("Call mum tomorrow at 6")).toEqual(["Call mum", "2026-12-05", "18:00"]);
+    expect(at("Call mum at 6 tomorrow")).toEqual(["Call mum", "2026-12-05", "18:00"]);
+    expect(at("Standup tomorrow at 9")).toEqual(["Standup", "2026-12-05", "09:00"]);
+    expect(at("Call mum tomorrow morning")).toEqual(["Call mum", "2026-12-05", "09:00"]);
+    expect(at("Run tomorrow morning at 6")).toEqual(["Run", "2026-12-05", "06:00"]);
+    expect(at("Call Sam tomorrow at 7 in the evening")).toEqual(["Call Sam", "2026-12-05", "19:00"]);
+    expect(at("Dinner tonight at 8")).toEqual(["Dinner", "2026-12-04", "20:00"]);
+    // 9 AM has gone by: "at 9" today means tonight.
+    expect(at("Call Sam today at 9")).toEqual(["Call Sam", "2026-12-04", "21:00"]);
+  });
+
+  test("in N minutes or hours, past midnight too", () => {
+    expect(at("in 20 minutes to check the oven")).toEqual(["check the oven", "2026-12-04", "15:50"]);
+    expect(at("Call back in an hour")).toEqual(["Call back", "2026-12-04", "16:30"]);
+    expect(at("Take medicine in two hours", "23:00")).toEqual(["Take medicine", "2026-12-05", "01:00"]);
+  });
+
+  test("look-alikes stay in the title", () => {
+    for (const s of ["Meet Sam on the 2nd floor", "Morning run", "Read the 3rd chapter", "Mix 1/2 cup sugar", "Support is 24/7", "Look at 3 flats", "Plan the weekend trip"])
+      expect(parseQuickAdd(s, "2026-12-04", "15:30")).toEqual({ title: s, matched: [] });
+  });
+});

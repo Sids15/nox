@@ -1,6 +1,6 @@
 import { AiRepository } from "@nox/api";
 import {
-  parseQuickAdd,
+  assistantTask,
   routeUtterance,
   useCreateIdea,
   useCreateNote,
@@ -39,12 +39,16 @@ export interface AssistantResult {
 interface Item {
   kind: AssistantKind;
   title: string;
+  /** From the AI: the words to read the day and time from (they beat its own guess). */
+  words?: string;
   body?: string;
   date?: string;
   time?: string;
   priority?: "low" | "medium" | "high";
   url?: string;
 }
+
+const toTime = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
 const MAX_CONTEXT = 24;
 const MAX_CHARS = 500;
@@ -93,7 +97,7 @@ export function useAssistant() {
     return [...tasks, ...rankContext(question, rest, MAX_CONTEXT - tasks.length, MAX_CHARS)];
   };
 
-  const save = async (it: Item, key: string): Promise<AssistantResult> => {
+  const save = async (it: Item, key: string, said: string): Promise<AssistantResult> => {
     const today = todayKey();
     if (it.kind === "question") {
       if (!aiOn) return { key, kind: "question", title: it.title, error: "Turn on Nox AI in Settings to ask questions." };
@@ -101,25 +105,17 @@ export function useAssistant() {
       return { key, kind: "question", title: it.title, answer, ...(answer ? {} : { error: "Couldn't answer that just now." }) };
     }
     if (it.kind === "task") {
-      // Day, time and priority: from the AI, or read from the words ("call mum tomorrow at 6").
-      const p = it.date || it.time ? null : parseQuickAdd(it.title, today);
-      const due = it.date ?? p?.date ?? null;
-      const time = it.time ?? p?.time ?? (p?.tonight ? "20:00" : null);
-      const title = (p?.title || it.title).slice(0, 200);
-      const id = createTask.create({
-        title,
-        notes: it.body ?? null,
-        due_date: due,
-        due_time: time,
-        ...(p?.duration ? { duration_minutes: p.duration } : {}),
-        reminder_times: [],
-        priority: it.priority ?? p?.priority ?? "medium",
-        repeat: "none",
-        repeat_config: null,
-        space_id: null,
-      });
-      const detail = [due ? capitalize(relativeDayLabel(due, today)) : null, time ? formatTime12(time) : null].filter(Boolean).join(" at ") || undefined;
-      return { key, kind: "task", id, title, detail };
+      const now = toTime(new Date());
+      const input = assistantTask(it.words ?? it.title, said, today, now, it.words ? it : {});
+      const id = createTask.create({ ...input, notes: it.body ?? null, space_id: null });
+      const detail =
+        [
+          [input.due_date ? capitalize(relativeDayLabel(input.due_date, today)) : null, formatTime12(input.due_time)].filter(Boolean).join(" at "),
+          input.reminder_times.length ? "reminder set" : null,
+        ]
+          .filter(Boolean)
+          .join(" · ") || undefined;
+      return { key, kind: "task", id, title: input.title, detail };
     }
     if (it.kind === "note") {
       const full = it.body ?? it.title;
@@ -169,11 +165,11 @@ export function useAssistant() {
       let items: Item[] = routed.items.map((r) => ({ kind: r.kind, title: r.text }));
       if (routed.unsure && aiOn) {
         const ai = await classify.run(said, todayKey());
-        if (ai?.items.length) items = ai.items.map((i) => ({ ...i, body: i.body ?? undefined, url: i.url ?? undefined }));
+        if (ai?.items.length) items = ai.items.map((i) => ({ ...i, words: ai.items.length === 1 ? said : i.title, body: i.body ?? undefined, url: i.url ?? undefined }));
       }
       const stamp = Date.now().toString(36);
       const out: AssistantResult[] = [];
-      for (const [n, it] of items.entries()) out.push(await save(it, `${stamp}-${n}`));
+      for (const [n, it] of items.entries()) out.push(await save(it, `${stamp}-${n}`, said));
       return out;
     } finally {
       setBusy(false);

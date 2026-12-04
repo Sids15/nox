@@ -1,4 +1,4 @@
-import { belongsInInbox, parseQuickAdd, useCreateIdea, useCreateNote, useCreateResource, useCreateTask, useUpdateResource } from "@nox/features";
+import { belongsInInbox, parseQuickAdd, quickAddRepeat, useCreateIdea, useCreateNote, useCreateResource, useCreateTask, useUpdateResource } from "@nox/features";
 import { domainFrom, todayKey } from "@nox/utils";
 import { fetchUrlMeta, videoThumbnail } from "../../lib/url-meta";
 
@@ -49,12 +49,11 @@ export function useQuickAdd() {
         title: (p.title || text).slice(0, 200),
         notes: null,
         due_date: due,
-        due_time: p.time ?? where.time ?? (p.tonight ? "20:00" : null),
+        due_time: p.time ?? where.time ?? null,
         ...(p.duration ? { duration_minutes: p.duration } : {}),
         reminder_times: [],
         priority: p.priority ?? "medium",
-        repeat: "none",
-        repeat_config: null,
+        ...quickAddRepeat(p),
         space_id,
         // A task that got a day from its words ("… friday") already has a home.
         ...(inbox && !due ? { inbox: true } : {}),

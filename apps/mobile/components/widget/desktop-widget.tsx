@@ -1,4 +1,4 @@
-import { parseQuickAdd, useCreateTask, usePrefs, useThemeColors, useToggleTask } from "@nox/features";
+import { parseQuickAdd, quickAddRepeat, useCreateTask, usePrefs, useThemeColors, useToggleTask } from "@nox/features";
 import { toDateKey } from "@nox/utils";
 import { AppWindow, Pin, PinOff, X } from "lucide-react-native";
 import { useEffect } from "react";
@@ -65,12 +65,11 @@ export function DesktopWidget() {
                 title: (p.title || raw).slice(0, 200),
                 notes: null,
                 due_date: p.date ?? toDateKey(new Date()),
-                due_time: p.time ?? (p.tonight ? "20:00" : null),
+                due_time: p.time ?? null,
                 ...(p.duration ? { duration_minutes: p.duration } : {}),
                 reminder_times: [],
                 priority: p.priority ?? "medium",
-                repeat: "none",
-                repeat_config: null,
+                ...quickAddRepeat(p),
               });
             },
           }}
