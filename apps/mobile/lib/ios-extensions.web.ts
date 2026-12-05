@@ -20,6 +20,8 @@ export function assistantPath(url: string | null | undefined): string | null {
  * because any website could open such a link. Waits until signed in, so a link that launched the
  * app isn't lost to the sign-in screen.
  */
+const handled = new Set<string>(); // each link opens once: getCurrent() repeats the launch link, and a cold start sends it twice
+
 export function useIosPendingRoute(signedIn: boolean): void {
   const open = useOpenFromOutside();
   useEffect(() => {
@@ -27,7 +29,9 @@ export function useIosPendingRoute(signedIn: boolean): void {
     let cancelled = false;
     const go = (url: string | undefined) => {
       const path = assistantPath(url);
-      if (path && !cancelled) open(path);
+      if (!path || cancelled || handled.has(url!)) return;
+      handled.add(url!);
+      open(path);
     };
     void getCurrent().then((urls) => go(urls?.[0]));
     const unlisten = onOpenUrl((urls) => go(urls[0]));
