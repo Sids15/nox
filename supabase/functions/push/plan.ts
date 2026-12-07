@@ -1,6 +1,7 @@
 // What reminders are due for one person right now, worked out in their own time zone. Pure, so it's
 // unit-tested; index.ts feeds it the clock, preferences and counts, and does the sending.
-// Messages carry counts only — never task titles or space names (remote push is IDs-only).
+// Summaries carry counts only. A task reminder carries its task's title (the person chose to see it,
+// 2026-12-07), so the notification says which task it is.
 
 export interface PushPrefs {
   morning: boolean;
@@ -28,11 +29,31 @@ export interface Counts {
 }
 
 export interface Message {
-  kind: PushKind;
+  /** A summary kind, or "task:<id>:<time>" for a task reminder (also its notification tag). */
+  kind: PushKind | `task:${string}`;
   title: string;
   body: string;
   /** Where tapping it opens. */
   url: string;
+  /** Task reminders: the task, so the phone opens it on tap. */
+  taskId?: string;
+}
+
+/** "20:45:00" → "8:45 PM". */
+function time12(t: string): string {
+  const [h, m] = t.split(":").map(Number) as [number, number];
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
+/** The notification for one due task reminder. */
+export function taskMessage(r: { task_id: string; title: string; due_time: string | null; at: string }): Message {
+  return {
+    kind: `task:${r.task_id}:${r.at}`,
+    title: r.title.trim().slice(0, 120) || "Task",
+    body: r.due_time ? `Due at ${time12(r.due_time)}` : "Reminder",
+    url: `/task/${r.task_id}`,
+    taskId: r.task_id,
+  };
 }
 
 /** Preferences as stored (any JSON) → valid preferences. */

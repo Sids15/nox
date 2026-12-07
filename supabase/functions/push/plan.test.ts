@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULT_PREFS, dueKinds, localClock, messages, readPrefs } from "./plan";
+import { DEFAULT_PREFS, dueKinds, localClock, messages, readPrefs, taskMessage } from "./plan";
 
 describe("readPrefs", () => {
   test("defaults, and bad values fall back", () => {
@@ -50,5 +50,19 @@ describe("messages", () => {
     expect(messages(["overdue"], { today: 0, overdue: 1, deadlines: 0 })[0]!.title).toBe("1 task is overdue");
     expect(messages(["overdue"], { today: 0, overdue: 4, deadlines: 0 })[0]!.title).toBe("4 tasks are overdue");
     expect(messages(["deadlines"], { today: 0, overdue: 0, deadlines: 2 })[0]).toEqual({ kind: "deadlines", title: "A deadline is close", body: "2 spaces are due within 2 days.", url: "/spaces" });
+  });
+});
+
+describe("taskMessage", () => {
+  test("names the task and its time, and opens it", () => {
+    expect(taskMessage({ task_id: "t1", title: " Book tickets ", due_time: "20:45:00", at: "2026-12-06T13:15:00+00:00" })).toEqual({
+      kind: "task:t1:2026-12-06T13:15:00+00:00",
+      title: "Book tickets",
+      body: "Due at 8:45 PM",
+      url: "/task/t1",
+      taskId: "t1",
+    });
+    expect(taskMessage({ task_id: "t2", title: "Call", due_time: "00:05:00", at: "x" }).body).toBe("Due at 12:05 AM");
+    expect(taskMessage({ task_id: "t3", title: "", due_time: null, at: "x" })).toMatchObject({ title: "Task", body: "Reminder" });
   });
 });

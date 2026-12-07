@@ -1,4 +1,6 @@
-// Nox — server reminders (push). Run every hour by a schedule (see supabase/push_schedule.sql.example).
+// Nox — server reminders (push). Run every hour by a schedule (see supabase/push_schedule.sql.example),
+// and every minute with {"tasks": true} for task reminders (migration 0028), which go to every device
+// that wants them, named, at their time.
 //
 // For each person with a registered device, works out their local hour (plan.ts). Only when one of
 // their reminders is due this hour does it count their open tasks / overdue tasks / near deadlines,
@@ -14,7 +16,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.110.0";
 import { same } from "../_shared/same.ts";
 import webpush from "npm:web-push@3.6.7";
-import { dueKinds, localClock, messages, readPrefs, type Message } from "./plan.ts";
+import { dueKinds, localClock, messages, readPrefs, taskMessage, type Message } from "./plan.ts";
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -47,8 +49,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const webReady = !!(vapidPublic && vapidPrivate);
   if (webReady) webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "mailto:noreply@example.com", vapidPublic!, vapidPrivate!);
 
+  const body = (await req.json().catch(() => null)) as { tasks?: unknown } | null;
+  if (body?.tasks === true) return sendTaskReminders(db, webReady);
+
   // Oldest first, so each person's list ends with the device they registered (or refreshed) last.
-  const { data: devices, error } = await db.from("push_devices").select("id, user_id, kind, token, keys, tz").order("updated_at", { ascending: true }).limit(10_000);
+  const { data: devices, error } = await db.from("push_devices").select("id, user_id, kind, token, keys, tz").eq("summaries", true).order("updated_at", { ascending: true }).limit(10_000);
   if (error) return json(500, { error: "Couldn't read devices" });
 
   const byUser = new Map<string, Device[]>();
@@ -99,6 +104,49 @@ Deno.serve(async (req: Request): Promise<Response> => {
   return json(200, { sent, removed });
 });
 
+type Db = ReturnType<typeof createClient>;
+interface DueReminder {
+  task_id: string;
+  user_id: string;
+  title: string;
+  due_time: string | null;
+  at: string;
+}
+
+/** Task reminders due in the last 15 minutes (so a missed run or two still sends), each sent once. */
+async function sendTaskReminders(db: Db, webReady: boolean): Promise<Response> {
+  const now = Date.now();
+  const { data: due, error } = await db.rpc("due_task_reminders", { p_from: new Date(now - 15 * 60_000).toISOString(), p_to: new Date(now).toISOString() });
+  if (error) return json(500, { error: "Couldn't read reminders" });
+  const rows = (due ?? []) as DueReminder[];
+  let sent = 0;
+  let removed = 0;
+  if (rows.length > 0) {
+    // Claim first: a run that overlaps this one gets nothing back for the same reminder.
+    const { data: claimed } = await db
+      .from("task_reminder_log")
+      .upsert(rows.map((r) => ({ task_id: r.task_id, at: r.at })), { onConflict: "task_id,at", ignoreDuplicates: true })
+      .select("task_id, at");
+    const key = (r: { task_id: string; at: string }) => `${r.task_id}@${new Date(r.at).getTime()}`;
+    const mine = new Set(((claimed ?? []) as { task_id: string; at: string }[]).map(key));
+    const fresh = rows.filter((r) => mine.has(key(r)));
+    const users = [...new Set(fresh.map((r) => r.user_id))];
+    const { data: devices } = users.length
+      ? await db.from("push_devices").select("id, user_id, kind, token, keys, tz").eq("tasks", true).in("user_id", users)
+      : { data: [] };
+    for (const d of (devices ?? []) as Device[]) {
+      const msgs = fresh.filter((r) => r.user_id === d.user_id).map(taskMessage);
+      const dead = d.kind === "expo" ? await sendExpo(d, msgs) : webReady ? await sendWeb(d, msgs) : false;
+      if (dead) {
+        await db.from("push_devices").delete().eq("id", d.id);
+        removed++;
+      } else sent += msgs.length;
+    }
+  }
+  await db.from("task_reminder_log").delete().lt("sent_at", new Date(now - 3 * 86_400_000).toISOString());
+  return json(200, { sent, removed });
+}
+
 /** Send to a phone through Expo. True when the device is gone (uninstalled, token expired). */
 async function sendExpo(d: Device, msgs: Message[]): Promise<boolean> {
   const token = Deno.env.get("EXPO_ACCESS_TOKEN");
@@ -106,7 +154,8 @@ async function sendExpo(d: Device, msgs: Message[]): Promise<boolean> {
     const res = await fetch("https://exp.host/--/api/v2/push/send", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify(msgs.map((m) => ({ to: d.token, title: m.title, body: m.body, data: { url: m.url }, sound: "default" }))),
+      // "reminders": the app's high-importance Android channel, so it shows as a banner.
+      body: JSON.stringify(msgs.map((m) => ({ to: d.token, title: m.title, body: m.body, data: { url: m.url, ...(m.taskId ? { taskId: m.taskId } : {}) }, sound: "default", priority: "high", channelId: "reminders" }))),
     });
     const out = (await res.json()) as { data?: { status: string; details?: { error?: string } }[] };
     return (out.data ?? []).some((t) => t.status === "error" && t.details?.error === "DeviceNotRegistered");
