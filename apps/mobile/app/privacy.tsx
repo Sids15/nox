@@ -10,7 +10,7 @@ export default function PrivacyScreen() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="29 November 2026"
+      updated="7 December 2026"
       intro="Nox is a personal planner for your tasks, ideas, notes and links. This notice explains what personal data Nox processes, why, who helps, how long it's kept, and your rights — under India's Digital Personal Data Protection Act, 2023 and its Rules, and wherever else you use Nox. In short: your things are yours, they're used only to run Nox for you, and nothing is sold or used for advertising."
       sections={[
         {
@@ -74,7 +74,7 @@ export default function PrivacyScreen() {
             "• Google — Gemini (AI, when you use it), Google Calendar (when connected), Google sign-in (when used).",
             "• Apple — Sign in with Apple (when used).",
             "• Cloudflare — receives email sent to your Email to Nox address.",
-            "• Expo, and your browser's push service — deliver reminders, which carry counts like “3 tasks today”, never your task names.",
+            "• Expo, and your browser's push service — deliver notifications: a task reminder shows that task's name and time, and the daily summaries carry only counts like “3 tasks today”.",
             "Each processes data only on Nox's instructions, to provide its service, under a contract that requires it to protect the data.",
           ],
         },

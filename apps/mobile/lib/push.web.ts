@@ -63,6 +63,9 @@ export async function disablePush(): Promise<void> {
   }
 }
 
+/** Signing out: this browser stops getting this account's notifications. */
+export const forgetPush = disablePush;
+
 export async function refreshPush(): Promise<void> {
   if (!pushAvailable || Notification.permission !== "granted") return;
   try {

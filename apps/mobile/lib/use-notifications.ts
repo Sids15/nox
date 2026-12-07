@@ -11,6 +11,7 @@ import {
   setDailyNudge,
   taskIdFromResponse,
 } from "./notifications";
+import { refreshPush } from "./push";
 
 // Remembers the last cold-start notification response we deep-linked from, so a normal relaunch
 // doesn't re-open it (getLastNotificationResponseAsync persists the last tap across launches).
@@ -30,6 +31,8 @@ export function useNotifications() {
   const taskReminders = usePrefs((s) => s.taskReminders);
   const morningSummary = usePrefs((s) => s.morningSummary);
   const endOfDayPrompt = usePrefs((s) => s.endOfDayPrompt);
+  // The server sends this phone its task reminders: scheduling them here too would ring twice.
+  const pushTasks = usePrefs((s) => s.pushTasks);
 
   // Configure once, and route on tap. Live taps (running/background) always navigate. A cold-start
   // response only navigates if we haven't handled it before — getLastNotificationResponseAsync
@@ -62,7 +65,8 @@ export function useNotifications() {
   // manual enable, so request once at startup if anything is already on (e.g. a fresh install where
   // the summaries default on) — otherwise the prompt never appears and they silently never deliver.
   useEffect(() => {
-    if (taskReminders || morningSummary || endOfDayPrompt) void ensurePermission();
+    // Then sign up for the server's task reminders, now that it may notify.
+    if (taskReminders || morningSummary || endOfDayPrompt) void ensurePermission().then(() => refreshPush());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -71,8 +75,8 @@ export function useNotifications() {
   // before the query resolves, losing them if the app is killed in that window.
   useEffect(() => {
     if (tasksLoading) return;
-    reconcileTaskReminders(taskReminders ? tasks : []);
-  }, [tasks, taskReminders, tasksLoading]);
+    reconcileTaskReminders(taskReminders && !pushTasks ? tasks : []);
+  }, [tasks, taskReminders, tasksLoading, pushTasks]);
 
   // Daily nudges follow their toggles.
   useEffect(() => {

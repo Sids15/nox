@@ -2,10 +2,12 @@ import { usePrefs } from "@nox/features";
 import { useEffect } from "react";
 import { refreshPush } from "./push";
 
-/** With server reminders on for this device, refresh its push address and time zone once per sign-in. */
+/** Once per sign-in and whenever a reminder setting changes, tell the server what this device
+ *  wants (its push address, time zone, task reminders, summaries). */
 export function usePushSync(signedIn: boolean): void {
   const on = usePrefs((s) => s.serverPush);
+  const tasks = usePrefs((s) => s.taskReminders);
   useEffect(() => {
-    if (signedIn && on) void refreshPush();
-  }, [signedIn, on]);
+    if (signedIn) void refreshPush();
+  }, [signedIn, on, tasks]);
 }

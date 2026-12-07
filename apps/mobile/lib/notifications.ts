@@ -34,10 +34,12 @@ export async function configureNotifications(): Promise<void> {
   });
   if (Platform.OS === "android") {
     try {
-      await Notifications.setNotificationChannelAsync("default", {
+      // Task reminders from the server name this channel; high importance shows them as a banner.
+      await Notifications.setNotificationChannelAsync("reminders", {
         name: "Reminders",
-        importance: Notifications.AndroidImportance.DEFAULT,
+        importance: Notifications.AndroidImportance.HIGH,
       });
+      await Notifications.deleteNotificationChannelAsync("default"); // the old, quieter one
     } catch {
       /* unsupported (e.g. Expo Go) — ignore */
     }

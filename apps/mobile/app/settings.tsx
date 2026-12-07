@@ -402,7 +402,7 @@ function ServerPushSettings() {
         detail={
           error ??
           (pushAvailable
-            ? "Sent by Nox's server to this device: a morning count of today's tasks, an overdue nudge at 5 PM, and a heads-up when a space's deadline is 2 days away. Only counts are sent — never task names."
+            ? "Sent by Nox's server to this device: a morning count of today's tasks, an overdue nudge at 5 PM, and a heads-up when a space's deadline is 2 days away. These carry counts only."
             : pushUnavailableReason)
         }
       >
@@ -620,12 +620,9 @@ export default function SettingsScreen() {
     setError(null);
     setSigningOut(true);
     try {
-      // Stop server reminders on this device first, so the next person here doesn't get them.
-      if (usePrefs.getState().serverPush) {
-        await disablePush();
-        usePrefs.getState().setServerPush(false);
-      }
+      // signOut forgets this device's push address first (set up in _layout).
       await signOut();
+      usePrefs.getState().setServerPush(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sign out failed");
     } finally {
@@ -882,7 +879,7 @@ export default function SettingsScreen() {
           <Row title="End-of-day prompt" detail="9:00 PM · plan tomorrow">
             <Toggle label="End-of-day prompt" value={endOfDayPrompt} onChange={(v) => notif("endOfDayPrompt", v)} />
           </Row>
-          <Row title="Task reminders" detail="At the reminder times you set on each task">
+          <Row title="Task reminders" detail="At the reminder times you set on each task, on whichever device you set them. Shows the task's name.">
             <Toggle label="Task reminders" value={taskReminders} onChange={(v) => notif("taskReminders", v)} />
           </Row>
           <ServerPushSettings />

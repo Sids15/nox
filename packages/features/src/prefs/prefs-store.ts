@@ -75,6 +75,10 @@ interface PrefsState {
   /** Server reminders (push) are on for this device. */
   serverPush: boolean;
   setServerPush: (on: boolean) => void;
+  /** The server sends this phone its task reminders (it's registered for them), so the phone
+   *  doesn't schedule its own copies too. */
+  pushTasks: boolean;
+  setPushTasks: (on: boolean) => void;
   /** True once the persisted prefs have loaded — used to avoid a theme flash at startup. */
   hydrated: boolean;
   setTheme: (theme: ThemeName) => void;
@@ -125,6 +129,8 @@ export const usePrefs = create<PrefsState>()(
       setPendingInvite: (token) => set({ pendingInvite: token }),
       serverPush: false,
       setServerPush: (on) => set({ serverPush: on }),
+      pushTasks: false,
+      setPushTasks: (on) => set({ pushTasks: on }),
       setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
       widget: DEFAULT_WIDGET,
       setWidget: (patch) => set((s) => ({ widget: normalizeWidgetConfig({ ...s.widget, ...patch }) })),
@@ -176,6 +182,7 @@ export const usePrefs = create<PrefsState>()(
         sidebarCollapsed: s.sidebarCollapsed,
         spaceCalendars: s.spaceCalendars,
         serverPush: s.serverPush,
+        pushTasks: s.pushTasks,
         pendingInvite: s.pendingInvite,
       }),
       // Zustand calls this as (hydratedState, error). On a storage failure `state` is undefined, and

@@ -43,6 +43,8 @@ async function functionErrorMessage(error: unknown): Promise<string> {
 /** The Terms and Privacy Policy version people agree to at sign-up (the pages' "Last updated" date). */
 export const TERMS_VERSION = "2026-11-29";
 
+let beforeSignOut: (() => Promise<void>) | null = null;
+
 export const AuthRepository = {
   /** Sign in with an existing password, whatever its length (the 8+ rule is for new passwords). */
   async signInWithPassword(input: SignInInput): Promise<Session | null> {
@@ -172,12 +174,19 @@ export const AuthRepository = {
     if (error) throw error;
   },
 
+  /** Work that must run while still signed in, on every sign-out (the app forgets this device's
+   *  push address, so the next person here gets none of this account's reminders). */
+  setBeforeSignOut(fn: (() => Promise<void>) | null): void {
+    beforeSignOut = fn;
+  },
+
   /**
    * Sign out. Revoking the session on the server needs the network; if that fails (offline, a
    * flaky connection) we still end the session on this device, so "Sign out" always signs you out
    * here instead of leaving you in the app with an error.
    */
   async signOut(): Promise<void> {
+    await beforeSignOut?.().catch(() => {});
     const { error } = await supabase.auth.signOut();
     if (!error) return;
     const local = await supabase.auth.signOut({ scope: "local" });

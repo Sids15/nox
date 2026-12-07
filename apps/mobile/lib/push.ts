@@ -1,4 +1,5 @@
 import { PushRepository } from "@nox/api";
+import { usePrefs } from "@nox/features";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import { ensurePermission } from "./notifications";
@@ -21,28 +22,56 @@ async function token(): Promise<string | null> {
   }
 }
 
-/** Turn server reminders on for this phone. Returns an error to show, or null. */
-export async function enablePush(): Promise<string | null> {
+/**
+ * Tell the server what this phone wants, from the settings: task reminders (the "Task reminders"
+ * switch, on by default — so a reminder set on another device still rings here) and the summaries
+ * ("Reminders when Nox is closed"). Neither → the phone is forgotten. Records whether the server
+ * now sends task reminders here, so the phone stops scheduling its own copies. Returns an error to
+ * show, or null.
+ */
+export async function syncPush(ask = false): Promise<string | null> {
+  const { taskReminders, serverPush, setPushTasks } = usePrefs.getState();
   if (!projectId) return pushUnavailableReason;
-  if (!(await ensurePermission())) return "Notifications are off for Nox in your phone's settings.";
   const t = await token();
+  if (!taskReminders && !serverPush) {
+    setPushTasks(false);
+    if (t) await PushRepository.unregister(t).catch(() => {});
+    return null;
+  }
+  // Quietly (app start), never prompt: the notifications bridge asks once, then syncs again.
+  const allowed = ask ? await ensurePermission() : (await Notifications.getPermissionsAsync().catch(() => null))?.granted === true;
+  if (!allowed) {
+    setPushTasks(false);
+    return "Notifications are off for Nox in your phone's settings.";
+  }
   if (!t) return "Couldn't get a push address for this phone. Try again later.";
   try {
-    await PushRepository.register({ kind: "expo", token: t, tz: timeZone() });
+    await PushRepository.register({ kind: "expo", token: t, tz: timeZone(), tasks: taskReminders, summaries: serverPush });
+    setPushTasks(taskReminders);
     return null;
   } catch {
-    return "Couldn't save this phone. Check your connection (and that migration 0019 has run).";
+    return "Couldn't save this phone. Check your connection.";
   }
 }
 
-/** Turn them off here (also on sign-out, so the next person doesn't get them). */
+/** The "Reminders when Nox is closed" switch turned on. */
+export async function enablePush(): Promise<string | null> {
+  return syncPush(true);
+}
+
+/** The switch turned off: task reminders (if on) keep coming. */
 export async function disablePush(): Promise<void> {
+  await syncPush();
+}
+
+/** Signing out: forget this phone entirely, so the next person here gets nothing of this account's. */
+export async function forgetPush(): Promise<void> {
+  usePrefs.getState().setPushTasks(false);
   const t = await token();
   if (t) await PushRepository.unregister(t).catch(() => {});
 }
 
-/** Refresh the registration (token and time zone) quietly, e.g. at app start. */
+/** Refresh the registration (token, time zone, what it wants) quietly, e.g. at app start. */
 export async function refreshPush(): Promise<void> {
-  const t = await token();
-  if (t) await PushRepository.register({ kind: "expo", token: t, tz: timeZone() }).catch(() => {});
+  await syncPush();
 }

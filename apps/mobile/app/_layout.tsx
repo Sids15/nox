@@ -40,10 +40,13 @@ import { clearAndroidWidget, useAndroidShare, useAndroidWidgetSync } from "../li
 import { clearIosWidget, useIosPendingRoute, useIosWidgetSync } from "../lib/ios-extensions";
 import { useFocusAlert } from "../lib/use-focus-alert";
 import { usePushSync } from "../lib/use-push-sync";
+import { forgetPush } from "../lib/push";
+import { AuthRepository } from "@nox/api";
 import { DesktopWidget } from "../components/widget/desktop-widget";
 
 /** This window is the desktop widget (a second Tauri window), not the app. Fixed for its lifetime. */
 const WIDGET_WINDOW = isWidgetWindow();
+AuthRepository.setBeforeSignOut(forgetPush);
 
 // Wire real connectivity so offline writes pause (queue) instead of failing, and register every
 // write's network function by key so a persisted, queued write can resume after an app restart.
