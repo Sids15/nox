@@ -125,10 +125,10 @@ async function sendTaskReminders(db: Db, webReady: boolean): Promise<Response> {
     // Claim first: a run that overlaps this one gets nothing back for the same reminder.
     const { data: claimed } = await db
       .from("task_reminder_log")
-      .upsert(rows.map((r) => ({ task_id: r.task_id, at: r.at })), { onConflict: "task_id,at", ignoreDuplicates: true })
-      .select("task_id, at");
-    const key = (r: { task_id: string; at: string }) => `${r.task_id}@${new Date(r.at).getTime()}`;
-    const mine = new Set(((claimed ?? []) as { task_id: string; at: string }[]).map(key));
+      .upsert(rows.map((r) => ({ task_id: r.task_id, user_id: r.user_id, at: r.at })), { onConflict: "task_id,user_id,at", ignoreDuplicates: true })
+      .select("task_id, user_id, at");
+    const key = (r: { task_id: string; user_id: string; at: string }) => `${r.task_id}@${r.user_id}@${new Date(r.at).getTime()}`;
+    const mine = new Set(((claimed ?? []) as { task_id: string; user_id: string; at: string }[]).map(key));
     const fresh = rows.filter((r) => mine.has(key(r)));
     const users = [...new Set(fresh.map((r) => r.user_id))];
     const { data: devices } = users.length

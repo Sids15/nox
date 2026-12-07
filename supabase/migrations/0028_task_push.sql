@@ -11,32 +11,54 @@
 alter table public.push_devices add column if not exists tasks boolean not null default true;
 alter table public.push_devices add column if not exists summaries boolean not null default true;
 
--- Which reminders went out, so a re-run never sends one twice.
+-- Which reminders went out to whom, so a re-run never sends one twice.
 create table if not exists public.task_reminder_log (
   task_id  uuid not null references public.tasks(id) on delete cascade,
+  user_id  uuid not null references public.users(id) on delete cascade,
   at       timestamptz not null,
   sent_at  timestamptz not null default now(),
-  primary key (task_id, at)
+  primary key (task_id, user_id, at)
 );
 alter table public.task_reminder_log enable row level security;
 create index if not exists task_reminder_log_sent_idx on public.task_reminder_log (sent_at);
 
--- Reminders due in (p_from, p_to] for people with a device that wants them. Server only.
+-- Reminders due in (p_from, p_to], one row per person to tell: the task's owner, and whoever it's
+-- assigned to in a shared space. Only people with a device that wants them. Server only.
 -- shortcut: scans open tasks with reminders on every run; fine for thousands of tasks, add an index
 -- on a "next reminder" column when it grows past that.
 create or replace function public.due_task_reminders(p_from timestamptz, p_to timestamptz)
 returns table (task_id uuid, user_id uuid, title text, due_time time, at timestamptz)
 language sql stable security definer set search_path = '' as $$
-  select t.id, t.user_id, t.title, t.due_time, r.at
+  select distinct t.id, who.id, t.title, t.due_time, r.at
     from public.tasks t
    cross join lateral unnest(t.reminder_times) as r(at)
-   where not t.deleted and t.status = 'pending'
+   cross join lateral unnest(array[t.user_id, t.assignee_id]) as who(id)
+   where not t.deleted and t.status <> 'complete'
      and cardinality(t.reminder_times) > 0
      and r.at > p_from and r.at <= p_to
-     and exists (select 1 from public.push_devices d where d.user_id = t.user_id and d.tasks);
+     and who.id is not null
+     and exists (select 1 from public.push_devices d where d.user_id = who.id and d.tasks);
 $$;
 revoke execute on function public.due_task_reminders(timestamptz, timestamptz) from public, anon, authenticated;
 grant execute on function public.due_task_reminders(timestamptz, timestamptz) to service_role;
+
+-- A phone registers for the person signed in on it now. If it was still registered to someone
+-- else (a sign-out that never reached the server), that registration goes: otherwise the earlier
+-- account's reminders, with their task names, would keep arriving here.
+create or replace function public.register_push_device(p_kind text, p_token text, p_keys jsonb, p_tz text, p_tasks boolean, p_summaries boolean)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'not signed in' using errcode = '42501';
+  end if;
+  delete from public.push_devices where token = p_token and user_id <> auth.uid();
+  insert into public.push_devices (user_id, kind, token, keys, tz, tasks, summaries)
+  values (auth.uid(), p_kind, p_token, p_keys, left(coalesce(p_tz, 'UTC'), 64), p_tasks, p_summaries)
+  on conflict (token) do update
+    set kind = excluded.kind, keys = excluded.keys, tz = excluded.tz, tasks = excluded.tasks, summaries = excluded.summaries;
+end $$;
+revoke execute on function public.register_push_device(text, text, jsonb, text, boolean, boolean) from public, anon;
+grant execute on function public.register_push_device(text, text, jsonb, text, boolean, boolean) to authenticated;
 
 -- Every minute, the push function sends due task reminders. Reuses the hourly job's address and
 -- secret, so no secret is written here; on a database without that job, nothing is scheduled.
