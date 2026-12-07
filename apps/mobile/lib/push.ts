@@ -66,7 +66,8 @@ export async function disablePush(): Promise<void> {
 
 /** Signing out: forget this phone entirely, so the next person here gets nothing of this account's. */
 export async function forgetPush(): Promise<void> {
-  usePrefs.getState().setPushTasks(false);
+  // pushTasks is reset once signed out (_layout), not here: resetting it now would schedule the
+  // leaving account's reminders on this phone for a moment.
   const t = await token();
   if (t) await PushRepository.unregister(t).catch(() => {});
 }

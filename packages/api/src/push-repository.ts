@@ -17,18 +17,15 @@ export const PushRepository = {
   /** Add or refresh this device (its push address and time zone, and what it wants: task reminders,
    *  the summaries — both unless said otherwise; migration 0028). */
   async register(device: { kind: "expo" | "web"; token: string; keys?: { p256dh: string; auth: string } | null; tz: string; tasks?: boolean; summaries?: boolean }): Promise<void> {
-    const { error } = await supabase.from("push_devices").upsert(
-      {
-        user_id: await userId(),
-        kind: device.kind,
-        token: device.token.slice(0, 1000),
-        keys: device.keys ?? null,
-        tz: device.tz.slice(0, 64),
-        tasks: device.tasks ?? true,
-        summaries: device.summaries ?? true,
-      },
-      { onConflict: "token" },
-    );
+    // An RPC, not an upsert: it also takes the phone back from an account that never signed out here (0028).
+    const { error } = await supabase.rpc("register_push_device", {
+      p_kind: device.kind,
+      p_token: device.token.slice(0, 1000),
+      p_keys: device.keys ?? null,
+      p_tz: device.tz.slice(0, 64),
+      p_tasks: device.tasks ?? true,
+      p_summaries: device.summaries ?? true,
+    });
     if (error) throw error;
   },
 

@@ -125,6 +125,7 @@ function RootNavigator() {
     if (status === "unauthenticated") {
       clearAndroidWidget();
       clearIosWidget();
+      usePrefs.getState().setPushTasks(false);
     }
     if (status !== "unauthenticated" || WIDGET_WINDOW) return;
     // Shared links (/s/…) are public: no sign-in needed to read one.
