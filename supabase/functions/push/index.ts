@@ -46,8 +46,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY");
   const vapidPrivate = Deno.env.get("VAPID_PRIVATE_KEY");
-  const webReady = !!(vapidPublic && vapidPrivate);
-  if (webReady) webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "mailto:noreply@example.com", vapidPublic!, vapidPrivate!);
+  let webReady = !!(vapidPublic && vapidPrivate);
+  // A bad VAPID setting turns off browser pushes only; phones still get theirs.
+  if (webReady) {
+    try {
+      webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "mailto:noreply@example.com", vapidPublic!, vapidPrivate!);
+    } catch {
+      console.error("VAPID settings are invalid (VAPID_SUBJECT must start with mailto: or https:); skipping browser pushes");
+      webReady = false;
+    }
+  }
 
   const body = (await req.json().catch(() => null)) as { tasks?: unknown } | null;
   if (body?.tasks === true) return sendTaskReminders(db, webReady);
