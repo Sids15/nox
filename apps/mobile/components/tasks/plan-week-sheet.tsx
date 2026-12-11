@@ -127,10 +127,11 @@ export function PlanWeekSheet({ visible, onClose }: { visible: boolean; onClose:
               onPress={apply}
               disabled={plan.placed.length === 0}
               accessibilityRole="button"
-              style={(st) => ({ ...pressScale(st), opacity: plan.placed.length ? 1 : 0.5 })}
-              className="bg-accent h-[44px] justify-center rounded-[12px] px-4"
+              accessibilityState={{ disabled: plan.placed.length === 0 }}
+              style={pressScale}
+              className={`h-[44px] justify-center rounded-[12px] px-4 ${plan.placed.length ? "bg-accent" : "bg-chip"}`}
             >
-              <Text className="text-on-accent text-[14px] font-semibold">Schedule {plan.placed.length || ""}</Text>
+              <Text className={`text-[14px] font-semibold ${plan.placed.length ? "text-on-accent" : "text-ink-3"}`}>Schedule {plan.placed.length || ""}</Text>
             </Pressable>
           </View>
         </Pressable>
