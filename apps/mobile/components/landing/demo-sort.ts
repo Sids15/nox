@@ -3,7 +3,7 @@ import type { Task } from "@nox/types";
 import { formatTime12, relativeDayLabel } from "@nox/utils";
 
 /**
- * The landing page's try-it box: decides where a typed thought would go in Nox, the way Talk to Nox
+ * The landing page's try-it box: decides where a typed thought would go in Nox, the way the brain dump
  * files things, without an account or an AI call. Nothing is saved anywhere. Tasks reuse the app's own
  * quick-add parser, so "remind me to pay rent friday 9am" gets the same date and time it would in the app.
  */

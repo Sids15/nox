@@ -14,7 +14,7 @@ import { Appear, Bubble, CheckRow, Filed, Frame, Pill, TAB, useStill } from "./m
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 
-/* ── Talk to Nox: questions answered from your own things ─────────────────────────────────────── */
+/* ── Ask Nox: questions answered from your own things ─────────────────────────────────────── */
 
 const ASK: { q: string; a: string; from?: string; where?: string }[] = [
   { q: "when is the Goa trip again?", a: "12 to 15 March, with Priya, Aarav and Meera. Two things are still open: book the hostel, and reply about the dates.", from: "From your Goa trip space" },

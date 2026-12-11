@@ -26,11 +26,12 @@ enum NoxRoute {
   }
 }
 
-/// "Hey Siri, talk to Nox" — Nox opens on Talk to Nox, already listening.
+/// "Hey Siri, brain dump in Nox" (or the older "talk to Nox") — Nox opens the brain dump, already listening.
+/// The type keeps its old name so shortcuts people already made keep working.
 @available(iOS 16.0, *)
 struct TalkToNoxIntent: AppIntent {
-  static let title: LocalizedStringResource = "Talk to Nox"
-  static let description = IntentDescription("Opens Nox listening, so you can say a task, a note or an idea.")
+  static let title: LocalizedStringResource = "Brain dump"
+  static let description = IntentDescription("Opens the Nox brain dump listening: say everything on your mind and Nox sorts it.")
   static let openAppWhenRun = true
 
   @MainActor
@@ -40,7 +41,7 @@ struct TalkToNoxIntent: AppIntent {
   }
 }
 
-/// "Hey Siri, add to Nox" — Siri asks what, and Nox saves it the way Talk to Nox would.
+/// "Hey Siri, add to Nox" — Siri asks what, and the brain dump saves it straight away.
 @available(iOS 16.0, *)
 struct AddToNoxIntent: AppIntent {
   static let title: LocalizedStringResource = "Add to Nox"
@@ -64,8 +65,8 @@ struct NoxShortcuts: AppShortcutsProvider {
   static var appShortcuts: [AppShortcut] {
     AppShortcut(
       intent: TalkToNoxIntent(),
-      phrases: ["Talk to \(.applicationName)", "Open \(.applicationName) and listen", "Tell \(.applicationName)"],
-      shortTitle: "Talk to Nox",
+      phrases: ["Brain dump in \(.applicationName)", "Talk to \(.applicationName)", "Open \(.applicationName) and listen", "Tell \(.applicationName)"],
+      shortTitle: "Brain dump",
       systemImageName: "mic.fill"
     )
     AppShortcut(

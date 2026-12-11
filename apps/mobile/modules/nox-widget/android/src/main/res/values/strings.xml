@@ -1,5 +1,5 @@
 <resources>
   <string name="nox_widget_label">Nox</string>
   <string name="nox_widget_description">Today\'s tasks, what\'s next and your spaces, at a glance.</string>
-  <string name="nox_widget_talk">Talk to Nox</string>
+  <string name="nox_widget_talk">Brain dump</string>
 </resources>

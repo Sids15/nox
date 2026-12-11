@@ -136,7 +136,7 @@ export function Appear({ children, still }: { children: ReactNode; still: boolea
 }
 
 /**
- * The hero, and it works: tick tasks off, or type anything into Talk to Nox and watch it filed —
+ * The hero, and it works: tick tasks off, or type anything into the brain dump and watch it filed —
  * a task lands in Today with its time, ideas, notes and links go to their place, with Undo. Sorting
  * happens in the page (demo-sort.ts); nothing is saved or sent. On arrival a sentence types itself
  * once to show the idea; the moment the visitor touches the box, it stops and hands over.
@@ -263,7 +263,7 @@ export function HeroMock({ wide }: { wide: boolean }) {
     >
       <View className="mb-auto flex-row items-center gap-2 pb-2">
         <Sparkles size={16} color={c.accent} strokeWidth={2.2} />
-        <Text className="text-ink text-[14px] font-semibold">Talk to Nox</Text>
+        <Text className="text-ink text-[14px] font-semibold">Brain dump</Text>
       </View>
       {msgs.slice(wide ? -4 : -2).map((m) => (
         <Appear key={m.id} still={still || m.id < 100}>
@@ -309,7 +309,7 @@ export function HeroMock({ wide }: { wide: boolean }) {
           onSubmitEditing={() => send(draft)}
           placeholder="Say or type anything…"
           placeholderTextColor={c.ink3}
-          accessibilityLabel="Try Talk to Nox: type a task, idea, note or link"
+          accessibilityLabel="Try the brain dump: type a task, idea, note or link"
           returnKeyType="send"
           maxLength={140}
           className="text-ink h-[36px] flex-1 text-[16px]"

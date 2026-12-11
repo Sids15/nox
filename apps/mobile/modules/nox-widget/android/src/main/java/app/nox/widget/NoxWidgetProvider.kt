@@ -17,7 +17,7 @@ import java.util.Locale
 /**
  * Nox's home-screen widget. Draws the snapshot the app last stored (see NoxWidgetModule): the
  * sections the user picked in Settings → Widget, in their order. Tapping a task, note or space opens
- * it in the app through its nox:// link; the mic opens Talk to Nox already listening; tapping
+ * it in the app through its nox:// link; the mic opens the brain dump already listening; tapping
  * anywhere else opens the app.
  */
 class NoxWidgetProvider : AppWidgetProvider() {

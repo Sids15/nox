@@ -25,7 +25,7 @@
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:textSize="12sp" />
-    <!-- Talk to Nox: opens the assistant already listening. -->
+    <!-- Brain dump: opens it already listening. -->
     <ImageView
       android:id="@+id/widget_mic"
       android:layout_width="30dp"

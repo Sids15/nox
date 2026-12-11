@@ -159,7 +159,7 @@ struct NoxWidgetView: View {
         Image(systemName: "mic.fill").font(.system(size: 20, weight: .semibold))
       }
       .widgetURL(talkURL)
-      .accessibilityLabel("Talk to Nox")
+      .accessibilityLabel("Brain dump")
     case .accessoryRectangular:
       let list = rows(from: entry.snapshot, today: dayKey(entry.date)).filter { $0.style == .item || $0.style == .accent }
       VStack(alignment: .leading, spacing: 1) {
@@ -183,7 +183,7 @@ struct NoxWidgetView: View {
           Text(entry.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated)).font(.system(size: 12)).foregroundStyle(ink3)
         }
         Spacer(minLength: 4)
-        // The mic: straight into Talk to Nox, already listening.
+        // The mic: straight into the brain dump, already listening.
         Link(destination: talkURL) {
           Image(systemName: "mic.fill")
             .font(.system(size: 13, weight: .semibold))
@@ -191,14 +191,14 @@ struct NoxWidgetView: View {
             .frame(width: 28, height: 28)
             .background(Circle().fill(accent))
         }
-        .accessibilityLabel("Talk to Nox")
+        .accessibilityLabel("Brain dump")
       }
       .padding(.bottom, 6)
       ForEach(list) { r in rowView(r) }
       Spacer(minLength: 0)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    // A small widget has one tap target: Talk to Nox.
+    // A small widget has one tap target: the brain dump.
     .widgetURL(family == .systemSmall ? talkURL : nil)
   }
 
@@ -254,7 +254,7 @@ struct NoxHomeWidget: Widget {
       NoxBackground(entry: entry)
     }
     .configurationDisplayName("Nox")
-    .description("Today's tasks and what's next, with a mic to talk to Nox.")
+    .description("Today's tasks and what's next, with a mic for a brain dump.")
     .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular])
   }
 }
@@ -267,10 +267,10 @@ struct NoxTalkControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
     StaticControlConfiguration(kind: Self.kind) {
       ControlWidgetButton(action: TalkToNoxIntent()) {
-        Label("Talk to Nox", systemImage: "mic.fill")
+        Label("Brain dump", systemImage: "mic.fill")
       }
     }
-    .displayName("Talk to Nox")
+    .displayName("Nox brain dump")
     .description("Opens Nox listening.")
   }
 }
