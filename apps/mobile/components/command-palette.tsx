@@ -2,7 +2,7 @@ import { useFolders, useIdeas, useNotes, useResources, useTasks, useThemeColors,
 import { capitalize, formatTime12, relativeDayLabel, todayKey } from "@nox/utils";
 import { useRouter } from "expo-router";
 import { AiRepository } from "@nox/api";
-import { AudioLines, Bookmark, ChartColumn, Gem, CornerDownLeft, FileText, Inbox, Lightbulb, Mic, Timer, Search, Settings2, Sparkles, SquareCheckBig, type LucideIcon } from "lucide-react-native";
+import { Bookmark, CalendarClock, ChartColumn, Gem, CornerDownLeft, FileText, Inbox, Lightbulb, Mic, Timer, Search, Settings2, Sparkles, SquareCheckBig, type LucideIcon } from "lucide-react-native";
 import { vars } from "nativewind";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -40,9 +40,9 @@ const PAGES: Hit[] = [
   { key: "go:ideas", title: "Ideas", detail: "The board, raw to complete", type: "Go to", icon: Lightbulb, route: "/(tabs)" },
   { key: "go:resources", title: "Saved", detail: "Links, videos, pictures, snippets", type: "Go to", icon: Bookmark, route: "/(tabs)/resources" },
   { key: "go:inbox", title: "Inbox", detail: "What you captured, to sort", type: "Go to", icon: Inbox, route: "/inbox" },
-  { key: "go:assistant", title: "Talk to Nox", detail: "Say it; it's saved as a task, note, idea or link", type: "Go to", icon: AudioLines, route: "/assistant" },
   { key: "go:pro", title: "Nox Pro", detail: "What's free, what Pro adds", type: "Go to", icon: Gem, route: "/pro" },
-  { key: "go:dump", title: "Brain dump", detail: "Say everything on your mind; get tasks", type: "Go to", icon: Mic, route: "/dump" },
+  { key: "go:dump", title: "Brain dump", detail: "Say everything on your mind; Nox sorts it into tasks, ideas and notes", type: "Go to", icon: Mic, route: "/dump" },
+  { key: "go:plan-tomorrow", title: "Plan tomorrow", detail: "Nox AI lays out tomorrow around your calendar", type: "Go to", icon: CalendarClock, route: "/plan-tomorrow" },
   { key: "go:focus", title: "Focus", detail: "A timer on one task; the time is logged", type: "Go to", icon: Timer, route: "/focus" },
   { key: "go:insights", title: "Your progress", detail: "Tasks done, focus time, streaks", type: "Go to", icon: ChartColumn, route: "/account" },
   { key: "go:settings", title: "Settings", detail: "Appearance, calendar, notifications", type: "Go to", icon: Settings2, route: "/settings" },

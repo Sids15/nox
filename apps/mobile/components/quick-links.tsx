@@ -1,6 +1,6 @@
 import { inboxItems, useThemeColors } from "@nox/features";
 import { router } from "expo-router";
-import { AudioLines, CalendarClock, Inbox, Mic, Sparkles, Timer, type LucideIcon } from "lucide-react-native";
+import { CalendarClock, Inbox, Mic, Sparkles, Timer, type LucideIcon } from "lucide-react-native";
 import { useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { usePages } from "./brain/pages";
@@ -56,8 +56,8 @@ export function QuickLinks({ brief }: { brief?: { onPress: () => void; busy: boo
             <Text className="text-accent text-[14px] font-semibold">Brief me</Text>
           </Pressable>
         ) : null}
-        {chip("Talk to Nox", AudioLines, () => router.push("/assistant"))}
         {chip("Brain dump", Mic, () => router.push("/dump"))}
+        {chip("Plan tomorrow", Sparkles, () => router.push("/plan-tomorrow"))}
         {chip(
           "Inbox",
           Inbox,

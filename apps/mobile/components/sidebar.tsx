@@ -2,7 +2,7 @@ import { inboxItems, useMemberships, useIdeas, useNotes, usePrefs, useResources,
 import { LinearGradient } from "expo-linear-gradient";
 import { useIsFocused } from "@react-navigation/native";
 import { usePathname, useRouter } from "expo-router";
-import { AudioLines, Users, Bookmark, FileText, Inbox, Layers, Mic, Timer, Lightbulb, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, SquareCheckBig, type LucideIcon } from "lucide-react-native";
+import { CalendarClock, Users, Bookmark, FileText, Inbox, Layers, Mic, Timer, Lightbulb, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, SquareCheckBig, type LucideIcon } from "lucide-react-native";
 import { formatTime12, toDateKey } from "@nox/utils";
 import { TABULAR } from "./menu";
 import { useEffect, useRef, useState } from "react";
@@ -122,8 +122,8 @@ export function Sidebar() {
   // Plan: the pages around your tasks (Inbox first: what still needs sorting).
   const tools: NavItem[] = [
     { label: "Inbox", icon: Inbox, path: "/inbox", count: inboxItems({ tasks, notes, ideas, resources }).length },
-    { label: "Talk to Nox", icon: AudioLines, path: "/assistant", count: 0 },
     { label: "Brain dump", icon: Mic, path: "/dump", count: 0 },
+    { label: "Plan tomorrow", icon: CalendarClock, path: "/plan-tomorrow", count: 0 },
     { label: "Focus", icon: Timer, path: "/focus", count: 0 },
     // A dot once a week has passed since the last review.
   ];

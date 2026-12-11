@@ -41,7 +41,7 @@ export default function PrivacyScreen() {
         {
           heading: "Speaking to Nox",
           body: [
-            "When you tap a mic to dictate (Talk to Nox, the brain dump, a task or a note), your words are turned into text by your device's own speech recognition — Apple's on iPhone, iPad and Safari, Google's on Android and Chrome. Where your phone can do it on the device, Nox asks it to, and the audio never leaves the phone; otherwise that service transcribes it under its own privacy terms. Nox receives only the text, and never records or keeps the audio. If you use Siri (\"Add to Nox\"), Siri turns your words into text under Apple's privacy terms and hands Nox only the text. Voice notes you choose to record are different: they're saved with the note.",
+            "When you tap a mic to dictate (the brain dump, a task or a note), your words are turned into text by your device's own speech recognition — Apple's on iPhone, iPad and Safari, Google's on Android and Chrome. Where your phone can do it on the device, Nox asks it to, and the audio never leaves the phone; otherwise that service transcribes it under its own privacy terms. Nox receives only the text, and never records or keeps the audio. If you use Siri (\"Add to Nox\"), Siri turns your words into text under Apple's privacy terms and hands Nox only the text. Voice notes you choose to record are different: they're saved with the note.",
           ],
         },
         {

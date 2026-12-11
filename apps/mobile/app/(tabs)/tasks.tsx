@@ -307,7 +307,7 @@ export default function TasksScreen() {
   const newTaskDialog = (
     <>
       <PlanWeekSheet visible={planning} onClose={() => setPlanning(false)} />
-      <WhatNowSheet visible={whatNow} onClose={() => setWhatNow(false)} />
+      {whatNow ? <WhatNowSheet visible onClose={() => setWhatNow(false)} /> : null}
       <NewTaskDialog visible={composing} initialDate={focus} initialTime={composeTime} onClose={() => setComposing(false)} />
     </>
   );

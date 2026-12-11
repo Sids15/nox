@@ -36,7 +36,7 @@ export interface AssistantResult {
   undone?: boolean;
 }
 
-interface Item {
+export interface AssistantItem {
   kind: AssistantKind;
   title: string;
   /** From the AI: the words to read the day and time from (they beat its own guess). */
@@ -97,7 +97,7 @@ export function useAssistant() {
     return [...tasks, ...rankContext(question, rest, MAX_CONTEXT - tasks.length, MAX_CHARS)];
   };
 
-  const save = async (it: Item, key: string, said: string): Promise<AssistantResult> => {
+  const save = async (it: AssistantItem, key: string, said: string): Promise<AssistantResult> => {
     const today = todayKey();
     if (it.kind === "question") {
       if (!aiOn) return { key, kind: "question", title: it.title, error: "Turn on Nox AI in Settings to ask questions." };
@@ -162,7 +162,7 @@ export function useAssistant() {
     setBusy(true);
     try {
       const routed = routeUtterance(said);
-      let items: Item[] = routed.items.map((r) => ({ kind: r.kind, title: r.text }));
+      let items: AssistantItem[] = routed.items.map((r) => ({ kind: r.kind, title: r.text }));
       if (routed.unsure && aiOn) {
         const ai = await classify.run(said, todayKey());
         if (ai?.items.length) items = ai.items.map((i) => ({ ...i, words: ai.items.length === 1 ? said : i.title, body: i.body ?? undefined, url: i.url ?? undefined }));
@@ -184,5 +184,5 @@ export function useAssistant() {
     else if (r.kind === "link") delResource.mutate(r.id);
   };
 
-  return { run, undo, busy: busy || classify.busy || ask.busy, error: classify.error };
+  return { run, save, undo, busy: busy || classify.busy || ask.busy, error: classify.error };
 }

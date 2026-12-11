@@ -1,7 +1,7 @@
 import { SheetModal } from "./sheet-modal";
 import { inboxItems, useThemeColors, useThemeVars } from "@nox/features";
 import { router } from "expo-router";
-import { AudioLines, CalendarClock, ChevronRight, Inbox, Mic, Timer, type LucideIcon } from "lucide-react-native";
+import { CalendarClock, ChevronRight, Inbox, Mic, Sparkles, Timer, type LucideIcon } from "lucide-react-native";
 import { vars } from "nativewind";
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -17,7 +17,7 @@ export function useInboxCount(): number {
 }
 
 /**
- * Phones: the pages around your tasks — Inbox, Brain dump, Plan my week, Focus — as four big tiles in
+ * Phones: the pages around your tasks — Brain dump, then Inbox, Plan tomorrow, Plan my week, Focus — in
  * a sheet from the bottom. Opened by the labelled Plan tab in the tab bar, so it's found by looking
  * where people look for places to go. Desktop has these in the sidebar.
  */
@@ -69,21 +69,21 @@ export function PlanSheet({ visible, onClose }: { visible: boolean; onClose: () 
           >
             <View className="bg-ink-3 mb-3 h-1 w-9 self-center rounded-full opacity-40" />
             <Text className="text-ink mb-3 px-1 font-serif text-[20px] font-bold">Plan & focus</Text>
-            {/* The assistant leads: the quickest way to put anything into Nox. */}
+            {/* The brain dump leads: the quickest way to put anything into Nox. */}
             <Pressable
-              onPress={() => go("/assistant")}
+              onPress={() => go("/dump")}
               accessibilityRole="button"
-              accessibilityLabel="Talk to Nox: say it, and it's saved as a task, note, idea or link"
+              accessibilityLabel="Brain dump: say everything on your mind, and Nox sorts it"
               style={pressScale}
               className="bg-accent mb-2.5 flex-row items-center gap-3 rounded-[16px] px-4 py-3.5"
             >
               <View className="h-10 w-10 items-center justify-center rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.18)" }}>
-                <AudioLines size={20} color={c.onAccent} strokeWidth={2} />
+                <Mic size={20} color={c.onAccent} strokeWidth={2} />
               </View>
               <View className="flex-1">
-                <Text className="text-on-accent text-[16px] font-semibold">Talk to Nox</Text>
+                <Text className="text-on-accent text-[16px] font-semibold">Brain dump</Text>
                 <Text className="text-on-accent text-[13px]" style={{ opacity: 0.85 }}>
-                  “Note this…”, “remind me to…”, or ask
+                  Say it all; Nox sorts it into tasks and ideas
                 </Text>
               </View>
               <ChevronRight size={18} color={c.onAccent} strokeWidth={2} />
@@ -91,7 +91,7 @@ export function PlanSheet({ visible, onClose }: { visible: boolean; onClose: () 
             <View className="gap-2.5">
               <View className="flex-row gap-2.5">
                 {tile("Inbox", "Sort what came in", Inbox, () => go("/inbox"), inbox)}
-                {tile("Brain dump", "Speak, get tasks", Mic, () => go("/dump"))}
+                {tile("Plan tomorrow", "Nox AI lays it out", Sparkles, () => go("/plan-tomorrow"))}
               </View>
               <View className="flex-row gap-2.5">
                 {tile("Plan my week", "Schedule your week", CalendarClock, () => {
