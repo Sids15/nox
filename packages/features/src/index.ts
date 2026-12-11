@@ -118,6 +118,8 @@ export { focusKeys, useFocusSessions, useLogFocus } from "./focus/use-focus";
 export { doneDay, insights, lastSevenDays, spaceLabel, type Insights } from "./insights/stats";
 export { IMPORT_LIMIT, detectFormat, parseCsv, parseDate, parseImport, type ImportFormat, type ImportResult, type ImportedTask } from "./import/parse";
 export { DUMP_LIMIT, brainDumpTasks, splitBrainDump, type DumpTask } from "./tasks/brain-dump";
+export { pickNow, type NowPick } from "./tasks/what-now";
+export { CHASE_AFTER_DAYS, chaseAt, chaseMessage, waitingFor } from "./tasks/waiting";
 export { duplicateSpace, type SpaceCopy } from "./spaces/duplicate";
 export { gcalKeys, useGcalStatus, useGoogleEvents } from "./gcal/use-gcal";
 export { busyByDay, eventsByDay, type DayEvent } from "./gcal/busy";

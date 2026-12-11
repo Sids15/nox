@@ -10,7 +10,7 @@ import {
 import type { Task } from "@nox/types";
 import { addDays, capitalize, dayOfWeek, relativeDayLabel, todayKey } from "@nox/utils";
 import { useRouter } from "expo-router";
-import { CalendarClock, CalendarDays, ChevronDown, ChevronRight, List, ListChecks, ListFilter, Plus, X } from "lucide-react-native";
+import { CalendarClock, CalendarDays, ChevronDown, ChevronRight, List, ListChecks, ListFilter, Plus, Target, X } from "lucide-react-native";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { ResizablePane } from "../../components/resizable-pane";
@@ -22,6 +22,7 @@ import { MenuDivider, MenuLabel, MenuRow, pressScale, TABULAR } from "../../comp
 import { Popover } from "../../components/popover";
 import { ProfileAvatar } from "../../components/profile-avatar";
 import { PlanWeekSheet } from "../../components/tasks/plan-week-sheet";
+import { WhatNowSheet } from "../../components/tasks/what-now-sheet";
 import { ListSkeleton } from "../../components/skeleton";
 import { NewTaskDialog } from "../../components/tasks/new-task-dialog";
 import { TaskCalendar } from "../../components/tasks/task-calendar";
@@ -191,6 +192,7 @@ export default function TasksScreen() {
   const [filters, setFilters] = useState<TaskFilters>(DEFAULT_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [planning, setPlanning] = useState(false);
+  const [whatNow, setWhatNow] = useState(false);
   const filterRef = useRef<View>(null);
   const [upcomingOpen, setUpcomingOpen] = useState(false);
   const [doneOpen, setDoneOpen] = useState(false);
@@ -305,6 +307,7 @@ export default function TasksScreen() {
   const newTaskDialog = (
     <>
       <PlanWeekSheet visible={planning} onClose={() => setPlanning(false)} />
+      <WhatNowSheet visible={whatNow} onClose={() => setWhatNow(false)} />
       <NewTaskDialog visible={composing} initialDate={focus} initialTime={composeTime} onClose={() => setComposing(false)} />
     </>
   );
@@ -433,6 +436,18 @@ export default function TasksScreen() {
             </Pressable>
           </View>
           )}
+          {focus === today ? (
+            <Pressable hitSlop={8}
+              onPress={() => setWhatNow(true)}
+              accessibilityRole="button"
+              accessibilityLabel="What should I do now?"
+              style={pressScale}
+              className={`hover:bg-chip active:bg-chip h-[34px] flex-row items-center justify-center gap-1.5 rounded-[10px] ${isDesktop && !tight ? "px-2.5" : "w-[34px]"}`}
+            >
+              <Target size={16} color={c.ink2} strokeWidth={2} />
+              {isDesktop && !tight && <Text className="text-ink-2 text-[13px] font-semibold">Do now</Text>}
+            </Pressable>
+          ) : null}
           {isDesktop ? (
             <Pressable
               onPress={() => setPlanning(true)}
