@@ -49,6 +49,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/with-android-shortcuts",
       ["expo-secure-store", { "faceIDPermission": false }],
       [
         "expo-image-picker",
