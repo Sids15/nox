@@ -54,6 +54,10 @@ export const aiExtract = z.object({
 });
 export type AiExtract = z.infer<typeof aiExtract>;
 
+/** What a screenshot asks the user to do. */
+export const aiScreenshot = z.object({ tasks: keepValid(aiTaskDraft, 20) });
+export type AiScreenshot = z.infer<typeof aiScreenshot>;
+
 export const aiDayPlan = z.object({
   summary: text(300).catch(""),
   slots: keepValid(

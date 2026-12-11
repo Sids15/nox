@@ -22,6 +22,8 @@ import {
   type AiTaskDraft,
   aiAssistant,
   type AiAssistant,
+  aiScreenshot,
+  type AiScreenshot,
 } from "@nox/types";
 
 /** An AI request that failed, with copy fit to show the user as-is. */
@@ -86,6 +88,11 @@ export const AiRepository = {
 
   extractItems(text: string, today: string, knownTags: string[]): Promise<AiExtract> {
     return run("extract_items", { text, today, weekday: weekdayOf(today), knownTags }, aiExtract);
+  },
+
+  /** The tasks in a picture: base64 JPEG, PNG or WebP, at most about 2 MB. */
+  readScreenshot(image: string, mime: string, today: string): Promise<AiScreenshot> {
+    return run("read_screenshot", { image, mime, today, weekday: weekdayOf(today) }, aiScreenshot);
   },
 
   planDay(input: {
