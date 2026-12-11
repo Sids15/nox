@@ -54,6 +54,23 @@ export const aiExtract = z.object({
 });
 export type AiExtract = z.infer<typeof aiExtract>;
 
+/** A brain dump sorted into tasks, analysed ideas with next steps, notes, links and questions. */
+export const aiBrainDumpItem = z.object({
+  kind: z.enum(["task", "idea", "note", "link", "question"]),
+  title: text(200).pipe(z.string().min(1)),
+  date: lenient(dateKey),
+  time: lenient(time),
+  duration_minutes: lenient(z.number().int().min(5).max(1440)),
+  priority: lenient(z.enum(taskPriorityLevels)),
+  notes: optText(4000),
+  url: optText(2000),
+  analysis: optText(1200),
+  steps: keepValid(aiTaskDraft, 8),
+});
+export type AiBrainDumpItem = z.infer<typeof aiBrainDumpItem>;
+export const aiBrainDump = z.object({ items: keepValid(aiBrainDumpItem, 30) });
+export type AiBrainDump = z.infer<typeof aiBrainDump>;
+
 /** What a screenshot asks the user to do. */
 export const aiScreenshot = z.object({ tasks: keepValid(aiTaskDraft, 20) });
 export type AiScreenshot = z.infer<typeof aiScreenshot>;

@@ -258,6 +258,47 @@ const ACTIONS: Record<string, Action> = {
     prompt: (i) => data({ today: i.today, question: i.question, context: i.context }),
   },
 
+  brain_dump: {
+    system:
+      "You sort a brain dump: a messy, spoken or typed rush of everything on someone's mind. Split it " +
+      "into separate items, one per distinct thing, never merging two and never inventing one. Each " +
+      "item is one of:\n" +
+      "- task: one concrete thing to do. `title` is a short imperative in their words (\"Call mum\"), " +
+      "without the date or time words. Resolve days against `today`; give `time` only when said. Give " +
+      "`duration_minutes` when you can estimate it sensibly. Put useful extra detail in `notes`.\n" +
+      "- idea: something to explore or maybe build, not yet a to-do (\"maybe start a podcast\", \"app " +
+      "idea: …\", \"what if we…\"). Think it through: `analysis` is 2–3 plain sentences — what it " +
+      "really is, why it could work, and the riskiest assumption to check first. `steps` are 3–6 " +
+      "concrete next actions in order, starting with research and validation before any building " +
+      "(e.g. \"Look at 5 similar podcasts and what they do well\", \"Ask 3 friends if they'd " +
+      "listen\", then \"Record a 10-minute pilot\"). Each step is a short imperative with a " +
+      "`duration_minutes` estimate. Date steps only if they gave a deadline, spread out before it.\n" +
+      "- note: information to keep, not an action (a code, a fact, a thought); `notes` holds the full text.\n" +
+      "- link: a web address; put it in `url`.\n" +
+      "- question: they're asking about their own tasks or notes; `title` is the question.\n" +
+      "Keep their wording. Leave out fields the dump doesn't support. " + RULES,
+    schema: obj({
+      items: arr(
+        obj(
+          {
+            kind: { type: "string", enum: ["task", "idea", "note", "link", "question"] },
+            title: str(),
+            date: str("YYYY-MM-DD"),
+            time: str("HH:MM 24-hour"),
+            duration_minutes: int(),
+            priority,
+            notes: str(),
+            url: str(),
+            analysis: str("Ideas only"),
+            steps: arr(taskDraft),
+          },
+          ["kind", "title"],
+        ),
+      ),
+    }),
+    prompt: (i) => data({ today: i.today, weekday: i.weekday, dump: i.text }),
+  },
+
   read_screenshot: {
     image: true,
     system:

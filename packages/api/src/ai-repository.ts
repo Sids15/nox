@@ -24,6 +24,8 @@ import {
   type AiAssistant,
   aiScreenshot,
   type AiScreenshot,
+  aiBrainDump,
+  type AiBrainDump,
 } from "@nox/types";
 
 /** An AI request that failed, with copy fit to show the user as-is. */
@@ -88,6 +90,11 @@ export const AiRepository = {
 
   extractItems(text: string, today: string, knownTags: string[]): Promise<AiExtract> {
     return run("extract_items", { text, today, weekday: weekdayOf(today), knownTags }, aiExtract);
+  },
+
+  /** A brain dump sorted: tasks, ideas (analysed, with next steps), notes, links and questions. */
+  brainDump(text: string, today: string): Promise<AiBrainDump> {
+    return run("brain_dump", { text, today, weekday: weekdayOf(today) }, aiBrainDump);
   },
 
   /** The tasks in a picture: base64 JPEG, PNG or WebP, at most about 2 MB. */
