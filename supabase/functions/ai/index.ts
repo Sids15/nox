@@ -131,8 +131,13 @@ const ACTIONS: Record<string, Action> = {
   parse_task: {
     system:
       "You turn one sentence into a to-do item for a personal planner. Resolve relative dates against " +
-      "`today` (e.g. 'thursday' = the next Thursday on or after today). Leave out fields the sentence " +
-      "doesn't give. Priority defaults to medium unless urgency is expressed. " + RULES,
+      "`today` (e.g. 'thursday' = the next Thursday on or after today; 'tmrw' = tomorrow; 'eod' = today " +
+      "18:00; 'this weekend' = the coming Saturday). Words for a part of the day set a time only when " +
+      "said: morning 09:00, noon 12:00, afternoon 15:00, evening 18:00, tonight 20:00. The title is the " +
+      "action in their words, without the date, time or urgency words. Estimate `duration_minutes` " +
+      "only when the task makes it obvious (a call ≈ 15, a meeting ≈ 60). Priority is high for " +
+      "'urgent', 'asap', 'important' or '!', low for 'someday' or 'if I get time', else medium. Leave " +
+      "out fields the sentence doesn't give. " + RULES,
     schema: taskDraft,
     prompt: (i) => data({ today: i.today, weekday: i.weekday, sentence: i.text }),
   },
@@ -167,7 +172,8 @@ const ACTIONS: Record<string, Action> = {
   extract_items: {
     system:
       "You read a voice memo transcript or a rough note and pull out: a 1–3 sentence summary, the " +
-      "concrete to-dos it mentions (only real actions, phrased as short imperatives), and up to 4 " +
+      "concrete to-dos it mentions (only real actions, phrased as short imperatives in their words, one " +
+      "per distinct action, with a `duration_minutes` estimate when obvious), and up to 4 " +
       "topic tags (lower-case, prefer the user's existing tags). Dates are relative to `today`. " + RULES,
     schema: obj({ summary: str(), tasks: arr(taskDraft), tags: arr(str()) }),
     prompt: (i) => data({ today: i.today, weekday: i.weekday, existing_tags: i.knownTags, text: i.text }),
@@ -180,7 +186,11 @@ const ACTIONS: Record<string, Action> = {
       "`minutes` (default 30 if missing). Put overdue, due-today and high-priority work first; put " +
       "demanding work earlier in the day and group quick tasks together; leave short breaks between " +
       "long blocks. If not everything fits, leave the least important out and say why. Give each " +
-      "placement a reason of at most 8 words. `start` is HH:MM 24-hour. Use only ids from `tasks`. " + RULES,
+      "placement a reason of at most 8 words. `start` is HH:MM 24-hour. Use only ids from `tasks`. " +
+      "When a task has no `minutes`, estimate a realistic length from its title (a call 15, an email " +
+      "10, writing or studying 60–90) instead of 30 for everything. Put focused, hard work in the " +
+      "first hours, and calls, errands and admin after midday. Leave about 10 minutes between blocks. " +
+      "`summary` names the one task to start with and why, in one sentence. " + RULES,
     schema: obj({
       summary: str("One sentence describing the plan"),
       slots: arr(obj({ id: str(), start: str(), minutes: int(), reason: str() })),
@@ -201,7 +211,10 @@ const ACTIONS: Record<string, Action> = {
   breakdown_task: {
     system:
       "You split one task into 2–7 small, concrete subtasks in the order they'd be done, each with a " +
-      "realistic estimate in minutes (5–240). " + RULES,
+      "realistic estimate in minutes (5–240). Each starts with a verb and is clear enough to start " +
+      "without thinking. The first is the smallest useful start (15 minutes or less). If the task " +
+      "involves something unknown, start by finding it out (\"Look up…\", \"Ask…\"). Use `notes` for " +
+      "context; don't invent facts about the user. " + RULES,
     schema: obj({ subtasks: arr(obj({ title: str(), minutes: int() })) }),
     prompt: (i) => data({ task: i.title, notes: i.notes }),
   },
@@ -226,10 +239,12 @@ const ACTIONS: Record<string, Action> = {
 
   idea_coach: {
     system:
-      "You coach the user on one idea. Its `status` is one of raw → exploring → validating → complete. " +
-      "Give up to 4 sharp questions that would move it to the next stage, up to 4 concrete next steps " +
-      "(small enough to do this week), a one-line verdict on what's strongest or weakest about it, and " +
-      "the ids of up to 3 `other_ideas` that are genuinely related (empty if none). " + RULES,
+      "You coach the user on one idea, like an honest, practical mentor. Its `status` is one of raw → " +
+      "exploring → validating → complete. `verdict` is one line: what's strongest about it and the " +
+      "riskiest assumption it rests on. `questions`: up to 4 sharp questions that test that assumption " +
+      "and would move it to the next stage. `next_steps`: up to 4 concrete actions, small enough for " +
+      "this week, cheapest check first (research, ask real people, a rough test) before any building. " +
+      "`related`: the ids of up to 3 `other_ideas` that are genuinely related (empty if none). " + RULES,
     schema: obj({
       verdict: str(),
       questions: arr(str()),
@@ -251,7 +266,9 @@ const ACTIONS: Record<string, Action> = {
   ask: {
     system:
       "You answer the user's question using only the items in `context` (their own notes, ideas, " +
-      "resources and tasks). Be concise. If the context doesn't contain the answer, say so plainly. " +
+      "resources and tasks). Answer first, in a sentence or a short list, then any detail. Say dates " +
+      "relative to `today` (\"tomorrow\", \"Friday\"). Be concise. If the context doesn't contain " +
+      "the answer, say so plainly and say what they could add. " +
       "When asked for suggestions or new ideas, base them on the style and topics in `context`. " +
       "List the ids of the items you used in `sources`. " + RULES,
     schema: obj({ answer: str(), sources: arr(str()) }),
@@ -320,7 +337,8 @@ const ACTIONS: Record<string, Action> = {
       "You write a short, warm, practical briefing for a personal planner. `kind` is 'daily' (what's " +
       "on today, what slipped, the one thing to start with) or 'weekly' (what got done, what keeps " +
       "slipping, one suggestion for next week). 3–6 short lines starting with '• ', plain text, no " +
-      "headings, no fluff. Use only the data given. " + RULES,
+      "headings, no fluff. The first line is the single most important thing. Name tasks by their " +
+      "titles and say times plainly. Use only the data given. " + RULES,
     schema: obj({ text: str() }),
     prompt: (i) => data({ kind: i.kind, today: i.today, weekday: i.weekday, data: i.data }),
   },
