@@ -83,16 +83,16 @@ export default function BrainDumpScreen() {
     priority: d.priority ?? "medium",
   });
 
-  const read = async (input = text) => {
+  /** Reads the dump into the review list, and returns that list (empty if there was nothing). */
+  const read = async (input = text): Promise<Row[]> => {
     const t = input.trim();
-    if (!t) return;
+    if (!t) return [];
     if (dictation.listening) dictation.stop();
     setNote(null);
     if (aiOn) {
       const res = await sort.run(t.slice(0, 6000), today);
       if (res && res.items.length > 0) {
-        setRows(
-          toRows(
+        const found = toRows(
             res.items.map((it) => ({
               ...draftRow(it),
               kind: it.kind,
@@ -101,13 +101,15 @@ export default function BrainDumpScreen() {
               analysis: it.kind === "idea" ? (it.analysis ?? null) : null,
               steps: it.kind === "idea" ? it.steps.map((st) => ({ ...draftRow(st), keep: true })) : [],
             })),
-          ),
         );
-        return;
+        setRows(found);
+        return found;
       }
       if (!res) setNote("Nox AI couldn't read it, so it was split by sentence instead.");
     }
-    setRows(toRows(brainDumpTasks(t, today)));
+    const found = toRows(brainDumpTasks(t, today));
+    setRows(found);
+    return found;
   };
 
   const readPicture = async (shot: Screenshot) => {
@@ -145,7 +147,7 @@ export default function BrainDumpScreen() {
       const t = raw.trim().slice(0, 6000);
       setText(t);
       // Siri's "Add to Nox" is the user's own words: read them now. A link (anyone can send one) only fills the box.
-      if (takeTrusted(raw)) void read(t);
+      if (takeTrusted(raw)) void readAndSave(t);
       return;
     }
     if (params.listen === "1" && dictation.supported) dictation.start();
@@ -164,7 +166,8 @@ export default function BrainDumpScreen() {
   const addCount = kept.reduce((n, r) => n + 1 + (r.kind === "idea" ? keptSteps(r).length : 0), 0);
   const onlyTasks = kept.every((r) => r.kind === "task");
 
-  const add = () => {
+  /** Adds the ticked rows (or `list`), then goes back to Tasks unless `stay`. */
+  const add = (list: Row[] = kept, stay = false) => {
     const now = Date.now();
     const task = (t: { title: string; date: string | null; time: string | null; minutes: number | null; priority: DumpTask["priority"] }, notes: string | null, remindAt: Date | null) =>
       createTask.create({
@@ -182,7 +185,7 @@ export default function BrainDumpScreen() {
         // No day and no space yet: it waits in the Inbox to be sorted.
         ...(!spaceId && !t.date ? { inbox: true } : {}),
       });
-    for (const r of kept) {
+    for (const r of list) {
       if (r.kind === "task") task(r, r.notes ?? null, r.remind && r.date && r.time ? localDate(r.date, r.time) : null);
       else if (r.kind === "idea") {
         const steps = keptSteps(r);
@@ -203,7 +206,23 @@ export default function BrainDumpScreen() {
         steps.forEach((st, i) => task({ ...st, priority: r.priority }, `Step ${i + 1} for the idea “${r.title.trim()}”`, null));
       } else void assistant.save({ kind: r.kind, title: r.title.trim(), body: r.notes ?? undefined, url: r.url ?? undefined }, r.key, r.title);
     }
-    goBack("/tasks");
+    if (!stay) goBack("/tasks");
+  };
+
+  /**
+   * Siri's "Add to Nox": the user's own words, so everything found is saved straight away, as Talk to
+   * Nox did. A question stays on screen to be asked; otherwise it steps back to Tasks.
+   */
+  const readAndSave = async (t: string) => {
+    const found = await read(t);
+    const saving = found.filter((r) => r.kind !== "question" && r.title.trim());
+    const questions = found.filter((r) => r.kind === "question");
+    if (saving.length === 0) return;
+    add(saving, questions.length > 0);
+    if (questions.length > 0) {
+      setRows(questions);
+      setNote(`Saved ${plural(saving.length, "item")}.`);
+    }
   };
 
   const patchRow = (key: string, p: Partial<Row>) => setRows((rs) => rs?.map((r) => (r.key === key ? { ...r, ...p } : r)) ?? null);
@@ -381,7 +400,7 @@ export default function BrainDumpScreen() {
               <Text className="text-ink-3 mt-3 text-[12px]">Tasks with no day and no space wait in your Inbox.</Text>
 
               <Pressable
-                onPress={add}
+                onPress={() => add()}
                 disabled={addCount === 0}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: addCount === 0 }}
