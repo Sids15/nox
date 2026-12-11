@@ -5,6 +5,7 @@ import { Globe, Link2, X } from "lucide-react-native";
 import { vars } from "nativewind";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Modal, Platform, Pressable, Share, Text, View } from "react-native";
+import { shareText } from "../lib/share-text";
 import { webBase } from "../lib/web-base";
 import { pressScale } from "./menu";
 
@@ -12,13 +13,32 @@ const WHAT: Record<ShareKind, string> = {
   note: "this note's text (not its pictures or recordings)",
   idea: "this idea's title, status and text (not its pictures or recordings)",
   space: "this space's name, goal and deadline, its tasks, and the titles of its notes and ideas",
+  task: "this task's title, its day and time, whether it's done, and your first name (not its notes)",
 };
 
 /**
  * Share a note, idea or space as a read-only link. Anyone with the link can view it — no sign-in —
  * and nothing else in your account. "Stop sharing" ends the link at once.
  */
-export function ShareSheet({ kind, targetId, title, visible, onClose }: { kind: ShareKind; targetId: string; title: string; visible: boolean; onClose: () => void }) {
+export function ShareSheet({
+  kind,
+  targetId,
+  title,
+  visible,
+  onClose,
+  heading,
+  message,
+}: {
+  kind: ShareKind;
+  targetId: string;
+  title: string;
+  visible: boolean;
+  onClose: () => void;
+  /** In place of “Share "title"”. */
+  heading?: string;
+  /** The text sent with the link (a promise's wording); just the link when absent. */
+  message?: (link: string) => string;
+}) {
   const c = useThemeColors();
   const themeVars = useThemeVars();
   const [row, setRow] = useState<ShareRow | null | undefined>(undefined);
@@ -55,6 +75,13 @@ export function ShareSheet({ kind, targetId, title, visible, onClose }: { kind: 
 
   const copy = async () => {
     if (!link) return;
+    if (message) {
+      if ((await shareText(message(link))) === "copied") {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      }
+      return;
+    }
     if (Platform.OS === "web" && navigator.clipboard) {
       await navigator.clipboard.writeText(link);
       setCopied(true);
@@ -72,7 +99,7 @@ export function ShareSheet({ kind, targetId, title, visible, onClose }: { kind: 
           <View className="flex-row items-center gap-2">
             <Globe size={16} color={c.accent} strokeWidth={2} />
             <Text numberOfLines={1} className="text-ink flex-1 text-[16px] font-semibold">
-              Share “{title}”
+              {heading ?? `Share “${title}”`}
             </Text>
             <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" className="hover:bg-chip active:bg-chip h-7 w-7 items-center justify-center rounded-[8px]">
               <X size={16} color={c.ink3} strokeWidth={2} />
@@ -96,7 +123,7 @@ export function ShareSheet({ kind, targetId, title, visible, onClose }: { kind: 
               </View>
               <View className="mt-3 flex-row gap-2">
                 <Pressable onPress={() => void copy()} accessibilityRole="button" style={pressScale} className="bg-accent h-[44px] flex-1 items-center justify-center rounded-[12px]">
-                  <Text className="text-on-accent text-[14px] font-semibold">{copied ? "Copied" : Platform.OS === "web" ? "Copy link" : "Share link"}</Text>
+                  <Text className="text-on-accent text-[14px] font-semibold">{copied ? "Copied" : message ? "Send it" : Platform.OS === "web" ? "Copy link" : "Share link"}</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => void act(async () => {

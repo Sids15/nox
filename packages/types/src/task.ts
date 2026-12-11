@@ -40,6 +40,9 @@ export const task = syncedRow.extend({
   inbox: z.boolean().default(false),
   /** Who a shared-space task is for (migration 0022), or null. */
   assignee_id: z.string().uuid().nullable().optional(),
+  /** Who it's stuck on, and since when (migration 0029); null when it isn't waiting on anyone. */
+  waiting_on: z.string().min(1).max(80).nullable().optional(),
+  waiting_since: z.string().datetime({ offset: true }).nullable().optional(),
 });
 export type Task = z.infer<typeof task>;
 
@@ -53,5 +56,11 @@ export const taskInput = task.pick({
   priority: true,
   repeat: true,
   repeat_config: true,
-}).extend({ space_id: z.string().uuid().nullable().optional(), inbox: z.boolean().optional(), assignee_id: z.string().uuid().nullable().optional() });
+}).extend({
+  space_id: z.string().uuid().nullable().optional(),
+  inbox: z.boolean().optional(),
+  assignee_id: z.string().uuid().nullable().optional(),
+  waiting_on: z.string().min(1).max(80).nullable().optional(),
+  waiting_since: z.string().datetime({ offset: true }).nullable().optional(),
+});
 export type TaskInput = z.infer<typeof taskInput>;

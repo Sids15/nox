@@ -9,7 +9,7 @@
 // Deploy:  supabase functions deploy share --no-verify-jwt     (public by design)
 
 import { createClient } from "npm:@supabase/supabase-js@2.110.0";
-import { isToken, viewIdea, viewNote, viewSpace } from "./view.ts";
+import { isToken, viewIdea, viewNote, viewSpace, viewTask } from "./view.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -62,6 +62,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const { data: row } = await db.from(table).select("*").eq("id", id).eq("user_id", owner).eq("deleted", false).maybeSingle();
     if (!row) return NOT_FOUND();
     return json(200, share.kind === "note" ? viewNote(row) : viewIdea(row));
+  }
+
+  if (share.kind === "task") {
+    const [{ data: row }, { data: owner_ }] = await Promise.all([
+      db.from("tasks").select("title, status, due_date, due_time, completed_at").eq("id", id).eq("user_id", owner).eq("deleted", false).maybeSingle(),
+      db.from("users").select("display_name").eq("id", owner).maybeSingle(),
+    ]);
+    if (!row) return NOT_FOUND();
+    return json(200, viewTask(row, owner_?.display_name));
   }
 
   if (share.kind === "space") {

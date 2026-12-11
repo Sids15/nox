@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isToken, MAX_TASKS, textBlocks, viewIdea, viewNote, viewSpace } from "./view";
+import { isToken, MAX_TASKS, textBlocks, viewIdea, viewNote, viewSpace, viewTask } from "./view";
 
 describe("textBlocks", () => {
   test("keeps words and web links; drops stored media, unknown blocks and unsafe links", () => {
@@ -87,5 +87,22 @@ describe("isToken", () => {
     expect(isToken("a".repeat(63))).toBe(false);
     expect(isToken("' or 1=1 --".padEnd(64, "a"))).toBe(false);
     expect(isToken(null)).toBe(false);
+  });
+});
+
+describe("viewTask", () => {
+  test("shows the title, due day and time, done, and the owner's first name; never notes", () => {
+    const v = viewTask(
+      { title: "Send the notes", notes: "secret", status: "complete", due_date: "2026-12-18", due_time: "17:00:00", completed_at: "2026-12-17T10:00:00Z", user_id: "x" },
+      "Siddhant Kumar",
+    );
+    expect(v).toEqual({ kind: "task", title: "Send the notes", from: "Siddhant", due_date: "2026-12-18", due_time: "17:00", done: true, done_at: "2026-12-17T10:00:00Z" });
+    expect(JSON.stringify(v)).not.toContain("secret");
+  });
+
+  test("an open task with no day or name", () => {
+    expect(viewTask({ title: "", status: "pending", due_date: null, completed_at: "2026-01-01T00:00:00Z" }, null)).toEqual({
+      kind: "task", title: "A task", from: null, due_date: null, due_time: null, done: false, done_at: null,
+    });
   });
 });

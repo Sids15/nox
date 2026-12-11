@@ -1,7 +1,7 @@
 import { useSpaces, useThemeColors } from "@nox/features";
 import type { Task } from "@nox/types";
 import { capitalize, formatTime12, relativeDayLabel, todayKey } from "@nox/utils";
-import { AlignLeft, Bell, Check, Repeat, RotateCcw } from "lucide-react-native";
+import { AlignLeft, Bell, Check, Hourglass, Repeat, RotateCcw } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 import { SpaceMark } from "../brain/space-mark";
 import { pressScale, TABULAR } from "../menu";
@@ -47,7 +47,8 @@ export function TaskRow({
   const when = [day, timeGutter ? null : time].filter(Boolean).join(" · ");
   const { data: spaces = [] } = useSpaces();
   const space = task.space_id ? spaces.find((s) => s.id === task.space_id) : undefined;
-  const hasMeta = !complete && (when || recurring || reminders > 0 || carried || task.notes || space);
+  const waiting = task.status !== "complete" ? task.waiting_on : null;
+  const hasMeta = !!waiting || !complete && (when || recurring || reminders > 0 || carried || task.notes || space);
 
   return (
     <Pressable
@@ -108,6 +109,14 @@ export function TaskRow({
                 <Text className="text-medium text-[11px] font-semibold">Carried over</Text>
               </View>
             )}
+            {waiting ? (
+              <View className="bg-medium/[0.13] flex-row items-center gap-1 rounded-[5px] px-1.5 py-[2px]">
+                <Hourglass size={9} color={c.medium} strokeWidth={2.2} />
+                <Text numberOfLines={1} className="text-medium max-w-[140px] text-[11px] font-semibold">
+                  Waiting · {waiting}
+                </Text>
+              </View>
+            ) : null}
             {when ? (
               <Text style={TABULAR} className={`text-[12px] font-medium ${overdue ? "text-high" : "text-ink-3"}`}>
                 {when}

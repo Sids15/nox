@@ -77,6 +77,32 @@ export function viewIdea(row: Record<string, unknown>): SharedNote {
   };
 }
 
+export interface SharedTask {
+  kind: "task";
+  title: string;
+  from: string | null;
+  due_date: string | null;
+  due_time: string | null;
+  done: boolean;
+  done_at: string | null;
+}
+
+/** A promised task: its title, when it's due and whether it's done. Never its notes or anything else. */
+export function viewTask(row: Record<string, unknown>, ownerName: unknown): SharedTask {
+  const day = str(row.due_date, 10);
+  const time = str(row.due_time, 8).slice(0, 5);
+  const done = row.status === "complete";
+  return {
+    kind: "task",
+    title: str(row.title, 200) || "A task",
+    from: str(ownerName, 80).trim().split(/\s+/)[0] || null,
+    due_date: /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null,
+    due_time: /^\d{2}:\d{2}$/.test(time) ? time : null,
+    done,
+    done_at: done ? str(row.completed_at, 40) || null : null,
+  };
+}
+
 const isTemplate = (t: Record<string, unknown>) => t.repeat !== "none" && t.origin_task_id == null;
 
 export function viewSpace(

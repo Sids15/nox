@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { syncedRow } from "./common";
 
-export const shareKinds = ["note", "idea", "space"] as const;
+export const shareKinds = ["note", "idea", "space", "task"] as const;
 export type ShareKind = (typeof shareKinds)[number];
 
 /** A read-only share link (migration 0018). The token is made by the database. */
@@ -26,6 +26,16 @@ export const sharedView = z.discriminatedUnion("kind", [
     description: z.string().max(20_000).nullable(),
     blocks: z.array(block).max(400),
     updated_at: z.string().max(40),
+  }),
+  z.object({
+    kind: z.literal("task"),
+    title: z.string().max(200),
+    /** First name of who promised it, or null. */
+    from: z.string().max(80).nullable(),
+    due_date: z.string().nullable(),
+    due_time: z.string().nullable(),
+    done: z.boolean(),
+    done_at: z.string().max(40).nullable(),
   }),
   z.object({
     kind: z.literal("space"),

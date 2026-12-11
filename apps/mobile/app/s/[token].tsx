@@ -90,6 +90,8 @@ export default function SharedPage() {
             <Gone />
           ) : view.kind === "space" ? (
             <SpaceView view={view} />
+          ) : view.kind === "task" ? (
+            <PromiseView view={view} />
           ) : (
             <PageView view={view} />
           )}
@@ -183,6 +185,39 @@ function PageView({ view }: { view: Extract<SharedView, { kind: "note" | "idea" 
           ) : null,
         )}
       </View>
+    </View>
+  );
+}
+
+const time12 = (hhmm: string) => {
+  const [h = 0, m = 0] = hhmm.split(":").map(Number);
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "AM" : "PM"}`;
+};
+
+/** A promised task: what was promised, by when, and whether it's done. Re-checked every 30 seconds. */
+function PromiseView({ view }: { view: Extract<SharedView, { kind: "task" }> }) {
+  const c = useThemeColors();
+  const today = new Date().toISOString().slice(0, 10);
+  const late = !view.done && view.due_date !== null && view.due_date < today;
+  return (
+    <View className="items-center py-6">
+      <Text className="text-ink-3 text-center text-[14px] font-medium">{view.from ? `${view.from} promised you` : "A promise to you"}</Text>
+      <Text selectable className="text-ink mt-3 text-center font-serif text-[32px] font-bold leading-[40px] tracking-[-0.015em]">
+        {view.title}
+      </Text>
+      {view.due_date ? (
+        <Text style={TABULAR} className="text-ink-2 mt-3 text-center text-[16px]">
+          By {longDay(view.due_date)}
+          {view.due_time ? `, ${time12(view.due_time)}` : ""}
+        </Text>
+      ) : null}
+      <View className={`rounded-pill mt-8 flex-row items-center gap-2 px-4 py-2 ${view.done ? "bg-accent/[0.12]" : late ? "bg-high/[0.1]" : "bg-chip"}`}>
+        {view.done ? <CheckCircle2 size={18} color={c.accent} strokeWidth={2.2} /> : <Circle size={18} color={late ? c.high : c.ink3} strokeWidth={2.2} />}
+        <Text className={`text-[16px] font-semibold ${view.done ? "text-accent" : late ? "text-high" : "text-ink-2"}`}>
+          {view.done ? `Done${view.done_at ? ` · ${longDay(view.done_at)}` : ""}` : late ? "Not done yet · past the day" : "Not done yet"}
+        </Text>
+      </View>
+      {!view.done ? <Text className="text-ink-3 mt-3 text-center text-[13px]">This page updates when it's done.</Text> : null}
     </View>
   );
 }

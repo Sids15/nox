@@ -1,11 +1,13 @@
 import { AiRepository } from "@nox/api";
-import { findFreeSlot, isMine, tasksOnDay, useCreateTask, usePrefs, useSessionStore, useSkippedOccurrences, useTasks, useThemeColors, useToggleTask, useUpdateTask } from "@nox/features";
+import { chaseAt, chaseMessage, findFreeSlot, isMine, tasksOnDay, useCreateTask, usePrefs, useSessionStore, useSkippedOccurrences, useTasks, useThemeColors, useToggleTask, useUpdateTask, waitingFor } from "@nox/features";
 import type { TaskInput } from "@nox/types";
 import { formatTime12, relativeDayLabel, relativeFromNow, shortDate, todayKey } from "@nox/utils";
-import { Check, ChevronLeft, CircleCheck, CircleDashed, MoreHorizontal, Repeat, RotateCcw, Sparkles, Timer, Trash2 } from "lucide-react-native";
+import { Check, ChevronLeft, CircleCheck, CircleDashed, Handshake, Hourglass, MoreHorizontal, Repeat, RotateCcw, Send, Sparkles, Timer, Trash2 } from "lucide-react-native";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ShareSheet } from "../share-sheet";
+import { shareText } from "../../lib/share-text";
 import { SpaceField } from "../brain/space-field";
 import { AssigneeField } from "../brain/assignee-field";
 import { Backlinks } from "../brain/backlinks";
@@ -48,6 +50,9 @@ export function TaskEditor({ id, onClose }: { id: string; onClose: () => void })
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [promising, setPromising] = useState(false);
+  /** The name being typed for "Waiting on…", or null when that field is closed. */
+  const [waitingName, setWaitingName] = useState<string | null>(null);
   const menuRef = useRef<View>(null);
 
   // Nox AI: split this task into smaller steps, each with a length.
@@ -136,6 +141,18 @@ export function TaskEditor({ id, onClose }: { id: string; onClose: () => void })
     }
     patch(out);
   };
+
+  // Waiting on someone: Nox reminds you to chase them in three days; "Got it" takes that reminder away.
+  const startWaiting = (name: string) => {
+    const now = new Date();
+    patch({ waiting_on: name.slice(0, 80), waiting_since: now.toISOString(), reminder_times: [...task.reminder_times, chaseAt(now).toISOString()].sort() });
+    setWaitingName(null);
+  };
+  const stopWaiting = () => {
+    const chase = task.waiting_since ? chaseAt(new Date(task.waiting_since)).getTime() : null;
+    patch({ waiting_on: null, waiting_since: null, reminder_times: task.reminder_times.filter((iso) => Math.abs(new Date(iso).getTime() - (chase ?? -1)) >= 60_000) });
+  };
+  const promiseDay = task.due_date ? new Date(`${task.due_date}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) : null;
 
   const ring = { high: c.high, medium: c.medium, low: c.ink3 }[task.priority];
   const statusLines: { icon: typeof Repeat; text: string; tone: string }[] = [];
@@ -253,6 +270,48 @@ export function TaskEditor({ id, onClose }: { id: string; onClose: () => void })
               <AssigneeField spaceId={task.space_id} assigneeId={task.assignee_id ?? null} onChange={(assignee_id) => patch({ assignee_id })} />
             </View>
             <Backlinks target={{ kind: "task", id: task.id }} />
+
+            {task.waiting_on && !complete ? (
+              <View className="bg-medium/[0.1] mt-3 flex-row flex-wrap items-center gap-2 rounded-[10px] px-3 py-2">
+                <Hourglass size={14} color={c.medium} strokeWidth={2.2} />
+                <Text className="text-ink flex-1 text-[14px] font-medium">
+                  Waiting on {task.waiting_on}
+                  {task.waiting_since ? <Text className="text-ink-3 font-normal"> {waitingFor(task.waiting_since, new Date())}</Text> : null}
+                </Text>
+                <Pressable onPress={() => void shareText(chaseMessage(task.waiting_on!, task.title))} accessibilityRole="button" style={pressScale} className="bg-surface flex-row items-center gap-1.5 rounded-[8px] px-2.5 py-1">
+                  <Send size={13} color={c.ink2} strokeWidth={2.2} />
+                  <Text className="text-ink-2 text-[13px] font-semibold">Chase</Text>
+                </Pressable>
+                <Pressable onPress={stopWaiting} accessibilityRole="button" accessibilityLabel={`Stop waiting on ${task.waiting_on}`} className="hover:bg-chip active:bg-chip rounded-[8px] px-2 py-1">
+                  <Text className="text-ink-2 text-[13px] font-semibold">Got it</Text>
+                </Pressable>
+              </View>
+            ) : null}
+            {waitingName !== null ? (
+              <View className="border-line bg-surface mt-3 flex-row items-center gap-2 rounded-[10px] border px-3 py-1.5">
+                <Hourglass size={14} color={c.ink3} strokeWidth={2.2} />
+                <TextInput
+                  value={waitingName}
+                  onChangeText={setWaitingName}
+                  autoFocus
+                  maxLength={80}
+                  placeholder="Waiting on who?"
+                  placeholderTextColor={c.ink3}
+                  accessibilityLabel="Waiting on who"
+                  returnKeyType="done"
+                  onSubmitEditing={() => waitingName.trim() && startWaiting(waitingName.trim())}
+                  className="text-ink flex-1 text-[14px]"
+                  style={{ paddingVertical: 4 }}
+                />
+                <Pressable onPress={() => waitingName.trim() && startWaiting(waitingName.trim())} disabled={!waitingName.trim()} accessibilityRole="button" className="rounded-[8px] px-2 py-1" style={{ opacity: waitingName.trim() ? 1 : 0.5 }}>
+                  <Text className="text-accent text-[13px] font-semibold">Save</Text>
+                </Pressable>
+                <Pressable onPress={() => setWaitingName(null)} hitSlop={6} accessibilityRole="button" accessibilityLabel="Cancel">
+                  <Text className="text-ink-3 text-[13px]">Cancel</Text>
+                </Pressable>
+              </View>
+            ) : null}
+            {waitingName !== null ? <Text className="text-ink-3 mt-1 text-[12px]">Nox will remind you to chase them in 3 days.</Text> : null}
 
             {statusLines.length > 0 && (
               <View className="mt-3 gap-1.5">
@@ -401,6 +460,28 @@ export function TaskEditor({ id, onClose }: { id: string; onClose: () => void })
               setDone(!complete);
             }}
           />
+          {isMine(task, me) && !complete ? (
+            <MenuRow
+              label="Promise to a friend"
+              icon={<Handshake size={15} color={c.ink2} strokeWidth={2} />}
+              trailing={<View />}
+              onPress={() => {
+                setMenuOpen(false);
+                setPromising(true);
+              }}
+            />
+          ) : null}
+          {!complete && !task.waiting_on ? (
+            <MenuRow
+              label="Waiting on someone…"
+              icon={<Hourglass size={15} color={c.ink2} strokeWidth={2} />}
+              trailing={<View />}
+              onPress={() => {
+                setMenuOpen(false);
+                setWaitingName("");
+              }}
+            />
+          ) : null}
           <MenuDivider />
           <MenuRow
             label={isRepeating(task) ? "Delete…" : "Delete task"}
@@ -415,6 +496,15 @@ export function TaskEditor({ id, onClose }: { id: string; onClose: () => void })
           />
         </View>
       </Popover>
+      <ShareSheet
+        kind="task"
+        targetId={task.id}
+        title={task.title}
+        visible={promising}
+        onClose={() => setPromising(false)}
+        heading="Promise to a friend"
+        message={(link) => `I'll do this: “${task.title}”${promiseDay ? ` by ${promiseDay}` : ""}. You'll see here when it's done: ${link}`}
+      />
     </View>
   );
 }
