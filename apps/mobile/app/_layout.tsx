@@ -184,6 +184,7 @@ function RootNavigator() {
           <Stack.Screen name="pro" />
           <Stack.Screen name="import" />
           <Stack.Screen name="dump" />
+          <Stack.Screen name="plan-tomorrow" />
           <Stack.Screen name="s/[token]" />
           <Stack.Screen name="connected" />
           <Stack.Screen name="privacy" />
