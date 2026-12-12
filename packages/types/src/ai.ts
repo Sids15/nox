@@ -54,6 +54,25 @@ export const aiExtract = z.object({
 });
 export type AiExtract = z.infer<typeof aiExtract>;
 
+/** Plan tomorrow: what the user said, as new tasks, and the whole day laid out. */
+export const aiPlanTomorrow = z.object({
+  summary: text(300).catch(""),
+  new_tasks: keepValid(
+    z.object({
+      ref: z.string().regex(/^n\d{1,2}$/),
+      title: text(200).pipe(z.string().min(1)),
+      minutes: lenient(z.number().int().min(5).max(720)),
+      priority: lenient(z.enum(taskPriorityLevels)),
+      notes: optText(2000),
+      time: lenient(time),
+    }),
+    20,
+  ),
+  slots: keepValid(z.object({ id: z.string(), start: time, minutes: z.number().int().min(5).max(720), reason: text(80).catch("") }), 40),
+  skipped: keepValid(z.object({ id: z.string(), reason: text(120).catch("") }), 40),
+});
+export type AiPlanTomorrow = z.infer<typeof aiPlanTomorrow>;
+
 /** A brain dump sorted into tasks, analysed ideas with next steps, notes, links and questions. */
 export const aiBrainDumpItem = z.object({
   kind: z.enum(["task", "idea", "note", "link", "question"]),

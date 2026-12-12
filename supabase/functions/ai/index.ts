@@ -208,6 +208,30 @@ const ACTIONS: Record<string, Action> = {
       }),
   },
 
+  plan_tomorrow: {
+    system:
+      "You plan the user's next day. `said` is what they told you they need to do (spoken or typed, " +
+      "messy, maybe empty). First turn it into `new_tasks`: one per distinct thing, a short imperative " +
+      "title in their words, a realistic `minutes` estimate, `priority` (high for urgent or important), " +
+      "any detail in `notes`, and `time` only if they said one. Give each a `ref` of n1, n2, n3… Don't " +
+      "repeat something already in `tasks`. Then place every new task and every item in `tasks` into " +
+      "the free time between `day_start` and `day_end`, never overlapping `busy` or each other. A new " +
+      "task with a `time` goes at that time. Hard, focused work goes in the first hours; calls, errands " +
+      "and admin after midday; about 10 minutes between blocks. `slots` use a task's `id`, or a new " +
+      "task's `ref`, with `start` as HH:MM 24-hour and a reason of at most 8 words. If something doesn't " +
+      "fit, put it in `skipped` with why. `summary` is one sentence naming what to start the day with. " + RULES,
+    schema: obj({
+      summary: str(),
+      new_tasks: arr(
+        obj({ ref: str(), title: str(), minutes: int(), priority, notes: str(), time: str("HH:MM 24-hour, only if said") }, ["ref", "title"]),
+      ),
+      slots: arr(obj({ id: str(), start: str(), minutes: int(), reason: str() })),
+      skipped: arr(obj({ id: str(), reason: str() })),
+    }),
+    prompt: (i) =>
+      data({ date: i.date, weekday: i.weekday, today: i.today, day_start: i.dayStart, day_end: i.dayEnd, busy: i.busy, tasks: i.tasks, said: i.text }),
+  },
+
   breakdown_task: {
     system:
       "You split one task into 2–7 small, concrete subtasks in the order they'd be done, each with a " +

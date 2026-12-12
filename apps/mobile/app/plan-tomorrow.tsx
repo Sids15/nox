@@ -10,18 +10,22 @@ import {
   useSkippedOccurrences,
   useTasks,
   useThemeColors,
+  useCreateTask,
   useUpdateTask,
   type PlacedTask,
 } from "@nox/features";
 import type { Task } from "@nox/types";
 import { addDays, formatTime12, todayKey } from "@nox/utils";
-import { Sparkles } from "lucide-react-native";
+import { Mic, Sparkles, Square } from "lucide-react-native";
 import { useMemo, useState } from "react";
+import { AutoGrowInput } from "../components/blocks/auto-grow-input";
+import { KeyboardAware } from "../components/keyboard-aware";
+import { useDictation } from "../lib/dictation";
 import { Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { pressScale, TABULAR } from "../components/menu";
 import { SubPageHeader } from "../components/page-header";
-import { anchorOf, rebaseReminders } from "../components/tasks/task-properties";
+import { anchorOf, localDate, rebaseReminders } from "../components/tasks/task-properties";
 import { WithSidebar } from "../components/with-sidebar";
 import { plural } from "../lib/confirm";
 import { goBack } from "../lib/go-back";
@@ -32,12 +36,16 @@ const BLOCK = 30;
 const lengthOf = (t: Task) => t.duration_minutes || BLOCK;
 const isTemplate = (t: Task) => t.repeat !== "none" && t.origin_task_id === null;
 
-type Proposal = { summary: string; placed: (PlacedTask & { task: Task; reason: string })[]; skipped: { task: Task; reason: string }[] };
+/** Something new the user said, made into a task only when they tap Schedule. */
+type NewTask = { ref: string; title: string; minutes: number | null; priority: Task["priority"]; notes: string | null };
+type Item = { id: string; title: string; task?: Task; fresh?: NewTask };
+type Proposal = { summary: string; placed: (PlacedTask & Item & { reason: string })[]; skipped: (Item & { reason: string })[] };
 
 /**
- * Plan tomorrow: Nox AI lays out tomorrow from tomorrow's tasks without a time, what's overdue, and
- * (in the evening, or when you switch it on) what's left of today. It's fitted around tomorrow's
- * timed tasks and, on the device, your Google Calendar. Nothing moves until Schedule.
+ * Plan tomorrow: say or type what you need to do, and Nox AI makes it into tasks and lays out the
+ * day with them, tomorrow's tasks without a time, what's overdue and (in the evening, or when you
+ * switch it on) what's left of today. It's fitted around tomorrow's timed tasks and, on the device,
+ * your Google Calendar. Nothing is added or moved until Schedule.
  */
 export default function PlanTomorrowScreen() {
   const c = useThemeColors();
@@ -50,7 +58,10 @@ export default function PlanTomorrowScreen() {
   const hours = usePrefs((s) => s.calendar);
   const events = useGoogleEvents(day, day);
   const updateTask = useUpdateTask();
-  const plan = useAiCall(AiRepository.planDay);
+  const plan = useAiCall(AiRepository.planTomorrow);
+  const createTask = useCreateTask();
+  const [said, setSaid] = useState("");
+  const dictation = useDictation((heard) => setSaid((t) => (t.trim() ? `${t.trim()} ${heard}` : heard)));
   const [carryToday, setCarryToday] = useState(() => new Date().getHours() >= 17);
   const [proposal, setProposal] = useState<Proposal | null>(null);
 
@@ -69,9 +80,11 @@ export default function PlanTomorrowScreen() {
     const dayStart = hours.startHour * 60;
     const dayEnd = hours.endHour * 60;
     setProposal(null);
+    if (dictation.listening) dictation.stop();
     const res = await plan.run({
       date: day,
-      notBefore: minutesToTime(dayStart),
+      today,
+      text: said.trim().slice(0, 4000),
       dayStart: minutesToTime(dayStart),
       dayEnd: minutesToTime(dayEnd),
       // Tomorrow's timed tasks. Google Calendar never goes to the AI: checkPlan moves clashes on the device.
@@ -91,22 +104,47 @@ export default function PlanTomorrowScreen() {
       })),
     });
     if (!res) return;
-    const byId = new Map(offered.map((t) => [t.id, t]));
-    const slots = res.slots.map((sl) => ({ ...sl, minutes: byId.get(sl.id)?.duration_minutes ?? sl.minutes }));
+    const items = new Map<string, Item>(offered.map((t) => [t.id, { id: t.id, title: t.title, task: t }]));
+    for (const n of res.new_tasks)
+      items.set(n.ref, { id: n.ref, title: n.title, fresh: { ref: n.ref, title: n.title, minutes: n.minutes ?? null, priority: n.priority ?? "medium", notes: n.notes ?? null } });
+    // A time they said wins over the model's slot; a length the user set wins over its estimate.
+    const said_ = new Map(res.new_tasks.filter((n) => n.time).map((n) => [n.ref, n.time!]));
+    const slots = res.slots.map((sl) => ({ ...sl, start: said_.get(sl.id) ?? sl.start, minutes: items.get(sl.id)?.task?.duration_minutes ?? sl.minutes }));
     const busy = (eventsByDay(events, [day]).get(day) ?? []).map((e) => [e.start, e.end] as [number, number]);
-    const placed = checkPlan(planned, offered, slots, { dayStart, dayEnd, extraBusy: busy });
+    const ids = [...items.keys()].map((id) => ({ id }) as Task);
+    const placed = checkPlan(planned, ids, slots, { dayStart, dayEnd, extraBusy: busy });
     const placedIds = new Set(placed.map((p) => p.id));
     setProposal({
       summary: res.summary,
-      placed: placed.map((p) => ({ ...p, task: byId.get(p.id)!, reason: res.slots.find((sl) => sl.id === p.id)?.reason ?? "" })).sort((a, b) => a.time.localeCompare(b.time)),
-      skipped: offered.filter((t) => !placedIds.has(t.id)).map((t) => ({ task: t, reason: res.skipped.find((sk) => sk.id === t.id)?.reason || "Didn't fit tomorrow" })),
+      placed: placed.map((p) => ({ ...p, ...items.get(p.id)!, reason: res.slots.find((sl) => sl.id === p.id)?.reason ?? "" })),
+      skipped: [...items.values()].filter((it) => !placedIds.has(it.id)).map((it) => ({ ...it, reason: res.skipped.find((sk) => sk.id === it.id)?.reason || "Didn't fit tomorrow" })),
+    });
+  };
+
+  const create = (n: NewTask, time: string | null, minutes: number | null) => {
+    const at = time ? localDate(day, time) : null;
+    createTask.create({
+      title: n.title.slice(0, 200),
+      notes: n.notes,
+      due_date: day,
+      due_time: time,
+      ...(minutes ? { duration_minutes: minutes } : {}),
+      // A new task with a time reminds you when it starts.
+      reminder_times: at ? [at.toISOString()] : [],
+      priority: n.priority,
+      repeat: "none",
+      repeat_config: null,
     });
   };
 
   const apply = () => {
     if (!proposal) return;
     for (const p of proposal.placed) {
-      const t = p.task;
+      if (p.fresh) {
+        create(p.fresh, p.time, p.minutes);
+        continue;
+      }
+      const t = p.task!;
       updateTask.mutate({
         id: t.id,
         patch: {
@@ -117,30 +155,60 @@ export default function PlanTomorrowScreen() {
         },
       });
     }
+    // What they said but didn't fit still goes on tomorrow, without a time.
+    for (const s of proposal.skipped) if (s.fresh) create(s.fresh, null, s.fresh.minutes);
     goBack("/tasks");
   };
 
   const n = offered.length;
-  const canPlan = aiOn && n > 0 && !plan.busy;
+  const canPlan = aiOn && (n > 0 || said.trim().length > 0) && !plan.busy;
+  const freshCount = proposal ? proposal.placed.filter((p) => p.fresh).length + proposal.skipped.filter((s) => s.fresh).length : 0;
   return (
     <SafeAreaView className="bg-bg flex-1" edges={["top"]}>
+      <KeyboardAware>
       <WithSidebar>
-        <ScrollView contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120, ...(isDesktop ? { paddingTop: 16 } : null) }}>
           <View className="px-screen" style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
             <SubPageHeader
               title="Plan tomorrow"
               back="/tasks"
-              intro={`Nox AI lays out tomorrow between ${formatTime12(minutesToTime(hours.startHour * 60))} and ${formatTime12(minutesToTime(hours.endHour * 60))}, around what already has a time and your calendar. Nothing moves until you tap Schedule.`}
+              intro={`Say or type what you need to do tomorrow. Nox AI makes the tasks and lays out the day between ${formatTime12(minutesToTime(hours.startHour * 60))} and ${formatTime12(minutesToTime(hours.endHour * 60))}, with what's already planned and around your calendar. Nothing is added or moved until you tap Schedule.`}
             />
 
             {proposal === null ? (
               <>
+                <View className="bg-surface border-line mt-4 rounded-[14px] border px-3 py-3">
+                  <AutoGrowInput
+                    value={dictation.interim ? `${said}${said ? " " : ""}${dictation.interim}` : said}
+                    onChangeText={setSaid}
+                    placeholder="Gym at 7, finish the report, call the bank, pick up the parcel…"
+                    placeholderTextColor={c.ink3}
+                    accessibilityLabel="What do you need to do tomorrow?"
+                    maxLength={4000}
+                    minHeight={96}
+                    className="text-ink text-[16px]"
+                    style={{ lineHeight: 24 }}
+                  />
+                </View>
+                {dictation.supported ? (
+                  <Pressable
+                    onPress={dictation.listening ? dictation.stop : dictation.start}
+                    accessibilityRole="button"
+                    accessibilityLabel={dictation.listening ? "Stop listening" : "Say it"}
+                    style={pressScale}
+                    className={`mt-2 h-[40px] flex-row items-center gap-2 self-start rounded-[12px] px-3.5 ${dictation.listening ? "bg-high" : "bg-chip"}`}
+                  >
+                    {dictation.listening ? <Square size={13} color="#fff" strokeWidth={2.4} /> : <Mic size={15} color={c.ink2} strokeWidth={2} />}
+                    <Text className={`text-[14px] font-semibold ${dictation.listening ? "text-white" : "text-ink-2"}`}>{dictation.listening ? "Stop" : "Say it"}</Text>
+                  </Pressable>
+                ) : null}
+                {dictation.error ? <Text className="text-high mt-2 text-[13px]">{dictation.error}</Text> : null}
                 <View className="border-line bg-surface mt-4 flex-row items-center rounded-[12px] border px-3 py-2.5">
                   <Text className="text-ink flex-1 text-[15px]">Move what's left of today</Text>
                   <Switch value={carryToday} onValueChange={setCarryToday} accessibilityLabel="Move what's left of today to tomorrow" />
                 </View>
                 <Text className="text-ink-3 mt-3 text-[14px]">
-                  {n === 0 ? "Nothing to plan: tomorrow's tasks already have times, and nothing is overdue." : `${plural(n, "task")} to fit in: tomorrow's without a time and overdue ones${carryToday ? ", plus today's unfinished" : ""}.`}
+                  {n === 0 ? "Nothing else is waiting: tomorrow's tasks already have times, and nothing is overdue." : `Also fitting in ${plural(n, "task")}: tomorrow's without a time and overdue ones${carryToday ? ", plus today's unfinished" : ""}.`}
                 </Text>
                 {!aiOn ? <Text className="text-ink-3 mt-2 text-[13px]">Turn on Nox AI in Settings to plan tomorrow.</Text> : null}
                 {plan.error ? <Text className="text-high mt-2 text-[13px]">{plan.error}</Text> : null}
@@ -167,7 +235,10 @@ export default function PlanTomorrowScreen() {
                         {formatTime12(p.time)}
                       </Text>
                       <View className="flex-1">
-                        <Text className="text-ink text-[15px]">{p.task.title}</Text>
+                        <Text className="text-ink text-[15px]">
+                          {p.title}
+                          {p.fresh ? <Text className="text-accent text-[12px] font-semibold">  New</Text> : null}
+                        </Text>
                         {p.reason ? <Text className="text-ink-3 mt-0.5 text-[13px]">{p.reason}</Text> : null}
                       </View>
                     </View>
@@ -177,8 +248,9 @@ export default function PlanTomorrowScreen() {
                   <>
                     <Text className="text-ink-3 mb-1.5 mt-4 text-[12px] font-semibold">Left out</Text>
                     {proposal.skipped.map((s) => (
-                      <Text key={s.task.id} className="text-ink-3 text-[13px] leading-[20px]">
-                        {s.task.title} · {s.reason}
+                      <Text key={s.id} className="text-ink-3 text-[13px] leading-[20px]">
+                        {s.title} · {s.reason}
+                        {s.fresh ? " (added to tomorrow without a time)" : ""}
                       </Text>
                     ))}
                   </>
@@ -194,7 +266,10 @@ export default function PlanTomorrowScreen() {
                     style={pressScale}
                     className={`h-[50px] flex-1 items-center justify-center rounded-[12px] ${proposal.placed.length ? "bg-accent" : "bg-chip"}`}
                   >
-                    <Text className={`text-[15px] font-semibold ${proposal.placed.length ? "text-on-accent" : "text-ink-3"}`}>Schedule {plural(proposal.placed.length, "task")}</Text>
+                    <Text className={`text-[15px] font-semibold ${proposal.placed.length ? "text-on-accent" : "text-ink-3"}`}>
+                      Schedule {plural(proposal.placed.length, "task")}
+                      {freshCount ? ` · ${freshCount} new` : ""}
+                    </Text>
                   </Pressable>
                 </View>
               </>
@@ -202,6 +277,7 @@ export default function PlanTomorrowScreen() {
           </View>
         </ScrollView>
       </WithSidebar>
+      </KeyboardAware>
     </SafeAreaView>
   );
 }

@@ -26,6 +26,8 @@ import {
   type AiScreenshot,
   aiBrainDump,
   type AiBrainDump,
+  aiPlanTomorrow,
+  type AiPlanTomorrow,
 } from "@nox/types";
 
 /** An AI request that failed, with copy fit to show the user as-is. */
@@ -111,6 +113,19 @@ export const AiRepository = {
     tasks: PlanInputTask[];
   }): Promise<AiDayPlan> {
     return run("plan_day", { ...input, weekday: weekdayOf(input.date) }, aiDayPlan);
+  },
+
+  /** Tomorrow from what the user said plus their open tasks: new tasks and every placement. */
+  planTomorrow(input: {
+    date: string;
+    today: string;
+    dayStart: string;
+    dayEnd: string;
+    busy: { title: string; start: string; end: string }[];
+    tasks: PlanInputTask[];
+    text: string;
+  }): Promise<AiPlanTomorrow> {
+    return run("plan_tomorrow", { ...input, weekday: weekdayOf(input.date) }, aiPlanTomorrow);
   },
 
   breakdown(title: string, notes?: string | null): Promise<AiBreakdown> {
