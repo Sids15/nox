@@ -127,7 +127,9 @@ export const usePrefs = create<PrefsState>()(
       setSpaceCalendar: (id, on) => set((s) => ({ spaceCalendars: { ...s.spaceCalendars, [id]: on } })),
       pendingInvite: null,
       setPendingInvite: (token) => set({ pendingInvite: token }),
-      serverPush: false,
+      // Notifications from the server (the morning count, overdue nudges, space deadlines): on unless
+      // turned off. The device still asks the OS for permission first.
+      serverPush: true,
       setServerPush: (on) => set({ serverPush: on }),
       pushTasks: false,
       setPushTasks: (on) => set({ pushTasks: on }),
@@ -148,7 +150,7 @@ export const usePrefs = create<PrefsState>()(
       storage: createJSONStorage(() => AsyncStorage),
       // v1 = the Ink & Paper redesign. The old accents (violet/green/coral/blue) no longer exist:
       // map each to its nearest new one, and move everyone onto the new light default once.
-      version: 1,
+      version: 2,
       migrate: (persisted, from) => {
         const s = (persisted ?? {}) as Partial<PrefsState> & { accent?: string };
         if (from < 1) {
@@ -156,6 +158,8 @@ export const usePrefs = create<PrefsState>()(
           s.accent = map[s.accent ?? ""] ?? DEFAULT_ACCENT;
           s.theme = "light";
         }
+        // The server notifications switch started off and was hard to find: turn it on once for everyone.
+        if (from < 2) s.serverPush = true;
         if (!s.accent || !(s.accent in accents)) s.accent = DEFAULT_ACCENT;
         s.calendar = { ...DEFAULT_CALENDAR, ...(s.calendar ?? {}) };
         return s as PrefsState;

@@ -622,7 +622,8 @@ export default function SettingsScreen() {
     try {
       // signOut forgets this device's push address first (set up in _layout).
       await signOut();
-      usePrefs.getState().setServerPush(false);
+      // The next account starts with the default (on); its device registers again after sign-in.
+      usePrefs.getState().setServerPush(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sign out failed");
     } finally {

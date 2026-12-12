@@ -48,6 +48,8 @@ export async function syncPush(ask = false): Promise<string | null> {
   try {
     await PushRepository.register({ kind: "expo", token: t, tz: timeZone(), tasks: taskReminders, summaries: serverPush });
     setPushTasks(taskReminders);
+    // The server sends the morning count now; the phone's own morning nudge would be a second one.
+    if (serverPush && usePrefs.getState().morningSummary) usePrefs.getState().setNotif("morningSummary", false);
     return null;
   } catch {
     return "Couldn't save this phone. Check your connection.";
