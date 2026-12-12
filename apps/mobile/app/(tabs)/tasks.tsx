@@ -8,7 +8,7 @@ import {
   useUpdateTask,
 } from "@nox/features";
 import type { Task } from "@nox/types";
-import { addDays, capitalize, dayOfWeek, relativeDayLabel, todayKey } from "@nox/utils";
+import { addDays, capitalize, dayOfWeek, relativeDayLabel, toDateKey, todayKey } from "@nox/utils";
 import { useRouter } from "expo-router";
 import { CalendarClock, CalendarDays, ChevronDown, ChevronRight, List, ListChecks, ListFilter, Plus, Target, X } from "lucide-react-native";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -236,7 +236,9 @@ export default function TasksScreen() {
 
   const sections = useMemo(() => {
     const done = (t: Task) => t.status === "complete";
-    const onDay = (t: Task) => t.due_date === focus || (t.due_date === null && focus === today);
+    // A task with no day belongs to today while it's open; once done, only on the day it was finished.
+    const doneOn = (t: Task) => toDateKey(new Date(t.completed_at ?? t.updated_at));
+    const onDay = (t: Task) => t.due_date === focus || (t.due_date === null && (done(t) ? doneOn(t) === focus : focus === today));
     // A repeating template shows only on its anchor day and repeats fresh as occurrences; it never
     // piles up as overdue.
     const isTemplate = (t: Task) => t.repeat !== "none" && t.origin_task_id === null;
@@ -354,6 +356,8 @@ export default function TasksScreen() {
 
   // The header drops its button labels when its own pane is narrow (measured, not assumed).
   const tight = headerWidth > 0 && headerWidth < 560;
+  // Below this, the smaller buttons drop their labels first so the title and its line keep their room.
+  const snug = headerWidth > 0 && headerWidth < 820;
   const header = (
     <View className="px-screen pt-2" onLayout={(e) => setHeaderWidth(e.nativeEvent.layout.width)}>
       {/* The calendar leaf (the app's signature: a tear-off date in ink and vermilion) beside the
@@ -414,7 +418,7 @@ export default function TasksScreen() {
                   style={on ? { shadowColor: "#1B2131", shadowOpacity: 0.08, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } } : undefined}
                 >
                   <Icon size={15} color={on ? c.ink : c.ink3} strokeWidth={2} />
-                  {isDesktop && !tight && <Text className={`text-[13px] font-semibold ${on ? "text-ink" : "text-ink-3"}`}>{label}</Text>}
+                  {isDesktop && !snug && <Text className={`text-[13px] font-semibold ${on ? "text-ink" : "text-ink-3"}`}>{label}</Text>}
                 </Pressable>
               );
             })}
@@ -442,10 +446,10 @@ export default function TasksScreen() {
               accessibilityRole="button"
               accessibilityLabel="What should I do now?"
               style={pressScale}
-              className={`hover:bg-chip active:bg-chip h-[34px] flex-row items-center justify-center gap-1.5 rounded-[10px] ${isDesktop && !tight ? "px-2.5" : "w-[34px]"}`}
+              className={`hover:bg-chip active:bg-chip h-[34px] flex-row items-center justify-center gap-1.5 rounded-[10px] ${isDesktop && !snug ? "px-2.5" : "w-[34px]"}`}
             >
               <Target size={16} color={c.ink2} strokeWidth={2} />
-              {isDesktop && !tight && <Text className="text-ink-2 text-[13px] font-semibold">Do now</Text>}
+              {isDesktop && !snug && <Text className="text-ink-2 text-[13px] font-semibold">Do now</Text>}
             </Pressable>
           ) : null}
           {isDesktop ? (
@@ -457,7 +461,7 @@ export default function TasksScreen() {
               className="hover:bg-chip active:bg-chip h-[34px] flex-row items-center gap-1.5 rounded-[10px] px-2.5"
             >
               <CalendarClock size={16} color={c.ink2} strokeWidth={2} />
-              {!tight && <Text className="text-ink-2 text-[13px] font-semibold">Plan week</Text>}
+              {!snug && <Text className="text-ink-2 text-[13px] font-semibold">Plan week</Text>}
             </Pressable>
           ) : null}
           {isDesktop ? (
